@@ -1635,6 +1635,75 @@
     };
   }
 
+  function isRecord(value) {
+    return value !== null && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function records(value) {
+    return Array.isArray(value) ? value.filter(isRecord) : [];
+  }
+
+  function finiteNumber(value, fallback) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : fallback;
+  }
+
+  function positiveNumber(value, fallback) {
+    const number = finiteNumber(value, fallback);
+    return number > 0 ? number : fallback;
+  }
+
+  function normalizeMatrix(value) {
+    return Array.from({ length: 5 }, (_, year) =>
+      Array.from({ length: 12 }, (_, month) => {
+        const row = Array.isArray(value) ? value[year] : null;
+        return finiteNumber(Array.isArray(row) ? row[month] : 0, 0);
+      })
+    );
+  }
+
+  function normalizeState(input) {
+    const base = defaultState();
+    if (!isRecord(input)) return base;
+    const rates = isRecord(input.rates) ? input.rates : {};
+    const businessPlan = isRecord(input.businessPlan) ? input.businessPlan : {};
+    const projections = isRecord(input.projections) ? input.projections : {};
+    const productionAnnual = Array.isArray(projections.productionAnnual) ? projections.productionAnnual : [];
+    const groups = records(input.groups).map(group => ({
+      ...group,
+      id: String(group.id || uid('g')),
+      name: String(group.name || ''),
+      members: records(group.members),
+      projects: records(group.projects)
+    }));
+    return {
+      ...base,
+      displayCurrency: ['BIF', 'USD', 'CDF'].includes(input.displayCurrency) ? input.displayCurrency : base.displayCurrency,
+      rates: {
+        ...base.rates,
+        ...rates,
+        usdToBif: positiveNumber(rates.usdToBif, base.rates.usdToBif),
+        usdToCdf: positiveNumber(rates.usdToCdf, base.rates.usdToCdf)
+      },
+      marche: records(input.marche),
+      activeGroupId: typeof input.activeGroupId === 'string' ? input.activeGroupId : '',
+      groups,
+      businessPlan: {
+        equipements: records(businessPlan.equipements),
+        produits: records(businessPlan.produits),
+        remuneration: records(businessPlan.remuneration)
+      },
+      caisse: records(input.caisse),
+      stock: records(input.stock),
+      projections: {
+        productionAnnual: Array.from({ length: 5 }, (_, index) => Math.max(0, finiteNumber(productionAnnual[index], 0))),
+        salesMonthly: normalizeMatrix(projections.salesMonthly),
+        expensesMonthly: normalizeMatrix(projections.expensesMonthly)
+      }
+    };
+  }
+
+  let storageWarningShown = false;
   let state = loadState();
   let activeMatrix = 'ventes';
   let confirmCallback = null;
@@ -1645,7 +1714,7 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
-      return Object.assign(defaultState(), parsed);
+      return normalizeState(parsed);
     } catch (e) {
       return defaultState();
     }
@@ -1654,13 +1723,26 @@
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      return true;
     } catch (e) {
-      // Storage unavailable; stay in memory
+      if (!storageWarningShown) {
+        storageWarningShown = true;
+        showToast('Sauvegarde locale indisponible. Exportez une sauvegarde JSON.', 'danger');
+      }
+      return false;
     }
   }
 
   function uid(prefix) {
     return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+  }
+
+  function todayInputValue() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
   }
 
   function esc(str) {
@@ -1745,8 +1827,9 @@
   }
 
   function csvCell(v) {
-    const s = String(v == null ? '' : v).replace(/"/g, '""');
-    return '"' + s + '"';
+    const raw = String(v == null ? '' : v);
+    const safe = typeof v === 'string' && /^\s*[=+\-@]/.test(raw) ? "'" + raw : raw;
+    return '"' + safe.replace(/"/g, '""') + '"';
   }
 
   function getActiveGroup() {
@@ -2913,7 +2996,7 @@
     document.getElementById('cEditId').value = '';
     document.getElementById('cSubmitBtn').textContent = 'Ajouter';
     document.getElementById('cCancelBtn').style.display = 'none';
-    document.getElementById('cDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('cDate').value = todayInputValue();
   });
   document.getElementById('cashForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -2942,7 +3025,7 @@
     document.getElementById('sEditId').value = '';
     document.getElementById('sSubmitBtn').textContent = 'Ajouter';
     document.getElementById('sCancelBtn').style.display = 'none';
-    document.getElementById('sDate').value = new Date().toISOString().slice(0, 10);
+    document.getElementById('sDate').value = todayInputValue();
   });
   document.getElementById('stockForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -3003,9 +3086,13 @@
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result));
-        state = Object.assign(defaultState(), parsed);
-        saveState(); renderAll();
-        showToast('Données importées avec succès', 'success');
+        if (!isRecord(parsed)) throw new Error('Invalid state');
+        const importedState = normalizeState(parsed);
+        askConfirm('Importer cette sauvegarde ?', 'Les données actuelles seront remplacées par le contenu de ce fichier.', () => {
+          state = importedState;
+          saveState(); renderAll();
+          showToast('Données importées avec succès', 'success');
+        });
       } catch (err) {
         showToast('Fichier JSON invalide.', 'danger');
       }
@@ -3016,7 +3103,9 @@
 
   document.getElementById('btnResetDemo').addEventListener('click', () => {
     askConfirm('Réinitialiser toutes les données ?', 'Toutes vos données locales seront effacées (les taux de change actuels seront conservés).', () => {
+      const rates = state.rates;
       state = defaultState();
+      state.rates = rates;
       saveState(); renderAll();
       showToast('Données réinitialisées', 'success');
     });
@@ -3058,7 +3147,7 @@
   });
 
   // Init default dates & render
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
   renderAll();
