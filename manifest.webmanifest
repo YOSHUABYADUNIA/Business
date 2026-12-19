@@ -1,7 +1,7 @@
 {
   "name": "Business — Gestion Financière",
   "short_name": "Business",
-  "description": "Gestion financière hors ligne : marché, groupes, business plan, caisse, stock et projections.",
+  "description": "Gestion financière hors ligne : marché, groupes, business plan, caisse, stock, projections et rapports PDF, Excel, CSV.",
   "lang": "fr",
   "dir": "ltr",
   "id": "./",

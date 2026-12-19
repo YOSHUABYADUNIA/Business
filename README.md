@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, Business Plan complet, ressources et charges, comptabilité OHADA/SYSCOHADA, caisse, banques, stock, pilotage financier et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, Business Plan complet, ressources et charges, comptabilité OHADA/SYSCOHADA, caisse, banques, stock, pilotage financier, projections sur cinq ans et rapports PDF, Excel et CSV.
 
 ## Utilisation
 
@@ -21,7 +21,7 @@ Le bouton **Mode sombre / Mode clair** permet de changer de thème et mémorise 
 
 ## Navigation et expérience utilisateur
 
-- Navigation reformulée autour du tableau de bord, du portefeuille de projets, du marché et commerce, du module commercial, des groupes/projets, du business plan, des ressources et charges et de la trésorerie.
+- Navigation reformulée autour du tableau de bord, des rapports et documents, du portefeuille de projets, du marché et commerce, du module commercial, des groupes/projets, du business plan, des ressources et charges et de la trésorerie.
 - Recherche globale dans les produits, groupes, membres, projets, lignes du business plan, collaborateurs, charges, équipements, opérations et articles de stock.
 - Filtres par période, groupe actif, membre et projet, avec réinitialisation.
 - Fil d’Ariane dynamique et actions rapides vers les formulaires fréquents.
@@ -163,6 +163,31 @@ Les boutons **Comptabiliser la trésorerie**, **Comptabiliser les factures** et 
 
 Les factures à recevoir et à payer ont un numéro, une date, une échéance, un montant et des règlements partiels. La balance âgée classe les soldes non échus, les retards de 1–30, 31–60, 61–90 et plus de 90 jours. Les états financiers présentent le compte de résultat, le bilan avec contrôle de l’équation patrimoniale, les flux de trésorerie et la situation par projet ainsi que le consolidé.
 
+## Rapports et documents
+
+Le menu **Rapports et documents** produit des documents professionnels pour les dirigeants, associés, partenaires et investisseurs. L’identité de l’entité (raison sociale, identifiant/RCCM, adresse, téléphone et e-mail) est enregistrée dans la sauvegarde JSON et reprise sur chaque document.
+
+Le catalogue comprend :
+
+- **Rapports financiers** : compte de résultat, bilan, flux de trésorerie et contrôle de l’équation patrimoniale ;
+- **États de caisse** : mouvements, entrées, sorties, soldes des comptes et flux nets ;
+- **Rapports de ventes** : ventes commerciales et de caisse, remises, reste à encaisser, marges et analyse par produit ;
+- **États de stocks** : soldes valorisés CUMP/FIFO, alertes et mouvements de la période ;
+- **Rapports de projets** : budgets, avancement, risques, recettes, résultat et clôture ;
+- **Business Plans** : scénarios, investissements, compte de résultat, bilan et trésorerie sur cinq ans ;
+- **Bilans des groupes** : membres, contributions déclarées, projets et situation financière liée ;
+- **Rapports de rentabilité** : projets, produits et charges par centre de coût ;
+- **Créances et dettes** : balance âgée clients/fournisseurs, échéances, règlements partiels et retards ;
+- **Rapports de clôture** : périodes clôturées, résultats, écritures et amortissements.
+
+Les filtres de début/fin, de groupe, de devise et de scénario Business Plan sont appliqués à l’aperçu. Les documents sont générés localement, sans service externe et sans dépendance réseau :
+
+- **PDF** : mise en page institutionnelle, pages A4 portrait ou paysage, tableaux paginés et numérotation ;
+- **Excel `.xlsx`** : feuille de synthèse, onglet par section, styles, largeurs de colonnes et valeurs numériques ;
+- **CSV** : en-tête d’entité, période, devise, date d’édition, synthèse et sections, avec BOM UTF-8 pour Excel.
+
+Les montants sont convertis selon les taux enregistrés dans l’application. Les projections du Business Plan restent identifiées comme estimations et ne sont pas ajoutées aux états comptables. Les ventes de caisse liées à une vente commerciale ne sont pas comptées deux fois ; les charges par centre de coût sont une analyse de gestion et non un second passage au résultat.
+
 ## Données et sauvegardes
 
 - Les données sont enregistrées dans le `localStorage` du navigateur utilisé.
@@ -170,6 +195,7 @@ Les factures à recevoir et à payer ont un numéro, une date, une échéance, u
 - **Importer JSON** demande une confirmation avant de remplacer les données actuelles.
 - La réinitialisation efface les données métier, mais conserve les taux de change actuels.
 - Les exports CSV du marché, des ventes commerciales, du journal de caisse, du journal comptable, des états financiers et de la clôture sont disponibles dans leurs sections respectives.
+- Le centre **Rapports et documents** fournit en plus des exports PDF, Excel `.xlsx` et CSV pour les dix rapports du catalogue.
 - Lors de l'ouverture d'une sauvegarde créée avant le module OHADA, les anciennes opérations de caisse sont rattachées à la **Caisse principale**. Elles ne sont pas transformées rétroactivement en écritures : utilisez les boutons de comptabilisation après avoir vérifié leur contrepartie.
 
 Le stockage local est propre au navigateur et à l'appareil. Il peut être effacé avec les données de navigation : une sauvegarde JSON externe est donc indispensable. L'application ne synchronise pas les données entre appareils et ne les chiffre pas.
