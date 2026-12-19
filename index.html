@@ -6,8 +6,13 @@
 <meta name="theme-color" content="#0f766e">
 <meta name="description" content="Application PWA hors ligne pour la gestion financière, les marchés, les groupes, le business plan et le registre de caisse.">
 <title>Business — Gestion Financière Hors Ligne</title>
-<link rel="manifest" href='data:application/manifest+json,{"name":"Business","short_name":"Business","start_url":".","display":"standalone","background_color":"#f1f5f9","theme_color":"#0f766e","description":"Op%C3%A9rations%20financi%C3%A8res%20hors%20ligne"}'>
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M18 42V26l8-6 8 6v16M34 42V20l12 8v14M14 44h36' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Business">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <style>
   :root {
     --primary: #0f766e;
@@ -799,6 +804,7 @@
           <option value="USD">USD ($)</option>
           <option value="CDF">CDF (FC)</option>
         </select>
+        <button type="button" class="btn btn-primary btn-sm" id="btnInstall" title="Installer l’application sur votre téléphone">Installer</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Exporter JSON</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnImportJson">Importer JSON</button>
         <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
@@ -3145,6 +3151,44 @@
   document.getElementById('btnPrintCloture').addEventListener('click', () => {
     window.print();
   });
+
+  let deferredInstallPrompt = null;
+  const installButton = document.getElementById('btnInstall');
+  if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
+    installButton.style.display = 'none';
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installButton.style.display = 'inline-flex';
+  });
+  installButton.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) {
+      showToast("Android : menu ⋮ > Installer l'application. iPhone : Partager > Sur l'écran d'accueil.", 'success');
+      return;
+    }
+    const prompt = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      const choice = await prompt.userChoice;
+      if (choice.outcome === 'accepted') showToast('Installation demandée', 'success');
+    } catch (error) {
+      showToast("L'installation n'a pas pu être lancée.", 'danger');
+    }
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    installButton.style.display = 'none';
+    showToast('Application installée', 'success');
+  });
+
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {
+        showToast('Le mode hors ligne ne peut pas être activé sur cet appareil.', 'danger');
+      });
+    });
+  }
 
   // Init default dates & render
   const todayStr = todayInputValue();
