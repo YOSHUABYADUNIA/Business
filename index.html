@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243A">
-<meta name="description" content="Application PWA hors ligne pour la gestion financière, la comptabilité OHADA/SYSCOHADA, la trésorerie, les stocks et approvisionnements, les projets, le commercial et le Business Plan.">
+<meta name="description" content="Application PWA hors ligne pour la gestion financière, la comptabilité OHADA/SYSCOHADA, la trésorerie, les stocks, les projets, le commercial, le Business Plan et les rapports PDF, Excel et CSV.">
 <title>Business — Gestion Financière Hors Ligne</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -129,6 +129,7 @@
     flex-direction: column;
     gap: 4px;
     flex: 1;
+    overflow-y: auto;
   }
   .nav-btn {
     display: flex;
@@ -986,6 +987,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         Tableau de bord
       </button>
+      <button type="button" class="nav-btn" data-view="reports">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+        Rapports et documents
+      </button>
       <button type="button" class="nav-btn" data-view="portfolio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
         Portefeuille
@@ -1135,6 +1140,7 @@
           <button type="button" class="btn btn-soft btn-sm" data-quick-action="cash">+ Opération de caisse</button>
           <button type="button" class="btn btn-soft btn-sm" data-quick-action="commercial-sale">+ Vente</button>
           <button type="button" class="btn btn-soft btn-sm" data-quick-action="commercial-product">+ Article</button>
+          <button type="button" class="btn btn-soft btn-sm" data-goto="reports">Rapports et documents</button>
         </div>
         <div class="grid-4 mt-16" id="dashboardKpis"></div>
         <div id="managementVisualizations" class="mt-16"></div>
@@ -2121,6 +2127,43 @@
         </div>
       </section>
 
+      <section class="view" id="view-reports">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Identité de l’entité</h2><p class="card-sub">Reprise sur tous les documents et incluse dans les sauvegardes</p></div></div>
+            <form id="docEntityForm" class="form-grid">
+              <div class="form-group"><label for="docEntityName">Raison sociale *</label><input id="docEntityName" required></div>
+              <div class="form-group"><label for="docEntityLegalId">Identifiant / RCCM</label><input id="docEntityLegalId"></div>
+              <div class="form-group full"><label for="docEntityAddress">Adresse</label><input id="docEntityAddress"></div>
+              <div class="form-group"><label for="docEntityPhone">Téléphone</label><input id="docEntityPhone"></div>
+              <div class="form-group"><label for="docEntityEmail">E-mail</label><input type="email" id="docEntityEmail"></div>
+              <div class="form-group full"><button type="submit" class="btn btn-primary">Enregistrer l’identité</button></div>
+            </form>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Paramètres du document</h2><p class="card-sub">Période, périmètre, devise et scénario de projection</p></div></div>
+            <div class="form-grid">
+              <div class="form-group full"><label for="docReportType">Type de rapport *</label><select id="docReportType"></select></div>
+              <div class="form-group"><label for="docStart">Début de période</label><input type="date" id="docStart"></div>
+              <div class="form-group"><label for="docEnd">Fin / date d’arrêté</label><input type="date" id="docEnd"></div>
+              <div class="form-group"><label for="docCurrency">Devise du document</label><select id="docCurrency"><option value="BIF">BIF</option><option value="USD">USD</option><option value="CDF">CDF</option></select></div>
+              <div class="form-group"><label for="docGroup">Groupe (facultatif)</label><select id="docGroup" data-options="groups" data-placeholder="Tous les groupes"></select></div>
+              <div class="form-group full"><label for="docScenario">Scénario du Business Plan</label><select id="docScenario"><option value="pessimiste">Pessimiste</option><option value="central">Central</option><option value="optimiste">Optimiste</option></select></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="docExportPdf">Exporter PDF</button><button type="button" class="btn btn-secondary" id="docExportExcel">Exporter Excel</button><button type="button" class="btn btn-secondary" id="docExportCsv">Exporter CSV</button></div>
+            </div>
+            <p class="card-sub mt-12" id="docReportDescription"></p>
+          </div>
+        </div>
+        <div class="card mt-16">
+          <div class="card-header"><div><h2 class="card-title">Catalogue des documents</h2><p class="card-sub">Sélectionnez un rapport pour actualiser l’aperçu</p></div></div>
+          <div class="grid-3" id="docCatalog"></div>
+        </div>
+        <div class="card mt-16">
+          <div class="card-header"><div><h2 class="card-title">Aperçu professionnel</h2><p class="card-sub">Entité, période, devise et date d’édition sont communs aux formats PDF, Excel et CSV</p></div><span class="badge badge-green">Génération locale hors ligne</span></div>
+          <div id="docPreview"></div>
+        </div>
+      </section>
+
       <!-- ==================== VIEW 5: REGISTRE DE CAISSE ==================== -->
       <section class="view" id="view-caisse">
         <div class="subtabs">
@@ -2663,6 +2706,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
     Accueil
   </button>
+  <button type="button" data-view="reports">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+    Rapports
+  </button>
   <button type="button" data-view="portfolio">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
     Projets
@@ -3112,9 +3159,26 @@
     };
   }
 
+  function defaultEntityState() {
+    return { name: 'Mon entreprise', legalId: '', address: '', phone: '', email: '' };
+  }
+
+  function normalizeEntityState(input) {
+    const source = isRecord(input) ? input : {};
+    const base = defaultEntityState();
+    return {
+      name: String(source.name || base.name).trim() || base.name,
+      legalId: String(source.legalId || ''),
+      address: String(source.address || ''),
+      phone: String(source.phone || ''),
+      email: String(source.email || '')
+    };
+  }
+
   function defaultState() {
     return {
       displayCurrency: 'BIF',
+      entity: defaultEntityState(),
       rates: {
         usdToBif: 3019.999,
         usdToCdf: 2325.55706,
@@ -3200,6 +3264,7 @@
     return {
       ...base,
       displayCurrency: ['BIF', 'USD', 'CDF'].includes(input.displayCurrency) ? input.displayCurrency : base.displayCurrency,
+      entity: normalizeEntityState(input.entity),
       rates: {
         ...base.rates,
         ...rates,
@@ -3373,7 +3438,7 @@
     setTimeout(() => field.focus(), 50);
   }
 
-  function downloadText(filename, content, mime) {
+  function downloadBinary(filename, content, mime) {
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -3383,6 +3448,10 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  }
+
+  function downloadText(filename, content, mime) {
+    downloadBinary(filename, content, mime);
   }
 
   function csvCell(v) {
@@ -4266,6 +4335,7 @@
   /* ==================== RENDERING ==================== */
   const VIEW_META = {
     dashboard: { title: 'Tableau de bord', sub: 'Synthèse financière, taux de change USD / CDF / BIF et indicateurs clés' },
+    reports: { title: 'Rapports et documents', sub: 'PDF, Excel et CSV professionnels pour les dirigeants, associés et investisseurs' },
     marche: { title: 'Marché et commerce', sub: 'Suivi des prix de vente par produit, unité, lieu de marché et vendeur' },
     portfolio: { title: 'Portefeuille de projets', sub: 'Budgets, avancement, risques, rentabilité et clôture des projets' },
     commercial: { title: 'Module commercial', sub: 'Catalogue, clients, ventes, commandes, livraisons, factures et marges' },
@@ -5538,9 +5608,11 @@
     const invoice = commercialFind('invoices', id);
     if (!invoice) return;
     const sale = commercialFind('sales', invoice.saleId);
+    const entity = normalizeEntityState(state.entity);
+    const entityDetails = [entity.legalId, entity.address, entity.phone, entity.email].filter(Boolean).join(' · ');
     const clientName = sale && sale.clientName ? sale.clientName : commercialPartyLabel('client', invoice.clientId);
     const productName = sale ? (sale.productName || commercialProductLabel(sale.productId)) : '—';
-    document.getElementById('comInvoiceContent').innerHTML = '<div style="border:1px solid var(--border);border-radius:10px;padding:16px;"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div><strong style="font-size:1.1rem;">Business</strong><div class="card-sub">Facture et reçu de vente</div></div><div style="text-align:right;"><strong>' + esc(invoice.number) + '</strong><div class="card-sub">' + esc(invoice.date || '—') + '</div></div></div><hr style="border:0;border-top:1px solid var(--border);margin:16px 0;"><p><strong>Client :</strong> ' + esc(clientName) + '</p><p><strong>Article :</strong> ' + esc(productName) + '</p>' + (sale ? '<p><strong>Quantité :</strong> ' + fmtNum(sale.quantity, 2) + ' · <strong>Prix unitaire :</strong> ' + fmtMoney(sale.unitPrice) + '</p>' : '') + '<table style="width:100%;margin-top:12px;"><tbody><tr><td>Sous-total</td><td class="num">' + fmtMoney(invoice.subtotal) + '</td></tr><tr><td>Remise</td><td class="num neg">- ' + fmtMoney(invoice.discountAmount) + '</td></tr><tr><td><strong>Total</strong></td><td class="num"><strong>' + fmtMoney(invoice.total) + '</strong></td></tr><tr><td>Encaissé</td><td class="num pos">' + fmtMoney(invoice.paidAmount) + '</td></tr><tr><td>Reste à payer</td><td class="num">' + fmtMoney(Math.max(0, (Number(invoice.total) || 0) - (Number(invoice.paidAmount) || 0))) + '</td></tr></tbody></table><p class="card-sub" style="margin-top:16px;">Statut : ' + esc(invoice.status || 'Émise') + ' · Merci pour votre confiance.</p></div>';
+    document.getElementById('comInvoiceContent').innerHTML = '<div style="border:1px solid var(--border);border-radius:10px;padding:16px;"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div><strong style="font-size:1.1rem;">' + esc(entity.name) + '</strong><div class="card-sub">Facture et reçu de vente' + (entityDetails ? ' · ' + esc(entityDetails) : '') + '</div></div><div style="text-align:right;"><strong>' + esc(invoice.number) + '</strong><div class="card-sub">' + esc(invoice.date || '—') + '</div></div></div><hr style="border:0;border-top:1px solid var(--border);margin:16px 0;"><p><strong>Client :</strong> ' + esc(clientName) + '</p><p><strong>Article :</strong> ' + esc(productName) + '</p>' + (sale ? '<p><strong>Quantité :</strong> ' + fmtNum(sale.quantity, 2) + ' · <strong>Prix unitaire :</strong> ' + fmtMoney(sale.unitPrice) + '</p>' : '') + '<table style="width:100%;margin-top:12px;"><tbody><tr><td>Sous-total</td><td class="num">' + fmtMoney(invoice.subtotal) + '</td></tr><tr><td>Remise</td><td class="num neg">- ' + fmtMoney(invoice.discountAmount) + '</td></tr><tr><td><strong>Total</strong></td><td class="num"><strong>' + fmtMoney(invoice.total) + '</strong></td></tr><tr><td>Encaissé</td><td class="num pos">' + fmtMoney(invoice.paidAmount) + '</td></tr><tr><td>Reste à payer</td><td class="num">' + fmtMoney(Math.max(0, (Number(invoice.total) || 0) - (Number(invoice.paidAmount) || 0))) + '</td></tr></tbody></table><p class="card-sub" style="margin-top:16px;">Statut : ' + esc(invoice.status || 'Émise') + ' · Merci pour votre confiance.</p></div>';
     document.getElementById('comInvoiceModal').classList.add('open');
   }
 
@@ -6080,11 +6152,12 @@
     }).join('') : '<tr><td colspan="7" class="empty-state">Aucun mouvement de trésorerie.</td></tr>';
   }
 
-  function agingBucket(row) {
+  function agingBucket(row, referenceDate) {
     const remaining = outstanding(row);
     if (remaining <= 0) return 'settled';
-    if (!row.dueDate || row.dueDate >= todayInputValue()) return 'current';
-    const days = Math.max(0, Math.round((new Date(todayInputValue() + 'T00:00:00Z').getTime() - new Date(row.dueDate + 'T00:00:00Z').getTime()) / 86400000));
+    const reference = referenceDate || todayInputValue();
+    if (!row.dueDate || row.dueDate >= reference) return 'current';
+    const days = Math.max(0, Math.round((new Date(reference + 'T00:00:00Z').getTime() - new Date(row.dueDate + 'T00:00:00Z').getTime()) / 86400000));
     if (days <= 30) return '1-30';
     if (days <= 60) return '31-60';
     if (days <= 90) return '61-90';
@@ -6916,6 +6989,815 @@
     document.getElementById('resourceReportBody').innerHTML = reportRows.length ? reportRows.map(row => `<tr><td><strong>${esc(resourcePeriodLabel(row.period))}</strong><div class="card-sub">${esc(row.label)}</div></td><td class="num">${fmtMoney(row.salaries)}</td><td class="num">${fmtMoney(row.bonuses)}</td><td class="num">${fmtMoney(row.commissions)}</td><td class="num">${fmtMoney(row.admin)}</td><td class="num">${fmtMoney(row.operating)}</td><td class="num">${fmtMoney(row.travel)}</td><td class="num">${fmtMoney(row.equipment)}</td><td class="num"><strong>${fmtMoney(row.total)}</strong></td><td class="num"><span class="pos">${fmtMoney(row.paid)}</span><div class="card-sub neg">${fmtMoney(row.pending)} en attente</div></td></tr>`).join('') : '<tr><td colspan="10" class="empty-state">Aucune charge sur cette sélection.</td></tr>';
   }
 
+  const REPORT_TYPES = [
+    { id: 'financial', title: 'Rapports financiers', description: 'Compte de résultat, bilan, flux de trésorerie et contrôle patrimonial.' },
+    { id: 'cash', title: 'États de caisse', description: 'Mouvements de trésorerie, soldes des comptes et flux nets.' },
+    { id: 'sales', title: 'Rapports de ventes', description: 'Ventes commerciales et de caisse, marges, remises et analyse produit.' },
+    { id: 'stock', title: 'États de stocks', description: 'Soldes valorisés, alertes et mouvements d’inventaire.' },
+    { id: 'projects', title: 'Rapports de projets', description: 'Budgets, avancement, risques, recettes et rentabilité des projets.' },
+    { id: 'businessPlan', title: 'Business Plans', description: 'Projections sur cinq ans, compte de résultat, bilan et trésorerie.' },
+    { id: 'groups', title: 'Bilans des groupes', description: 'Membres, contributions, projets et situation financière par groupe.' },
+    { id: 'profitability', title: 'Rapports de rentabilité', description: 'Rentabilité des projets, produits et charges par centre de coût.' },
+    { id: 'parties', title: 'Créances et dettes', description: 'Balance âgée clients et fournisseurs avec échéances et retards.' },
+    { id: 'closing', title: 'Rapports de clôture', description: 'Périodes clôturées, résultats, écritures et amortissements.' }
+  ];
+  let docSelectedType = 'financial';
+  let docCurrentModel = null;
+
+  function reportTypeDefinition(id) {
+    return REPORT_TYPES.find(type => type.id === id) || REPORT_TYPES[0];
+  }
+
+  function reportInPeriod(value, start, end) {
+    if (!value) return false;
+    return (!start || value >= start) && (!end || value <= end);
+  }
+
+  function reportProjectGroupId(projectId) {
+    const group = state.groups.find(item => item.projects.some(project => String(project.id) === String(projectId)));
+    return group ? group.id : '';
+  }
+
+  function reportMatchesGroup(projectId, groupId) {
+    if (!groupId) return true;
+    return Boolean(projectId) && reportProjectGroupId(projectId) === groupId;
+  }
+
+  function reportCostCenterMatchesGroup(costCenterId, groupId) {
+    if (!groupId) return true;
+    const center = resourceCostCenter(costCenterId);
+    if (!center) return false;
+    if (center.type === 'project') return reportMatchesGroup(center.projectId, groupId);
+    return center.groupId === groupId;
+  }
+
+  function reportCashBalanceAt(groupId, date) {
+    if (!groupId) return accountingConsolidatedTreasury(date || undefined);
+    const group = state.groups.find(item => item.id === groupId);
+    if (!group) return 0;
+    return accountingRound(group.projects.reduce((sum, project) => sum + accountingProjectPosition(project.id, date).cash, 0));
+  }
+
+  function reportColumn(key, label, format, width) {
+    return { key, label, format: format || 'text', width: width || 1 };
+  }
+
+  function reportSection(title, columns, rows) {
+    return { title, columns, rows };
+  }
+
+  function reportSummary(label, value, format) {
+    return { label, value, format: format || 'money' };
+  }
+
+  function reportBaseModel(type, options = {}) {
+    const definition = reportTypeDefinition(type);
+    const start = options.start || '';
+    const end = options.end || '';
+    return {
+      type: definition.id,
+      title: definition.title,
+      description: definition.description,
+      entity: normalizeEntityState(state.entity),
+      startDate: start,
+      endDate: end,
+      periodLabel: start && end ? start + ' → ' + end : end || start || 'Toutes les périodes',
+      currency: options.currency || state.displayCurrency || 'BIF',
+      generatedAt: new Date().toISOString(),
+      summary: [],
+      sections: [],
+      notes: []
+    };
+  }
+
+  function reportFormatValue(model, value, format) {
+    if (value === null || value === undefined || value === '') return '—';
+    if (format === 'money') {
+      const converted = convertAmount(Number(value) || 0, 'BIF', model.currency);
+      return fmtNum(converted, model.currency === 'USD' ? 2 : 0) + ' ' + model.currency;
+    }
+    if (format === 'percent') return fmtNum(Number(value) || 0, 1) + ' %';
+    if (format === 'integer') return fmtNum(Number(value) || 0, 0);
+    if (format === 'number') return fmtNum(Number(value) || 0, 2);
+    return String(value);
+  }
+
+  function reportExportValue(model, value, format) {
+    if (value === null || value === undefined || value === '') return '';
+    if (format === 'money') return convertAmount(Number(value) || 0, 'BIF', model.currency);
+    if (format === 'percent' || format === 'number' || format === 'integer') return Number(value) || 0;
+    return String(value);
+  }
+
+  function reportBuildFinancial(model, options = {}) {
+    const start = model.startDate;
+    const end = model.endDate;
+    const income = accountingIncomeStatement(start, end);
+    const balance = accountingBalanceSheet(end);
+    const flow = accountingCashFlow(start, end);
+    const incomeRows = [
+      ...income.revenue.map(row => ({ nature: 'Produit', account: row.number + ' · ' + row.name, amount: row.amount })),
+      ...income.expenses.map(row => ({ nature: 'Charge', account: row.number + ' · ' + row.name, amount: row.amount })),
+      { nature: 'Total', account: 'Total produits', amount: income.revenueTotal },
+      { nature: 'Total', account: 'Total charges', amount: income.expenseTotal },
+      { nature: 'Résultat', account: 'Résultat net de la période', amount: income.netResult }
+    ];
+    const balanceRows = [
+      ...balance.assets.map(row => ({ nature: 'Actif', account: row.number + ' · ' + row.name, amount: row.amount })),
+      ...balance.liabilities.map(row => ({ nature: 'Passif', account: row.number + ' · ' + row.name, amount: row.amount })),
+      ...balance.equity.map(row => ({ nature: 'Capitaux propres', account: row.number + ' · ' + row.name, amount: row.amount })),
+      { nature: 'Résultat', account: 'Résultat de la période non clôturée', amount: balance.currentResult },
+      { nature: 'Total', account: 'Total actif', amount: balance.assetTotal },
+      { nature: 'Total', account: 'Total passif et capitaux propres', amount: accountingRound(balance.liabilityTotal + balance.equityTotal) },
+      { nature: 'Contrôle', account: 'Équation patrimoniale', amount: balance.balanceCheck }
+    ];
+    const flowRows = [
+      ['Solde d’ouverture', flow.opening], ['Flux d’exploitation', flow.operating], ['Flux d’investissement', flow.investing],
+      ['Flux de financement', flow.financing], ['Mouvements non classés', flow.unclassified], ['Variation nette', flow.net], ['Solde de clôture', flow.ending]
+    ].map(([label, amount]) => ({ label, amount }));
+    model.summary = [
+      reportSummary('Chiffre d’affaires comptable', income.revenueTotal), reportSummary('Charges de la période', income.expenseTotal),
+      reportSummary('Résultat net', income.netResult), reportSummary('Trésorerie de clôture', flow.ending),
+      reportSummary('Contrôle du bilan', balance.balanceCheck)
+    ];
+    model.sections = [
+      reportSection('Compte de résultat', [reportColumn('nature', 'Nature'), reportColumn('account', 'Compte', 'text', 2), reportColumn('amount', 'Montant', 'money')], incomeRows),
+      reportSection('Bilan au ' + (end || 'date d’édition'), [reportColumn('nature', 'Nature'), reportColumn('account', 'Poste', 'text', 2), reportColumn('amount', 'Montant', 'money')], balanceRows),
+      reportSection('Tableau des flux de trésorerie', [reportColumn('label', 'Flux', 'text', 2), reportColumn('amount', 'Montant', 'money')], flowRows)
+    ];
+    model.notes = ['Les projections du Business Plan ne sont pas intégrées aux états comptables.', 'Les transferts entre comptes de trésorerie sont exclus du consolidé.'];
+    if (options.groupId) model.notes.push('Les états financiers restent consolidés : le filtre groupe ne fractionne pas les écritures non affectées.');
+    return model;
+  }
+
+  function reportBuildCash(model, options = {}) {
+    const rows = state.caisse.filter(row => reportInPeriod(row.date, model.startDate, model.endDate) && reportMatchesGroup(row.projectId, options.groupId))
+      .sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+    const entries = accountingRound(rows.reduce((sum, row) => sum + (Number(row.entry) || 0), 0));
+    const exits = accountingRound(rows.reduce((sum, row) => sum + (Number(row.exit) || 0), 0));
+    const ending = reportCashBalanceAt(options.groupId, model.endDate);
+    model.summary = [reportSummary('Entrées de la période', entries), reportSummary('Sorties de la période', exits), reportSummary('Flux net', accountingRound(entries - exits)), reportSummary('Solde à la date d’arrêté', ending)];
+    model.sections = [reportSection('Mouvements de trésorerie', [
+      reportColumn('date', 'Date'), reportColumn('account', 'Compte', 'text', 1.4), reportColumn('reference', 'Référence'),
+      reportColumn('nature', 'Nature', 'text', 2), reportColumn('category', 'Catégorie'), reportColumn('entry', 'Entrées', 'money'),
+      reportColumn('exit', 'Sorties', 'money'), reportColumn('status', 'Écriture')
+    ], rows.map(row => ({
+      date: row.date || '—', account: accountingTreasuryLabel(row.accountId || 'treasury_cash'), reference: row.num || '—',
+      nature: row.nature || '—', category: row.transferGroupId ? 'Transfert' : row.category || 'À catégoriser', entry: Number(row.entry) || 0,
+      exit: Number(row.exit) || 0, status: row.entryId ? 'Comptabilisé' : 'À comptabiliser'
+    })))];
+    if (!options.groupId) {
+      model.sections.push(reportSection('Soldes des comptes de trésorerie', [reportColumn('account', 'Compte', 'text', 2), reportColumn('type', 'Type'), reportColumn('balance', 'Solde', 'money')],
+        state.accounting.treasuryAccounts.filter(account => account.active !== false).map(account => ({ account: account.name + (account.institution ? ' · ' + account.institution : ''), type: account.type === 'bank' ? 'Banque' : 'Caisse', balance: accountingTreasuryBalance(account.id, model.endDate) }))));
+    }
+    model.notes = ['Les transferts entre caisse et banques sont présentés dans les mouvements mais exclus du solde consolidé.', 'Les soldes sont calculés à partir des mouvements réellement enregistrés.'];
+    return model;
+  }
+
+  function reportSalesData(start, end, groupId) {
+    const allCommercialSales = commercialCollection('sales');
+    const commercialIds = new Set(allCommercialSales.map(sale => String(sale.id)));
+    const commercialSales = allCommercialSales.filter(sale => reportInPeriod(sale.date, start, end) && reportMatchesGroup(sale.projectId, groupId));
+    const cashSales = state.caisse.filter(row => isSale(row) && reportInPeriod(row.date, start, end) && reportMatchesGroup(row.projectId, groupId)
+      && (!row.commercialSaleId || !commercialIds.has(String(row.commercialSaleId))));
+    const rows = [
+      ...commercialSales.map(sale => {
+        const total = Number(sale.total) || 0;
+        const margin = sale.margin == null ? total - (Number(sale.cost) || 0) : Number(sale.margin) || 0;
+        const linkedPayment = state.caisse.find(row => String(row.commercialSaleId || '') === String(sale.id));
+        const amountPaid = sale.amountPaid == null || sale.amountPaid === '' ? Number(linkedPayment && linkedPayment.entry) || 0 : Number(sale.amountPaid) || 0;
+        return {
+          date: sale.date || '—', number: sale.number || sale.id, client: sale.clientName || (sale.clientId ? commercialPartyLabel('client', sale.clientId) : '—'),
+          product: sale.productName || commercialProductLabel(sale.productId), project: sale.projectId ? commercialProjectLabel(sale.projectId) : '—',
+          quantity: Number(sale.quantity) || 0, total, margin, discount: Number(sale.discountAmount) || 0, amountPaid,
+          payment: sale.paymentStatus || 'Impayée', source: 'Commercial'
+        };
+      }),
+      ...cashSales.map(row => ({
+        date: row.date || '—', number: row.num || row.id, client: row.clientId ? commercialPartyLabel('client', row.clientId) : '—',
+        product: row.activity || 'Vente de caisse', project: row.projectId ? commercialProjectLabel(row.projectId) : '—', quantity: null,
+        total: Number(row.entry) || 0, margin: null, discount: 0, amountPaid: Number(row.entry) || 0, payment: 'Encaissée', source: 'Caisse'
+      }))
+    ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+    const productMap = new Map();
+    rows.forEach(row => {
+      const key = row.product;
+      if (!productMap.has(key)) productMap.set(key, { product: key, quantity: 0, revenue: 0, margin: 0, count: 0 });
+      const product = productMap.get(key);
+      product.quantity += Number(row.quantity) || 0;
+      product.revenue += row.total;
+      product.margin += Number(row.margin) || 0;
+      product.count += 1;
+    });
+    const products = [...productMap.values()].map(row => ({ ...row, revenue: commercialRound(row.revenue), margin: commercialRound(row.margin), marginRate: row.revenue > 0 ? commercialRound(row.margin / row.revenue * 100) : null })).sort((a, b) => b.revenue - a.revenue);
+    return {
+      rows, products, count: rows.length,
+      revenue: commercialRound(rows.reduce((sum, row) => sum + row.total, 0)),
+      margin: commercialRound(rows.reduce((sum, row) => sum + (Number(row.margin) || 0), 0)),
+      discounts: commercialRound(rows.reduce((sum, row) => sum + row.discount, 0)),
+      unpaid: commercialRound(rows.reduce((sum, row) => sum + (row.source === 'Commercial' ? Math.max(0, row.total - (Number(row.amountPaid) || 0)) : 0), 0))
+    };
+  }
+
+  function reportBuildSales(model, options = {}) {
+    const data = reportSalesData(model.startDate, model.endDate, options.groupId);
+    model.summary = [reportSummary('Chiffre d’affaires', data.revenue), reportSummary('Marge brute', data.margin), reportSummary('Remises', data.discounts), reportSummary('Reste à encaisser', data.unpaid), reportSummary('Nombre de ventes', data.count, 'integer')];
+    model.sections = [
+      reportSection('Journal des ventes', [
+        reportColumn('date', 'Date'), reportColumn('number', 'N°'), reportColumn('client', 'Client', 'text', 1.4), reportColumn('product', 'Produit / activité', 'text', 1.6),
+        reportColumn('project', 'Projet'), reportColumn('quantity', 'Quantité', 'number'), reportColumn('total', 'Total', 'money'), reportColumn('margin', 'Marge', 'money'),
+        reportColumn('discount', 'Remise', 'money'), reportColumn('payment', 'Paiement'), reportColumn('source', 'Source')
+      ], data.rows),
+      reportSection('Analyse par produit', [reportColumn('product', 'Produit', 'text', 2), reportColumn('count', 'Ventes', 'integer'), reportColumn('quantity', 'Quantité', 'number'), reportColumn('revenue', 'Chiffre d’affaires', 'money'), reportColumn('margin', 'Marge', 'money'), reportColumn('marginRate', 'Marge %', 'percent')], data.products)
+    ];
+    model.notes = ['Les encaissements de caisse liés à une vente commerciale ne sont pas comptés une seconde fois.', 'La marge des ventes de caisse sans fiche commerciale n’est pas estimée.'];
+    return model;
+  }
+
+  function reportInventoryMovementRow(row) {
+    const quantity = Math.abs(Number(row.quantity) || 0);
+    const quantityDelta = row.type === 'adjustment' ? Number(row.quantity) || 0 : ['out', 'sale', 'damage'].includes(row.type) ? -quantity : quantity;
+    return { ...row, item: inventoryMovementLabel(row, row.key), type: inventoryTypeLabel(row.type), quantityDelta, cost: row.cost == null ? inventoryMoney(quantity * (Number(row.unitCost) || 0)) : row.cost };
+  }
+
+  function reportBuildStock(model) {
+    const rows = inventoryStockRows(model.endDate || undefined);
+    const movements = inventoryAllMovements().filter(row => reportInPeriod(row.date, model.startDate, model.endDate));
+    const value = inventoryTotalValue(rows);
+    const alerts = rows.filter(row => row.status === 'low' || row.status === 'negative').length;
+    model.summary = [reportSummary('Valeur du stock', value), reportSummary('Articles suivis', rows.length, 'integer'), reportSummary('Alertes de seuil', alerts, 'integer'), reportSummary('Mouvements sur la période', movements.length, 'integer')];
+    model.sections = [
+      reportSection('Soldes valorisés au ' + (model.endDate || 'date d’édition'), [reportColumn('name', 'Article', 'text', 2), reportColumn('unit', 'Unité'), reportColumn('method', 'Méthode'), reportColumn('minStock', 'Stock min', 'number'), reportColumn('quantity', 'Quantité', 'number'), reportColumn('unitCost', 'Coût unitaire', 'money'), reportColumn('value', 'Valeur', 'money'), reportColumn('status', 'Statut')], rows.map(row => ({ ...row, status: row.status === 'negative' ? 'Négatif' : row.status === 'low' ? 'Stock minimum' : 'OK' }))),
+      reportSection('Mouvements de la période', [reportColumn('date', 'Date'), reportColumn('item', 'Article', 'text', 2), reportColumn('type', 'Type'), reportColumn('reference', 'Référence'), reportColumn('quantityDelta', 'Quantité', 'number'), reportColumn('unitCost', 'Coût unitaire', 'money'), reportColumn('cost', 'Valeur', 'money')], movements.map(reportInventoryMovementRow))
+    ];
+    model.notes = ['La valorisation suit la méthode CUMP ou FIFO définie pour chaque article.', 'Le filtre groupe ne modifie pas les soldes globaux de stock.'];
+    return model;
+  }
+
+  function reportPortfolioRows(groupId) {
+    return computePortfolioData().rows.filter(row => reportMatchesGroup(row.project.id, groupId));
+  }
+
+  function reportBuildProjects(model, options = {}) {
+    const rows = reportPortfolioRows(options.groupId);
+    const sum = key => accountingRound(rows.reduce((total, row) => total + (Number(row.metrics[key]) || 0), 0));
+    const capital = sum('capitalInvested');
+    const result = sum('netResult');
+    model.summary = [reportSummary('Projets', rows.length, 'integer'), reportSummary('Budget initial', sum('budgetInitial')), reportSummary('Budget consommé', sum('budgetConsumed')), reportSummary('Recettes', sum('revenue')), reportSummary('Résultat net', result), reportSummary('ROI du portefeuille', capital > 0 ? result / capital * 100 : null, 'percent')];
+    model.sections = [
+      reportSection('Portefeuille de projets', [reportColumn('name', 'Projet', 'text', 1.6), reportColumn('group', 'Groupe'), reportColumn('manager', 'Responsable'), reportColumn('status', 'Statut'), reportColumn('budgetInitial', 'Budget initial', 'money'), reportColumn('budgetConsumed', 'Consommé', 'money'), reportColumn('revenue', 'Recettes', 'money'), reportColumn('netResult', 'Résultat net', 'money'), reportColumn('roi', 'ROI', 'percent'), reportColumn('progress', 'Avancement', 'percent'), reportColumn('risk', 'Risque')], rows.map(row => ({
+        name: row.project.name, group: row.project.groupName, manager: row.project.manager || '—', status: row.project.status || 'Actif', budgetInitial: row.metrics.budgetInitial,
+        budgetConsumed: row.metrics.budgetConsumed, revenue: row.metrics.revenue, netResult: row.metrics.netResult, roi: row.metrics.roi, progress: row.metrics.progress, risk: row.project.riskLevel || 'Moyen'
+      }))),
+      reportSection('Risques et bilan de clôture', [reportColumn('name', 'Projet', 'text', 2), reportColumn('risk', 'Niveau'), reportColumn('risks', 'Analyse des risques', 'text', 2), reportColumn('closure', 'Clôture', 'text', 2)], rows.filter(row => row.project.risks || row.project.closureNotes || row.project.riskLevel === 'Élevé').map(row => ({ name: row.project.name, risk: row.project.riskLevel || 'Moyen', risks: row.project.risks || '—', closure: (row.project.closureDate || 'Non clôturé') + (row.project.closureNotes ? ' · ' + row.project.closureNotes : '') })))
+    ];
+    model.notes = ['Le capital investi peut être une estimation de fiche projet lorsqu’aucune sortie Équipement n’est enregistrée.', 'Les indicateurs réels et prévisionnels restent distincts.'];
+    return model;
+  }
+
+  function reportYearColumns(format) {
+    return [reportColumn('label', 'Indicateur', 'text', 2), ...Array.from({ length: 5 }, (_, index) => reportColumn('y' + (index + 1), 'Année ' + (index + 1), format || 'money'))];
+  }
+
+  function reportYearRow(label, key, years) {
+    const row = { label };
+    years.forEach((year, index) => { row['y' + (index + 1)] = year[key]; });
+    return row;
+  }
+
+  function reportBuildBusinessPlan(model, options = {}) {
+    const scenario = options.scenario || state.planning.selectedScenario || 'central';
+    const plan = computePlanningModel(scenario);
+    const investment = planningInvestmentBreakdown(plan.factors.investmentFactor);
+    model.periodLabel = 'Projection 5 ans · scénario ' + scenario;
+    model.summary = [reportSummary('Investissement initial', plan.initialInvestment), reportSummary('Besoin de financement', plan.fundingNeed), reportSummary('VAN du scénario', plan.npv), reportSummary('Résultat net année 1', plan.years[0].netResult), reportSummary('Seuil de rentabilité (unités)', plan.breakEven.units, 'number')];
+    const incomeRows = [
+      ['Chiffre d’affaires', 'revenue'], ['Coûts variables', 'variableCost'], ['Charges fixes', 'fixedCosts'], ['EBITDA', 'ebitda'],
+      ['Amortissements', 'depreciation'], ['Résultat d’exploitation', 'operatingResult'], ['Intérêts', 'interest'], ['Impôt', 'tax'], ['Résultat net', 'netResult']
+    ].map(([label, key]) => reportYearRow(label, key, plan.years));
+    const balanceRows = [
+      ['Trésorerie', 'cashBalance'], ['Créances', 'receivables'], ['Stocks', 'inventory'], ['Immobilisations nettes', 'fixedAssetsNet'], ['Total actif', 'assets'],
+      ['Fournisseurs', 'payables'], ['Emprunts', 'loanOutstanding'], ['Total passif', 'liabilities'], ['Capitaux propres', 'equity'], ['Contrôle de l’équilibre', 'balanceCheck']
+    ].map(([label, key]) => reportYearRow(label, key, plan.years));
+    const cashRows = [['Flux net de trésorerie', 'netCashFlow'], ['Solde de trésorerie', 'cashBalance'], ['Besoin en fonds de roulement', 'bfr'], ['Variation du BFR', 'deltaBfr'], ['Flux de trésorerie libre', 'freeCashFlow']].map(([label, key]) => reportYearRow(label, key, plan.years));
+    model.sections = [
+      reportSection('Investissements initiaux', [reportColumn('label', 'Poste', 'text', 2), reportColumn('amount', 'Montant', 'money')], [
+        { label: 'Équipements', amount: investment.equipment }, { label: 'Produits initiaux', amount: investment.products }, { label: 'Autres investissements', amount: investment.other }, { label: 'Total', amount: investment.total }
+      ]),
+      reportSection('Compte de résultat prévisionnel', reportYearColumns('money'), incomeRows),
+      reportSection('Bilan prévisionnel', reportYearColumns('money'), balanceRows),
+      reportSection('Plan de trésorerie', reportYearColumns('money'), cashRows)
+    ];
+    model.notes = ['Document de projection : les montants ne sont pas des écritures comptabilisées.', 'Le scénario sélectionné est ' + scenario + ' ; les hypothèses sont modifiables dans Business Plan et budgets.'];
+    if (options.groupId) model.notes.push('Le Business Plan reste une projection consolidée ; le filtre groupe ne modifie pas ses hypothèses.');
+    return model;
+  }
+
+  function reportGroupRow(group, end) {
+    const rows = group.projects.map(project => ({ project, metrics: computeProjectMetrics(project), position: accountingProjectPosition(project.id, end) }));
+    const sum = key => accountingRound(rows.reduce((total, row) => total + (Number(row.metrics[key]) || 0), 0));
+    const sumPosition = key => accountingRound(rows.reduce((total, row) => total + (Number(row.position[key]) || 0), 0));
+    return {
+      name: group.name, members: group.members.length, projects: group.projects.length,
+      contributions: accountingRound(group.members.reduce((sumValue, member) => sumValue + (Number(member.amount) || 0), 0)),
+      revenue: sum('revenue'), expenses: sum('budgetConsumed'), result: sum('netResult'), cash: sumPosition('cash'), receivables: sumPosition('receivables'), payables: sumPosition('payables')
+    };
+  }
+
+  function reportBuildGroups(model, options = {}) {
+    const groups = state.groups.filter(group => !options.groupId || group.id === options.groupId);
+    const rows = groups.map(group => reportGroupRow(group, model.endDate));
+    const sum = key => accountingRound(rows.reduce((total, row) => total + (Number(row[key]) || 0), 0));
+    model.summary = [reportSummary('Groupes', rows.length, 'integer'), reportSummary('Membres', sum('members'), 'integer'), reportSummary('Projets', sum('projects'), 'integer'), reportSummary('Recettes réalisées', sum('revenue')), reportSummary('Résultat net', sum('result'))];
+    const projectRows = groups.flatMap(group => group.projects.map(project => {
+      const metrics = computeProjectMetrics(project);
+      return { group: group.name, name: project.name, status: project.status || 'Actif', revenue: metrics.revenue, expenses: metrics.budgetConsumed, result: metrics.netResult, roi: metrics.roi };
+    }));
+    model.sections = [
+      reportSection('Bilan financier par groupe', [reportColumn('name', 'Groupe', 'text', 1.5), reportColumn('members', 'Membres', 'integer'), reportColumn('projects', 'Projets', 'integer'), reportColumn('contributions', 'Contributions déclarées', 'money'), reportColumn('revenue', 'Recettes', 'money'), reportColumn('expenses', 'Dépenses', 'money'), reportColumn('result', 'Résultat', 'money'), reportColumn('cash', 'Trésorerie liée', 'money'), reportColumn('receivables', 'Créances', 'money'), reportColumn('payables', 'Dettes', 'money')], rows),
+      reportSection('Détail des projets des groupes', [reportColumn('group', 'Groupe'), reportColumn('name', 'Projet', 'text', 2), reportColumn('status', 'Statut'), reportColumn('revenue', 'Recettes', 'money'), reportColumn('expenses', 'Dépenses', 'money'), reportColumn('result', 'Résultat', 'money'), reportColumn('roi', 'ROI', 'percent')], projectRows)
+    ];
+    model.notes = ['Les contributions des membres sont des montants déclarés, pas nécessairement des encaissements.', 'Les mouvements non affectés à un projet ne sont pas alloués arbitrairement à un groupe.'];
+    return model;
+  }
+
+  function reportResourceData(start, end, groupId) {
+    const map = new Map();
+    const ensure = record => {
+      const key = record.costCenterId || '';
+      if (!map.has(key)) map.set(key, { center: resourceCostCenterLabel(key), salaries: 0, bonuses: 0, commissions: 0, admin: 0, operating: 0, travel: 0, equipment: 0, other: 0, total: 0 });
+      return map.get(key);
+    };
+    const matches = record => reportInPeriod(record.date, start, end) && reportCostCenterMatchesGroup(record.costCenterId, groupId);
+    state.resources.remunerations.filter(matches).forEach(record => {
+      const row = ensure(record); const amount = Number(record.amount) || 0;
+      if (record.type === 'bonus') row.bonuses += amount; else if (record.type === 'commission') row.commissions += amount; else row.salaries += amount;
+      row.total += amount;
+    });
+    state.resources.expenses.filter(matches).forEach(record => {
+      const row = ensure(record); const amount = Number(record.amount) || 0; const category = ['admin', 'operating', 'travel', 'equipment', 'other'].includes(record.category) ? record.category : 'other';
+      row[category] += amount; row.total += amount;
+    });
+    return [...map.values()].map(row => ({ ...row, salaries: accountingRound(row.salaries), bonuses: accountingRound(row.bonuses), commissions: accountingRound(row.commissions), admin: accountingRound(row.admin), operating: accountingRound(row.operating), travel: accountingRound(row.travel), equipment: accountingRound(row.equipment), other: accountingRound(row.other), total: accountingRound(row.total) })).sort((a, b) => b.total - a.total);
+  }
+
+  function reportBuildProfitability(model, options = {}) {
+    const projects = reportPortfolioRows(options.groupId);
+    const sales = reportSalesData(model.startDate, model.endDate, options.groupId);
+    const resources = reportResourceData(model.startDate, model.endDate, options.groupId);
+    const capital = accountingRound(projects.reduce((sum, row) => sum + (Number(row.metrics.capitalInvested) || 0), 0));
+    const result = accountingRound(projects.reduce((sum, row) => sum + (Number(row.metrics.netResult) || 0), 0));
+    const resourceTotal = accountingRound(resources.reduce((sum, row) => sum + row.total, 0));
+    model.summary = [reportSummary('Résultat des projets', result), reportSummary('ROI des projets', capital > 0 ? result / capital * 100 : null, 'percent'), reportSummary('Chiffre d’affaires commercial', sales.revenue), reportSummary('Marge commerciale', sales.margin), reportSummary('Charges par centre de coût', resourceTotal)];
+    model.sections = [
+      reportSection('Rentabilité des projets', [reportColumn('name', 'Projet', 'text', 2), reportColumn('revenue', 'Recettes', 'money'), reportColumn('expenses', 'Dépenses', 'money'), reportColumn('result', 'Résultat net', 'money'), reportColumn('margin', 'Marge', 'percent'), reportColumn('capital', 'Capital investi', 'money'), reportColumn('roi', 'ROI', 'percent'), reportColumn('npv', 'VAN', 'money')], projects.map(row => ({ name: row.project.name, revenue: row.metrics.revenue, expenses: row.metrics.budgetConsumed, result: row.metrics.netResult, margin: row.metrics.netMarginRate, capital: row.metrics.capitalInvested, roi: row.metrics.roi, npv: row.metrics.npvAvailable ? row.metrics.npv : null }))),
+      reportSection('Rentabilité commerciale par produit', [reportColumn('product', 'Produit', 'text', 2), reportColumn('quantity', 'Quantité', 'number'), reportColumn('revenue', 'Chiffre d’affaires', 'money'), reportColumn('margin', 'Marge', 'money'), reportColumn('marginRate', 'Marge %', 'percent')], sales.products),
+      reportSection('Charges par centre de coût', [reportColumn('center', 'Centre de coût', 'text', 2), reportColumn('salaries', 'Salaires', 'money'), reportColumn('bonuses', 'Primes', 'money'), reportColumn('commissions', 'Commissions', 'money'), reportColumn('admin', 'Admin', 'money'), reportColumn('operating', 'Fonctionnement', 'money'), reportColumn('travel', 'Déplacements', 'money'), reportColumn('equipment', 'Équipements', 'money'), reportColumn('total', 'Total', 'money')], resources)
+    ];
+    model.notes = ['Les charges par centre de coût sont une analyse de gestion et ne doivent pas être ajoutées une seconde fois au résultat comptable.', 'Les ventes de caisse sans fiche commerciale ne sont pas affectées d’une marge estimée.'];
+    return model;
+  }
+
+  function reportPartyRows(rows, type, start, end, groupId) {
+    const key = type === 'supplier' ? 'suppliers' : 'clients';
+    return rows.filter(row => (!end || !row.date || row.date <= end) && (!start || (row.date && row.date >= start) || outstanding(row) > 0) && reportMatchesGroup(row.projectId, groupId)).map(row => {
+      const party = (state[key] || []).find(item => String(item.id) === String(type === 'supplier' ? row.supplierId : row.clientId));
+      const bucket = agingBucket(row, end || todayInputValue());
+      return {
+        number: row.number || row.id, party: party ? party.name : 'Tiers supprimé', project: row.projectId ? commercialProjectLabel(row.projectId) : '—',
+        date: row.date || '—', dueDate: row.dueDate || '—', amount: Number(row.amount) || 0, paid: Number(row.paid) || 0,
+        remaining: outstanding(row), aging: bucket === 'settled' ? 'Soldé' : bucket === 'current' ? 'Non échu' : bucket === '90plus' ? 'Retard > 90 j' : 'Retard ' + bucket.replace('-', '–') + ' j'
+      };
+    }).sort((a, b) => String(a.dueDate).localeCompare(String(b.dueDate)));
+  }
+
+  function reportBuildParties(model, options = {}) {
+    const receivables = reportPartyRows(state.receivables, 'client', model.startDate, model.endDate, options.groupId);
+    const payables = reportPartyRows(state.payables, 'supplier', model.startDate, model.endDate, options.groupId);
+    const sum = rows => accountingRound(rows.reduce((total, row) => total + row.remaining, 0));
+    const overdue = rows => accountingRound(rows.filter(row => !['Soldé', 'Non échu'].includes(row.aging)).reduce((total, row) => total + row.remaining, 0));
+    model.summary = [reportSummary('Créances restantes', sum(receivables)), reportSummary('Créances en retard', overdue(receivables)), reportSummary('Dettes restantes', sum(payables)), reportSummary('Dettes en retard', overdue(payables))];
+    const columns = [reportColumn('number', 'N°'), reportColumn('party', 'Tiers', 'text', 1.5), reportColumn('project', 'Projet'), reportColumn('date', 'Émission'), reportColumn('dueDate', 'Échéance'), reportColumn('amount', 'Montant', 'money'), reportColumn('paid', 'Payé', 'money'), reportColumn('remaining', 'Reste dû', 'money'), reportColumn('aging', 'Échéance / retard')];
+    model.sections = [reportSection('Créances clients', columns, receivables), reportSection('Dettes fournisseurs', columns, payables)];
+    model.notes = ['La balance âgée est calculée à la date d’arrêté du document.', 'Les règlements partiels sont déduits du montant restant dû.'];
+    return model;
+  }
+
+  function reportBuildClosing(model, options = {}) {
+    const start = model.startDate;
+    const end = model.endDate;
+    const closings = state.accounting.closings.filter(closing => (!start || !closing.end || closing.end >= start) && (!end || !closing.start || closing.start <= end));
+    const income = accountingIncomeStatement(start, end);
+    const rows = closings.map(closing => {
+      const entry = state.accounting.entries.find(item => item.id === closing.entryId);
+      return { period: (closing.start || '') + ' → ' + (closing.end || ''), date: closing.closedAt ? closing.closedAt.slice(0, 10) : '—', entry: entry ? entry.number : 'Aucune écriture', result: Number(closing.result) || 0, status: 'Clôturée' };
+    });
+    if (!closings.some(closing => closing.start === start && closing.end === end)) rows.push({ period: (start || 'Début') + ' → ' + (end || 'Fin'), date: '—', entry: '—', result: income.netResult, status: 'Non clôturée' });
+    const runs = state.accounting.depreciationRuns.filter(run => (!start || !run.end || run.end >= start) && (!end || !run.start || run.start <= end));
+    model.summary = [reportSummary('Périodes clôturées', closings.length, 'integer'), reportSummary('Résultat de la période', income.netResult), reportSummary('Produits', income.revenueTotal), reportSummary('Charges', income.expenseTotal)];
+    model.sections = [
+      reportSection('Registre des clôtures', [reportColumn('period', 'Période', 'text', 2), reportColumn('date', 'Date de clôture'), reportColumn('entry', 'Écriture'), reportColumn('result', 'Résultat', 'money'), reportColumn('status', 'Statut')], rows),
+      reportSection('Amortissements de la période', [reportColumn('start', 'Début'), reportColumn('end', 'Fin'), reportColumn('entry', 'Écriture'), reportColumn('amount', 'Montant', 'money')], runs.map(run => { const entry = state.accounting.entries.find(item => item.id === run.entryId); return { start: run.start, end: run.end, entry: entry ? entry.number : '—', amount: entry ? accountingEntryDebit(entry) : 0 }; }))
+    ];
+    model.notes = ['Une période clôturée est bloquée pour les nouvelles écritures.', 'Le rapport de clôture ne remplace pas la validation d’un expert-comptable.'];
+    if (options.groupId) model.notes.push('Les clôtures comptables restent consolidées ; le filtre groupe ne fractionne pas les périodes.');
+    return model;
+  }
+
+  function buildReportDocument(type, options) {
+    const settings = options || {};
+    const model = reportBaseModel(type, settings);
+    const builders = {
+      financial: reportBuildFinancial, cash: reportBuildCash, sales: reportBuildSales, stock: reportBuildStock,
+      projects: reportBuildProjects, businessPlan: reportBuildBusinessPlan, groups: reportBuildGroups,
+      profitability: reportBuildProfitability, parties: reportBuildParties, closing: reportBuildClosing
+    };
+    return (builders[model.type] || reportBuildFinancial)(model, settings);
+  }
+
+  function reportOptionsFromScreen() {
+    return {
+      start: document.getElementById('docStart').value,
+      end: document.getElementById('docEnd').value,
+      currency: document.getElementById('docCurrency').value || state.displayCurrency || 'BIF',
+      groupId: document.getElementById('docGroup').value || '',
+      scenario: document.getElementById('docScenario').value || state.planning.selectedScenario || 'central'
+    };
+  }
+
+  function renderReportPreview() {
+    const model = buildReportDocument(docSelectedType, reportOptionsFromScreen());
+    docCurrentModel = model;
+    const entity = model.entity;
+    const entityLine = [entity.legalId, entity.address, entity.phone, entity.email].filter(Boolean).map(esc).join(' · ');
+    const summary = model.summary.length ? '<div class="grid-4 mb-16">' + model.summary.map(item => '<div class="kpi-card"><div class="kpi-label">' + esc(item.label) + '</div><div class="kpi-value">' + esc(reportFormatValue(model, item.value, item.format)) + '</div></div>').join('') + '</div>' : '';
+    const sections = model.sections.map(section => '<div class="mt-16"><h3 style="margin:0 0 8px;color:var(--institutional);font-size:1rem;">' + esc(section.title) + '</h3><div class="table-wrap"><table><thead><tr>' + section.columns.map(column => '<th class="' + (['money', 'number', 'percent', 'integer'].includes(column.format) ? 'num' : '') + '">' + esc(column.label) + '</th>').join('') + '</tr></thead><tbody>' + (section.rows.length ? section.rows.map(row => '<tr>' + section.columns.map(column => '<td class="' + (['money', 'number', 'percent', 'integer'].includes(column.format) ? 'num' : '') + '">' + esc(reportFormatValue(model, row[column.key], column.format)) + '</td>').join('') + '</tr>').join('') : '<tr><td colspan="' + section.columns.length + '" class="empty-state">Aucune donnée sur ce périmètre.</td></tr>') + '</tbody></table></div></div>').join('');
+    const notes = model.notes.length ? '<div class="alert alert-success mt-16"><div><strong>Notes de lecture</strong><ul style="margin:6px 0 0 18px;">' + model.notes.map(note => '<li>' + esc(note) + '</li>').join('') + '</ul></div></div>' : '';
+    document.getElementById('docPreview').innerHTML = '<div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;"><div style="background:var(--institutional);color:#fff;padding:20px;"><div style="font-size:1.25rem;font-weight:800;">' + esc(entity.name) + '</div><div style="font-size:.82rem;opacity:.85;margin-top:4px;">' + (entityLine || 'Identification de l’entité à compléter') + '</div><div style="font-size:1.05rem;font-weight:700;margin-top:16px;">' + esc(model.title) + '</div><div style="font-size:.82rem;opacity:.85;margin-top:4px;">Période : ' + esc(model.periodLabel) + ' · Devise : ' + esc(model.currency) + ' · Édition : ' + esc(new Date(model.generatedAt).toLocaleString('fr-FR')) + '</div></div><div style="padding:16px;">' + summary + sections + notes + '</div></div>';
+  }
+
+  function renderReports() {
+    if (currentView !== 'reports') return;
+    const form = document.getElementById('docEntityForm');
+    const signature = JSON.stringify(state.entity || defaultEntityState());
+    if (form.dataset.signature !== signature) {
+      const entity = normalizeEntityState(state.entity);
+      document.getElementById('docEntityName').value = entity.name;
+      document.getElementById('docEntityLegalId').value = entity.legalId;
+      document.getElementById('docEntityAddress').value = entity.address;
+      document.getElementById('docEntityPhone').value = entity.phone;
+      document.getElementById('docEntityEmail').value = entity.email;
+      form.dataset.signature = signature;
+    }
+    const typeSelect = document.getElementById('docReportType');
+    typeSelect.innerHTML = REPORT_TYPES.map(type => '<option value="' + esc(type.id) + '">' + esc(type.title) + '</option>').join('');
+    typeSelect.value = docSelectedType;
+    document.getElementById('docCatalog').innerHTML = REPORT_TYPES.map(type => '<button type="button" class="btn ' + (type.id === docSelectedType ? 'btn-primary' : 'btn-secondary') + '" data-doc-type="' + esc(type.id) + '" style="text-align:left;min-height:64px;"><span><strong>' + esc(type.title) + '</strong><span class="card-sub" style="display:block;color:inherit;opacity:.8;">' + esc(type.description) + '</span></span></button>').join('');
+    document.getElementById('docReportDescription').textContent = reportTypeDefinition(docSelectedType).description;
+    const today = todayInputValue();
+    if (!document.getElementById('docStart').value) document.getElementById('docStart').value = today.slice(0, 4) + '-01-01';
+    if (!document.getElementById('docEnd').value) document.getElementById('docEnd').value = today;
+    if (!document.getElementById('docCurrency').value) document.getElementById('docCurrency').value = state.displayCurrency || 'BIF';
+    if (!document.getElementById('docScenario').value) document.getElementById('docScenario').value = state.planning.selectedScenario || 'central';
+    try { renderReportPreview(); } catch (error) {
+      docCurrentModel = null;
+      document.getElementById('docPreview').innerHTML = '<div class="alert alert-danger"><div><strong>Impossible de générer cet aperçu.</strong><div>' + esc(error.message) + '</div></div></div>';
+    }
+  }
+
+  function reportFileBase(model) {
+    const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    return normalize(model.entity.name + '-' + model.title + '-' + (model.endDate || model.startDate || 'edition'));
+  }
+
+  function exportReportDocument(format) {
+    const model = buildReportDocument(docSelectedType, reportOptionsFromScreen());
+    docCurrentModel = model;
+    const base = reportFileBase(model);
+    if (format === 'pdf') downloadBinary(base + '.pdf', reportPdfBytes(model), 'application/pdf');
+    else if (format === 'excel') downloadBinary(base + '.xlsx', reportXlsxBytes(model), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    else if (format === 'csv') downloadText(base + '.csv', reportCsvContent(model), 'text/csv;charset=utf-8');
+    else throw new Error('Format de document non pris en charge.');
+    showToast('Document ' + format.toUpperCase() + ' généré localement', 'success');
+  }
+
+  function reportCsvContent(model) {
+    const lines = [];
+    const add = values => lines.push(values.map(csvCell).join(';'));
+    add(['Entité', model.entity.name]);
+    if (model.entity.legalId) add(['Identifiant', model.entity.legalId]);
+    if (model.entity.address) add(['Adresse', model.entity.address]);
+    if (model.entity.phone || model.entity.email) add(['Contact', [model.entity.phone, model.entity.email].filter(Boolean).join(' · ')]);
+    add(['Rapport', model.title]);
+    add(['Période', model.periodLabel]);
+    add(['Devise', model.currency]);
+    add(['Date d’édition', new Date(model.generatedAt).toLocaleString('fr-FR')]);
+    add([]);
+    if (model.summary.length) {
+      add(['Indicateur', 'Valeur']);
+      model.summary.forEach(item => add([item.label, reportFormatValue(model, item.value, item.format)]));
+      add([]);
+    }
+    model.sections.forEach(section => {
+      add([section.title]);
+      add(section.columns.map(column => column.label));
+      section.rows.forEach(row => add(section.columns.map(column => reportFormatValue(model, row[column.key], column.format))));
+      add([]);
+    });
+    model.notes.forEach(note => add(['Note', note]));
+    return '\uFEFF' + lines.join('\r\n');
+  }
+
+  function reportXml(value) {
+    return String(value == null ? '' : value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+
+  function reportColumnName(index) {
+    let value = index + 1;
+    let name = '';
+    while (value > 0) { value -= 1; name = String.fromCharCode(65 + value % 26) + name; value = Math.floor(value / 26); }
+    return name;
+  }
+
+  function reportSheetRow(values, styles) {
+    return { values: values || [], styles: styles || [] };
+  }
+
+  function reportStyleForFormat(format) {
+    return format === 'money' ? 3 : format === 'percent' ? 4 : format === 'number' || format === 'integer' ? 5 : 7;
+  }
+
+  function reportXmlWorksheet(rows, widths, freezeRow, filterRow) {
+    const maxColumns = Math.max(1, ...rows.map(row => row.values.length));
+    const dimension = 'A1:' + reportColumnName(maxColumns - 1) + Math.max(1, rows.length);
+    const cols = widths.map((width, index) => '<col min="' + (index + 1) + '" max="' + (index + 1) + '" width="' + width + '" customWidth="1"/>').join('');
+    const body = rows.map((row, rowIndex) => {
+      const cells = row.values.map((value, columnIndex) => {
+        if (value === null || value === undefined || value === '') return '';
+        const reference = reportColumnName(columnIndex) + (rowIndex + 1);
+        const style = row.styles[columnIndex] || 0;
+        if (typeof value === 'number' && Number.isFinite(value)) return '<c r="' + reference + '" s="' + style + '"><v>' + value + '</v></c>';
+        return '<c r="' + reference + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' + reportXml(value) + '</t></is></c>';
+      }).join('');
+      return '<row r="' + (rowIndex + 1) + '">' + cells + '</row>';
+    }).join('');
+    const pane = freezeRow ? '<pane ySplit="' + (freezeRow - 1) + '" topLeftCell="A' + freezeRow + '" activePane="bottomLeft" state="frozen"/>' : '';
+    const filter = filterRow && rows.length > filterRow ? '<autoFilter ref="A' + filterRow + ':' + reportColumnName(maxColumns - 1) + rows.length + '"/>' : '';
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="' + dimension + '"/><sheetViews><sheetView workbookViewId="0">' + pane + '</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>' + cols + '</cols><sheetData>' + body + '</sheetData>' + filter + '<pageMargins left="0.25" right="0.25" top="0.5" bottom="0.5" header="0.2" footer="0.2"/></worksheet>';
+  }
+
+  function reportSheetWidths(rows, columns) {
+    return columns.map((column, columnIndex) => {
+      const max = rows.reduce((length, row) => Math.max(length, String(row.values[columnIndex] == null ? '' : row.values[columnIndex]).length), column.label.length);
+      return Math.max(12, Math.min(42, max * 1.05 + 3));
+    });
+  }
+
+  function reportSummarySheet(model) {
+    const rows = [
+      reportSheetRow([model.entity.name], [1]), reportSheetRow([model.title], [8]),
+      reportSheetRow(['Période', model.periodLabel], [6, 7]), reportSheetRow(['Devise', model.currency], [6, 0]),
+      reportSheetRow(['Date d’édition', new Date(model.generatedAt).toLocaleString('fr-FR')], [6, 7]), reportSheetRow([]), reportSheetRow(['Indicateur', 'Valeur'], [2, 2])
+    ];
+    model.summary.forEach(item => rows.push(reportSheetRow([item.label, reportExportValue(model, item.value, item.format)], [7, reportStyleForFormat(item.format)])));
+    rows.push(reportSheetRow([]));
+    model.notes.forEach(note => rows.push(reportSheetRow([note], [7])));
+    return { name: 'Synthèse', rows, widths: [34, 28], freezeRow: 0, filterRow: 0 };
+  }
+
+  function reportSectionSheet(model, section, index) {
+    const rows = [reportSheetRow([section.title], [1]), reportSheetRow([model.entity.name + ' · ' + model.periodLabel + ' · ' + model.currency], [7]), reportSheetRow([]), reportSheetRow(section.columns.map(column => column.label), section.columns.map(() => 2))];
+    section.rows.forEach(row => rows.push(reportSheetRow(section.columns.map(column => reportExportValue(model, row[column.key], column.format)), section.columns.map(column => reportStyleForFormat(column.format)))));
+    const widths = reportSheetWidths(rows, section.columns);
+    return { name: reportSheetName(section.title, index), rows, widths, freezeRow: 5, filterRow: 4 };
+  }
+
+  function reportSheetName(value, index) {
+    const base = String(value || 'Section ' + index).replace(/[\\/*?[\]:]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'Section ' + index;
+    return base;
+  }
+
+  function reportXlsxStyles() {
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00"/><numFmt numFmtId="165" formatCode="0.00&quot;%&quot;"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FF10243A"/><sz val="14"/><name val="Calibri"/></font><font><b/><color rgb="FF10243A"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF10243A"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF4F7FA"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFD9E2EC"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="3" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+  }
+
+  function reportCrc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let index = 0; index < bytes.length; index += 1) {
+      crc ^= bytes[index];
+      for (let bit = 0; bit < 8; bit += 1) crc = (crc >>> 1) ^ (0xEDB88320 & -(crc & 1));
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function reportU16(value) { return [value & 255, (value >>> 8) & 255]; }
+  function reportU32(value) { return [value & 255, (value >>> 8) & 255, (value >>> 16) & 255, (value >>> 24) & 255]; }
+  function reportConcat(chunks) {
+    const arrays = chunks.map(chunk => chunk instanceof Uint8Array ? chunk : new Uint8Array(chunk));
+    const result = new Uint8Array(arrays.reduce((sum, chunk) => sum + chunk.length, 0));
+    let offset = 0;
+    arrays.forEach(chunk => { result.set(chunk, offset); offset += chunk.length; });
+    return result;
+  }
+
+  function reportZip(files) {
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+    files.forEach(file => {
+      const name = encoder.encode(file.name);
+      const data = typeof file.content === 'string' ? encoder.encode(file.content) : file.content;
+      const crc = reportCrc32(data);
+      const local = reportConcat([reportU32(0x04034B50), reportU16(20), reportU16(0x0800), reportU16(0), reportU16(0), reportU16(0x21), reportU32(crc), reportU32(data.length), reportU32(data.length), reportU16(name.length), reportU16(0), name, data]);
+      localParts.push(local);
+      centralParts.push(reportConcat([reportU32(0x02014B50), reportU16(20), reportU16(20), reportU16(0x0800), reportU16(0), reportU16(0), reportU16(0x21), reportU32(crc), reportU32(data.length), reportU32(data.length), reportU16(name.length), reportU16(0), reportU16(0), reportU16(0), reportU16(0), reportU32(0), reportU32(offset), name]));
+      offset += local.length;
+    });
+    const central = reportConcat(centralParts);
+    const end = reportConcat([reportU32(0x06054B50), reportU16(0), reportU16(0), reportU16(files.length), reportU16(files.length), reportU32(central.length), reportU32(offset), reportU16(0)]);
+    return reportConcat([...localParts, central, end]);
+  }
+
+  function reportXlsxBytes(model) {
+    const sheets = [reportSummarySheet(model), ...model.sections.map((section, index) => reportSectionSheet(model, section, index))];
+    const usedNames = new Set();
+    sheets.forEach((sheet, index) => {
+      let name = sheet.name || 'Section ' + (index + 1);
+      let suffix = 2;
+      while (usedNames.has(name.toLowerCase())) name = (sheet.name.slice(0, 27) + ' ' + suffix++).slice(0, 31);
+      sheet.name = name; usedNames.add(name.toLowerCase());
+    });
+    const files = sheets.map((sheet, index) => ({ name: 'xl/worksheets/sheet' + (index + 1) + '.xml', content: reportXmlWorksheet(sheet.rows, sheet.widths, sheet.freezeRow, sheet.filterRow) }));
+    files.push({ name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((sheet, index) => '<sheet name="' + reportXml(sheet.name) + '" sheetId="' + (index + 1) + '" r:id="rId' + (index + 1) + '"/>').join('') + '</sheets></workbook>' });
+    files.push({ name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((sheet, index) => '<Relationship Id="rId' + (index + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + (index + 1) + '.xml"/>').join('') + '<Relationship Id="rId' + (sheets.length + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' });
+    files.push({ name: 'xl/styles.xml', content: reportXlsxStyles() });
+    files.push({ name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((sheet, index) => '<Override PartName="/xl/worksheets/sheet' + (index + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join('') + '</Types>' });
+    files.push({ name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/></Relationships>' });
+    files.push({ name: 'docProps/core.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>' + reportXml(model.title) + '</dc:title><dc:creator>' + reportXml(model.entity.name) + '</dc:creator><dcterms:created xmlns:dcterms="http://purl.org/dc/terms/" xsi:type="dcterms:W3CDTF" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' + reportXml(model.generatedAt) + '</dcterms:created></cp:coreProperties>' });
+    files.push({ name: 'docProps/app.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Business — Gestion Financière</Application></Properties>' });
+    return reportZip(files);
+  }
+
+  function reportPdfEncodeText(value) {
+    const replacements = { '‘': "'", '’': "'", '“': '"', '”': '"', '–': '-', '—': '-', '…': '...', '€': 'EUR', 'œ': 'oe', 'Œ': 'OE', '→': '->', '−': '-', ' ': ' ' };
+    const input = String(value == null ? '' : value).replace(/[\r\n\t]+/g, ' ');
+    let output = '';
+    for (const character of input) {
+      let mapped = replacements[character];
+      if (mapped === undefined) {
+        const code = character.codePointAt(0);
+        if (code <= 255) mapped = character;
+        else {
+          const normalized = character.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+          mapped = [...normalized].every(item => item.codePointAt(0) <= 255) ? normalized : '?';
+        }
+      }
+      for (const item of mapped) output += item === '\\' || item === '(' || item === ')' ? '\\' + item : item;
+    }
+    return output;
+  }
+
+  function reportPdfTextWidth(value, size) {
+    return String(value == null ? '' : value).length * size * 0.48;
+  }
+
+  function reportPdfWrap(value, maxWidth, size) {
+    const words = String(value == null ? '' : value).split(/\s+/).filter(Boolean);
+    if (!words.length) return ['—'];
+    const lines = [];
+    let line = '';
+    words.forEach(word => {
+      const candidate = line ? line + ' ' + word : word;
+      if (line && reportPdfTextWidth(candidate, size) > maxWidth) { lines.push(line); line = word; }
+      else line = candidate;
+      while (reportPdfTextWidth(line, size) > maxWidth && line.length > 1) {
+        let cut = line.length - 1;
+        while (cut > 1 && reportPdfTextWidth(line.slice(0, cut), size) > maxWidth) cut -= 1;
+        lines.push(line.slice(0, cut)); line = line.slice(cut);
+      }
+    });
+    if (line) lines.push(line);
+    return lines.length > 4 ? lines.slice(0, 4).map((item, index) => index === 3 ? item + '…' : item) : lines;
+  }
+
+  function reportPdfRect(x, y, width, height, color) {
+    return color + ' rg ' + x + ' ' + y + ' ' + width + ' ' + height + ' re f\n';
+  }
+
+  function reportPdfLine(x1, y1, x2, y2, color, width) {
+    return color + ' RG ' + (width || 0.5) + ' w ' + x1 + ' ' + y1 + ' m ' + x2 + ' ' + y2 + ' l S\n';
+  }
+
+  function reportPdfText(x, y, value, size, font, color) {
+    return 'BT /' + (font || 'F1') + ' ' + size + ' Tf ' + (color || '0.09 0.17 0.23') + ' rg 1 0 0 1 ' + x + ' ' + y + ' Tm (' + reportPdfEncodeText(value) + ') Tj ET\n';
+  }
+
+  function reportPdfBytes(model) {
+    const pages = [];
+    let current = null;
+    const blue = '0.063 0.141 0.227';
+    const teal = '0.059 0.545 0.459';
+    const light = '0.957 0.969 0.980';
+    const border = '0.82 0.86 0.90';
+    const muted = '0.39 0.45 0.52';
+    const white = '1 1 1';
+    const newPage = landscape => {
+      const width = landscape ? 842 : 595;
+      const height = landscape ? 595 : 842;
+      current = { width, height, landscape, commands: [], y: height - 112 };
+      pages.push(current);
+      current.commands.push(reportPdfRect(0, height - 66, width, 66, blue));
+      current.commands.push(reportPdfRect(0, height - 69, width, 3, teal));
+      current.commands.push(reportPdfText(36, height - 26, model.entity.name, 12, 'F2', white));
+      current.commands.push(reportPdfText(36, height - 45, model.title, 9, 'F1', '0.85 0.91 0.94'));
+      current.commands.push(reportPdfText(36, height - 83, 'Période : ' + model.periodLabel, 8, 'F1', muted));
+      current.commands.push(reportPdfText(36, height - 96, 'Devise : ' + model.currency + ' · Édition : ' + new Date(model.generatedAt).toLocaleString('fr-FR'), 8, 'F1', muted));
+    };
+    const drawTable = (section, landscape) => {
+      if (!current || current.landscape !== landscape) newPage(landscape);
+      const margin = 36;
+      const usable = current.width - margin * 2;
+      const columns = section.columns;
+      const totalWeight = columns.reduce((sum, column) => sum + (Number(column.width) || 1), 0);
+      const widths = columns.map(column => usable * (Number(column.width) || 1) / totalWeight);
+      const fontSize = columns.length > 7 ? 6.4 : 7.4;
+      const drawHeader = () => {
+        current.commands.push(reportPdfText(margin, current.y, section.title, 11, 'F2', blue));
+        current.y -= 19;
+        const headerHeight = 24;
+        current.commands.push(reportPdfRect(margin, current.y - headerHeight, usable, headerHeight, blue));
+        let x = margin;
+        columns.forEach((column, index) => {
+          const labelLines = reportPdfWrap(column.label, widths[index] - 6, fontSize);
+          labelLines.forEach((line, lineIndex) => current.commands.push(reportPdfText(x + 3, current.y - 11 - lineIndex * (fontSize + 1), line, fontSize, 'F2', white)));
+          x += widths[index];
+        });
+        current.y -= headerHeight;
+      };
+      drawHeader();
+      section.rows.forEach((row, rowIndex) => {
+        const formatted = columns.map(column => reportFormatValue(model, row[column.key], column.format));
+        const wrapped = formatted.map((value, index) => reportPdfWrap(value, widths[index] - 6, fontSize));
+        const rowHeight = Math.max(18, Math.max(...wrapped.map(lines => lines.length)) * (fontSize + 2) + 6);
+        if (current.y - rowHeight < 42) { newPage(landscape); drawHeader(); }
+        current.commands.push(reportPdfRect(margin, current.y - rowHeight, usable, rowHeight, rowIndex % 2 ? light : white));
+        current.commands.push(reportPdfLine(margin, current.y - rowHeight, margin + usable, current.y - rowHeight, border, 0.45));
+        let x = margin;
+        columns.forEach((column, index) => {
+          const alignRight = ['money', 'number', 'percent', 'integer'].includes(column.format);
+          wrapped[index].forEach((line, lineIndex) => {
+            const textX = alignRight ? x + widths[index] - reportPdfTextWidth(line, fontSize) - 3 : x + 3;
+            current.commands.push(reportPdfText(textX, current.y - 11 - lineIndex * (fontSize + 2), line, fontSize, 'F1', '0.09 0.17 0.23'));
+          });
+          x += widths[index];
+          if (index < columns.length - 1) current.commands.push(reportPdfLine(x, current.y - rowHeight, x, current.y, border, 0.35));
+        });
+        current.y -= rowHeight;
+      });
+      current.y -= 12;
+    };
+
+    newPage(false);
+    if (model.summary.length) {
+      drawTable({ title: 'Synthèse', columns: [reportColumn('label', 'Indicateur', 'text', 2), reportColumn('value', 'Valeur', 'text', 1)], rows: model.summary.map(item => ({ label: item.label, value: reportFormatValue(model, item.value, item.format) })) }, false);
+    }
+    model.sections.forEach(section => { newPage(section.columns.length > 6); drawTable(section, section.columns.length > 6); });
+    if (!model.sections.length) drawTable({ title: 'Résultats', columns: [reportColumn('label', 'Indicateur'), reportColumn('value', 'Valeur')], rows: [] }, false);
+    pages.forEach((page, index) => {
+      page.commands.push(reportPdfLine(36, 32, page.width - 36, 32, border, 0.5));
+      page.commands.push(reportPdfText(36, 20, model.entity.name + ' · ' + model.title, 7, 'F1', muted));
+      page.commands.push(reportPdfText(page.width - 105, 20, 'Page ' + (index + 1) + ' / ' + pages.length, 7, 'F1', muted));
+    });
+
+    const objects = [];
+    const pageIds = pages.map((page, index) => 5 + index * 2);
+    objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+    objects[2] = '<< /Type /Pages /Kids [' + pageIds.map(id => id + ' 0 R').join(' ') + '] /Count ' + pages.length + ' >>';
+    objects[3] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+    objects[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+    pages.forEach((page, index) => {
+      const pageId = pageIds[index];
+      const contentId = pageId + 1;
+      objects[pageId] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + page.width + ' ' + page.height + '] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ' + contentId + ' 0 R >>';
+      const stream = page.commands.join('');
+      objects[contentId] = '<< /Length ' + stream.length + ' >>\nstream\n' + stream + 'endstream';
+    });
+    let pdf = '%PDF-1.4\n%\xE2\xE3\xCF\xD3\n';
+    const offsets = [0];
+    for (let id = 1; id < objects.length; id += 1) {
+      offsets[id] = pdf.length;
+      pdf += id + ' 0 obj\n' + objects[id] + '\nendobj\n';
+    }
+    const xref = pdf.length;
+    pdf += 'xref\n0 ' + objects.length + '\n0000000000 65535 f \n';
+    for (let id = 1; id < objects.length; id += 1) pdf += String(offsets[id]).padStart(10, '0') + ' 00000 n \n';
+    pdf += 'trailer\n<< /Size ' + objects.length + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+    const bytes = new Uint8Array(pdf.length);
+    for (let index = 0; index < pdf.length; index += 1) bytes[index] = pdf.charCodeAt(index) & 255;
+    return bytes;
+  }
+
   function renderCaisse() {
     // 1. Journal
     const sortedCash = [...filteredCash()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -7122,6 +8004,7 @@
     renderCommercial();
     renderInventory();
     renderResources();
+    renderReports();
   }
 
   /* ==================== EVENT BINDING ==================== */
@@ -7133,6 +8016,12 @@
     const gotoBtn = e.target.closest('[data-goto]');
     if (gotoBtn) {
       switchView(gotoBtn.getAttribute('data-goto'), gotoBtn.getAttribute('data-subtab'));
+      return;
+    }
+    const docTypeButton = e.target.closest('[data-doc-type]');
+    if (docTypeButton) {
+      docSelectedType = docTypeButton.getAttribute('data-doc-type');
+      renderReports();
       return;
     }
 
@@ -9626,6 +10515,31 @@
         saveState(); renderAll(); showToast('Équipement supprimé', 'danger');
       });
     }
+  });
+
+  document.getElementById('docEntityForm').addEventListener('submit', event => {
+    event.preventDefault();
+    state.entity = normalizeEntityState({
+      ...state.entity,
+      name: document.getElementById('docEntityName').value,
+      legalId: document.getElementById('docEntityLegalId').value,
+      address: document.getElementById('docEntityAddress').value,
+      phone: document.getElementById('docEntityPhone').value,
+      email: document.getElementById('docEntityEmail').value
+    });
+    saveState(); renderAll(); showToast('Identité de l’entité enregistrée', 'success');
+  });
+  document.getElementById('docReportType').addEventListener('change', event => {
+    docSelectedType = event.target.value;
+    renderReports();
+  });
+  ['docStart', 'docEnd', 'docCurrency', 'docGroup', 'docScenario'].forEach(id => {
+    document.getElementById(id).addEventListener('change', renderReports);
+  });
+  [['docExportPdf', 'pdf'], ['docExportExcel', 'excel'], ['docExportCsv', 'csv']].forEach(([id, format]) => {
+    document.getElementById(id).addEventListener('click', () => {
+      try { exportReportDocument(format); } catch (error) { showToast(error.message, 'danger'); }
+    });
   });
 
   // Init default dates & render
