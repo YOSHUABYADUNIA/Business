@@ -1,0 +1,3068 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Application PWA hors ligne pour la gestion financière, les marchés, les groupes, le business plan et le registre de caisse.">
+<title>Business — Gestion Financière Hors Ligne</title>
+<link rel="manifest" href='data:application/manifest+json,{"name":"Business","short_name":"Business","start_url":".","display":"standalone","background_color":"#f1f5f9","theme_color":"#0f766e","description":"Op%C3%A9rations%20financi%C3%A8res%20hors%20ligne"}'>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f766e'/%3E%3Cpath d='M18 42V26l8-6 8 6v16M34 42V20l12 8v14M14 44h36' stroke='%23ffffff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-hover: #0d9488;
+    --primary-soft: #ccfbf1;
+    --primary-text: #115e59;
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-alt: #f8fafc;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --success: #059669;
+    --success-soft: #d1fae5;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --warning: #d97706;
+    --warning-soft: #fef3c7;
+    --info: #2563eb;
+    --info-soft: #dbeafe;
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+    --sidebar-w: 248px;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 20px 14px;
+    z-index: 20;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 10px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 16px;
+  }
+  .brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    display: grid;
+    place-items: center;
+    color: #fff;
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .brand-sub {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    margin-top: 2px;
+  }
+
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+  }
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 11px 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 0.92rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    font-family: inherit;
+  }
+  .nav-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #fff;
+  }
+  .nav-btn.active {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+  }
+  .nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+
+  .sidebar-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .offline-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(16, 185, 129, 0.14);
+    color: #6ee7b7;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    width: fit-content;
+  }
+  .offline-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #10b981;
+    display: inline-block;
+  }
+  .sidebar-meta {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    padding: 0 4px;
+  }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .page-title {
+    margin: 0;
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .page-subtitle {
+    font-size: 0.82rem;
+    color: var(--text-soft);
+    margin: 0;
+  }
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .content {
+    padding: 22px 24px 80px;
+    width: 100%;
+    max-width: 1380px;
+    margin: 0 auto;
+  }
+
+  /* Views */
+  .view { display: none; animation: fadeIn 0.16s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards & Grids */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .card + .card { margin-top: 16px; }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-sub {
+    font-size: 0.8rem;
+    color: var(--text-soft);
+    margin: 2px 0 0;
+  }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-12 { margin-bottom: 12px; }
+  .mb-16 { margin-bottom: 16px; }
+
+  /* KPI & FX Cards */
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kpi-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .kpi-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    word-break: break-word;
+  }
+  .kpi-foot {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .fx-card {
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+  }
+  .fx-rate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .fx-item {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .fx-pair {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #99f6e4;
+    letter-spacing: 0.03em;
+  }
+  .fx-num {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin: 4px 0 2px;
+  }
+  .fx-chg {
+    font-size: 0.72rem;
+    color: #cbd5e1;
+  }
+  .fx-converter {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fx-converter label {
+    font-size: 0.74rem;
+    color: #cbd5e1;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .fx-converter input[type="number"], .fx-converter select {
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    min-height: 38px;
+  }
+  .fx-converter select option { color: #0f172a; background: #fff; }
+  .fx-result {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #5eead4;
+    padding: 7px 12px;
+    background: rgba(15, 23, 42, 0.45);
+    border-radius: 8px;
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    min-height: 38px;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+  .btn-secondary:hover { background: var(--surface-alt); }
+  .btn-soft { background: var(--primary-soft); color: var(--primary-text); }
+  .btn-soft:hover { background: #99f6e4; }
+  .btn-danger { background: var(--danger-soft); color: var(--danger); }
+  .btn-danger:hover { background: #fecaca; }
+  .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.22); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.2); }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; min-height: 30px; }
+  .btn-icon { padding: 5px 8px; min-height: 30px; }
+
+  /* Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group.full { grid-column: 1 / -1; }
+  .form-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.88rem;
+    font-family: inherit;
+    min-height: 38px;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  textarea { min-height: 70px; resize: vertical; }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+  }
+  .currency-select {
+    width: auto !important;
+    font-weight: 600;
+    background: var(--surface-alt) !important;
+  }
+
+  /* Sub-tabs */
+  .subtabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  .subtab-btn {
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .subtab-btn:hover { background: var(--surface-alt); color: var(--text); }
+  .subtab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .subpanel { display: none; }
+  .subpanel.active { display: block; }
+
+  /* Tables */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    min-width: 620px;
+  }
+  thead th {
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 10px 11px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: #f8fafc; }
+  tfoot td {
+    background: #f0fdfa;
+    font-weight: 700;
+    padding: 10px 11px;
+    border-top: 2px solid var(--primary-soft);
+    color: var(--text);
+  }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pos { color: var(--success); font-weight: 700; }
+  .neg { color: var(--danger); font-weight: 700; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge-teal { background: var(--primary-soft); color: var(--primary-text); }
+  .badge-green { background: var(--success-soft); color: #065f46; }
+  .badge-amber { background: var(--warning-soft); color: #92400e; }
+  .badge-blue { background: var(--info-soft); color: #1e40af; }
+  .badge-red { background: var(--danger-soft); color: #991b1b; }
+  .badge-slate { background: #e2e8f0; color: #334155; }
+
+  /* Projection Matrix Input */
+  .matrix-table { min-width: 960px; }
+  .matrix-input {
+    width: 82px !important;
+    min-height: 30px !important;
+    padding: 4px 6px !important;
+    font-size: 0.78rem !important;
+    text-align: right;
+    border-color: transparent !important;
+    background: transparent !important;
+    border-radius: 6px !important;
+  }
+  .matrix-input:hover { background: #f1f5f9 !important; border-color: var(--border-strong) !important; }
+  .matrix-input:focus { background: #fff !important; border-color: var(--primary) !important; }
+
+  /* Group Project Cards */
+  .project-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--surface-alt);
+  }
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+  }
+  .project-detail-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--primary-text);
+    margin: 10px 0 2px;
+    letter-spacing: 0.03em;
+  }
+  .project-detail-text {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin: 0;
+  }
+
+  /* Chart */
+  .chart-box {
+    width: 100%;
+    position: relative;
+  }
+  .chart-box svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--text-soft);
+    font-size: 0.88rem;
+  }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 500px;
+    padding: 20px;
+    box-shadow: var(--shadow-md);
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .modal-title { margin: 0; font-size: 1.05rem; font-weight: 800; }
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  .toast-wrap {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    animation: fadeIn 0.2s ease;
+  }
+  .toast.success { background: #065f46; }
+  .toast.danger { background: #991b1b; }
+
+  /* Mobile Nav */
+  .mobile-nav {
+    display: none;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #0f172a;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 30;
+    padding: 6px 4px;
+    justify-content: space-around;
+  }
+  .mobile-nav button {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 0.68rem;
+    font-weight: 600;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    flex: 1;
+  }
+  .mobile-nav button.active { color: #5eead4; background: rgba(20, 184, 166, 0.14); }
+  .mobile-nav svg { width: 19px; height: 19px; }
+
+  .toolbar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .search-input { max-width: 280px; }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fx-rate-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 820px) {
+    .sidebar { display: none; }
+    .mobile-nav { display: flex; }
+    .content { padding: 14px 12px 92px; }
+    .topbar { padding: 12px 14px; }
+    .grid-2, .grid-3, .fx-rate-grid { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-value { font-size: 1.15rem; }
+  }
+  @media (max-width: 480px) {
+    .grid-4 { grid-template-columns: 1fr; }
+    .topbar-actions { width: 100%; justify-content: space-between; }
+  }
+
+  /* Print */
+  @media print {
+    .sidebar, .topbar, .mobile-nav, .subtabs, .btn, form, .toast-wrap, .no-print { display: none !important; }
+    body, .app-shell, .main, .content { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Desktop Sidebar -->
+  <aside class="sidebar" aria-label="Navigation principale">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/><path d="M5 21V9l4-3 4 3v12"/><path d="M13 21V5l6 4v12"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Business</div>
+        <div class="brand-sub">Opérations financières</div>
+      </div>
+    </div>
+
+    <nav class="nav-list">
+      <button type="button" class="nav-btn active" data-view="dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        Tableau de bord
+      </button>
+      <button type="button" class="nav-btn" data-view="marche">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Marché
+      </button>
+      <button type="button" class="nav-btn" data-view="groupe">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Groupe &amp; Projets
+      </button>
+      <button type="button" class="nav-btn" data-view="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+        Business Plan
+      </button>
+      <button type="button" class="nav-btn" data-view="caisse">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+        Registre de caisse
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="offline-pill"><span class="offline-dot"></span> Hors ligne actif</div>
+      <div class="sidebar-meta">Sauvegarde automatique locale</div>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div>
+          <h1 class="page-title" id="topbarTitle">Tableau de bord</h1>
+          <p class="page-subtitle" id="topbarSub">Synthèse financière, taux de change USD / CDF / BIF et indicateurs clés</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="globalCurrency" class="currency-select" aria-label="Devise d'affichage globale" title="Devise d'affichage des totaux">
+          <option value="BIF">BIF (FBu)</option>
+          <option value="USD">USD ($)</option>
+          <option value="CDF">CDF (FC)</option>
+        </select>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Exporter JSON</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnImportJson">Importer JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+      <section class="view active" id="view-dashboard">
+        <div class="fx-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:1.02rem;font-weight:700;">Taux de change actuels — USD, CDF &amp; BIF</div>
+              <div style="font-size:0.78rem;color:#cbd5e1;margin-top:2px;" id="fxDateLabel">Référence : 19 décembre 2026 (modifiable hors ligne)</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnEditRates">Modifier les taux</button>
+          </div>
+
+          <div class="fx-rate-grid" id="fxRateGrid"></div>
+
+          <div class="fx-converter">
+            <div style="min-width:130px;flex:1;">
+              <label for="convAmount">Montant</label>
+              <input type="number" id="convAmount" value="100" min="0" step="any">
+            </div>
+            <div style="min-width:100px;">
+              <label for="convFrom">De</label>
+              <select id="convFrom">
+                <option value="USD" selected>USD</option>
+                <option value="CDF">CDF</option>
+                <option value="BIF">BIF</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnSwapConv" title="Inverser les devises" style="min-height:38px;">⇄</button>
+            <div style="min-width:100px;">
+              <label for="convTo">Vers</label>
+              <select id="convTo">
+                <option value="BIF" selected>BIF</option>
+                <option value="USD">USD</option>
+                <option value="CDF">CDF</option>
+              </select>
+            </div>
+            <div style="flex:1.4;min-width:180px;">
+              <label>Résultat</label>
+              <div class="fx-result" id="convResult">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-4 mt-16" id="dashboardKpis"></div>
+
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Projections sur 5 ans</h2>
+                <p class="card-sub">Comparaison annuelle : Ventes, Charges et Profits</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" data-goto="caisse" data-subtab="projections">Ouvrir</button>
+            </div>
+            <div class="chart-box" id="dashboardChart"></div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#0f766e;"></span>Ventes</span>
+              <span><span class="legend-dot" style="background:#f59e0b;"></span>Charges</span>
+              <span><span class="legend-dot" style="background:#2563eb;"></span>Profit</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Accès rapides &amp; État local</h2>
+                <p class="card-sub">Synthèse des modules actifs dans cette application</p>
+              </div>
+              <button type="button" class="btn btn-danger btn-sm" id="btnResetDemo">Réinitialiser</button>
+            </div>
+            <div id="dashboardSummaryList" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: MARCHE ==================== -->
+      <section class="view" id="view-marche">
+        <div class="grid-3 mb-16" id="marcheStats"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title" id="marcheFormTitle">Ajouter un produit du marché</h2>
+              <p class="card-sub">Enregistrez les prix de vente par unité, marché et vendeur</p>
+            </div>
+          </div>
+          <form id="marcheForm" class="form-grid">
+            <input type="hidden" id="mEditId">
+            <div class="form-group">
+              <label for="mName">Nom du produit *</label>
+              <input type="text" id="mName" placeholder="Ex : Haricots secs" required>
+            </div>
+            <div class="form-group">
+              <label for="mUnit">Unité *</label>
+              <input type="text" id="mUnit" list="unitSuggestions" placeholder="Ex : kg, sac, litre" required>
+            </div>
+            <div class="form-group">
+              <label for="mPrice">Prix de vente *</label>
+              <input type="number" id="mPrice" min="0" step="any" placeholder="0" required>
+            </div>
+            <div class="form-group">
+              <label for="mMarket">Lieu du marché *</label>
+              <input type="text" id="mMarket" placeholder="Ex : Marché central de Giharo" required>
+            </div>
+            <div class="form-group">
+              <label for="mSeller">Vendeur *</label>
+              <input type="text" id="mSeller" placeholder="Ex : Épicerie Kigoma" required>
+            </div>
+            <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+              <button type="submit" class="btn btn-primary" style="flex:1;" id="mSubmitBtn">Ajouter</button>
+              <button type="button" class="btn btn-secondary" id="mCancelBtn" style="display:none;">Annuler</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card mt-16">
+          <div class="toolbar-row">
+            <input type="text" id="mSearch" class="search-input" placeholder="Rechercher produit, marché ou vendeur...">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <select id="mFilterPlace" style="width:auto;min-width:170px;">
+                <option value="">Tous les marchés</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportMarcheCsv">Exporter CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Produit</th>
+                  <th>Unité</th>
+                  <th class="num">Prix de vente</th>
+                  <th class="num">Équiv. USD</th>
+                  <th class="num">Équiv. CDF</th>
+                  <th>Lieu du marché</th>
+                  <th>Vendeur</th>
+                  <th class="num no-print">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="marcheTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: GROUPE ==================== -->
+      <section class="view" id="view-groupe">
+        <div class="card mb-16">
+          <div class="toolbar-row" style="margin-bottom:0;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;">
+              <label for="groupSelector" style="font-size:0.84rem;font-weight:700;color:var(--text-muted);white-space:nowrap;">Groupe actif :</label>
+              <select id="groupSelector" style="max-width:300px;font-weight:600;"></select>
+              <button type="button" class="btn btn-primary btn-sm" id="btnNewGroup">+ Nouveau groupe</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnRenameGroup">Renommer</button>
+              <button type="button" class="btn btn-danger btn-sm" id="btnDeleteGroup">Supprimer</button>
+            </div>
+            <div id="groupBadgeRow" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-group-tab="membres">Membres &amp; Contributions</button>
+          <button type="button" class="subtab-btn" data-group-tab="projets">Projets &amp; Activités</button>
+        </div>
+
+        <!-- Group Subtab: Membres -->
+        <div class="subpanel active" id="gtab-membres">
+          <div class="grid-3 mb-16" id="memberStats"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="memberFormTitle">Ajouter un membre</h2>
+            </div>
+            <form id="memberForm" class="form-grid">
+              <input type="hidden" id="memEditId">
+              <div class="form-group">
+                <label for="memName">Nom du membre *</label>
+                <input type="text" id="memName" placeholder="Ex : Jean Bosco N." required>
+              </div>
+              <div class="form-group">
+                <label for="memRole">Rôle *</label>
+                <select id="memRole" required>
+                  <option value="Président">Président</option>
+                  <option value="Secrétaire">Secrétaire</option>
+                  <option value="Trésorier">Trésorier</option>
+                  <option value="Conseiller">Conseiller</option>
+                  <option value="Comptable">Comptable</option>
+                  <option value="Membre" selected>Membre</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="memFreq">Fréquence de contribution *</label>
+                <select id="memFreq" required>
+                  <option value="Hebdomadaire">Hebdomadaire</option>
+                  <option value="Mensuelle">Mensuelle</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="memAmount">Montant contribution *</label>
+                <input type="number" id="memAmount" min="0" step="any" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label for="memActivity">Projet ou activité</label>
+                <input type="text" id="memActivity" placeholder="Ex : Commerce agricole">
+              </div>
+              <div class="form-group">
+                <label for="memStatus">Statut</label>
+                <select id="memStatus">
+                  <option value="Payé">Payé</option>
+                  <option value="En attente">En attente</option>
+                </select>
+              </div>
+              <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="memSubmitBtn">Ajouter</button>
+                <button type="button" class="btn btn-secondary" id="memCancelBtn" style="display:none;">Annuler</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card mt-16">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Membre</th>
+                    <th>Rôle</th>
+                    <th>Fréquence</th>
+                    <th class="num">Contribution</th>
+                    <th>Projet / Activité</th>
+                    <th>Statut</th>
+                    <th class="num no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="memberTableBody"></tbody>
+                <tfoot id="memberTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Group Subtab: Projets -->
+        <div class="subpanel" id="gtab-projets">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title" id="projFormTitle">Ajouter un projet</h2>
+            </div>
+            <form id="projectForm" class="form-grid">
+              <input type="hidden" id="projEditId">
+              <div class="form-group">
+                <label for="projName">Nom du projet *</label>
+                <input type="text" id="projName" placeholder="Ex : Coopérative de maïs" required>
+              </div>
+              <div class="form-group">
+                <label for="projSector">Secteur *</label>
+                <input type="text" id="projSector" placeholder="Ex : Agroalimentaire" required>
+              </div>
+              <div class="form-group full">
+                <label for="projMarket">Analyse du marché</label>
+                <textarea id="projMarket" placeholder="Demande locale, concurrence, clients cibles, opportunités..."></textarea>
+              </div>
+              <div class="form-group full">
+                <label for="projMarketing">Stratégie marketing</label>
+                <textarea id="projMarketing" placeholder="Prix, distribution, promotion, canaux de vente..."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="projMission">Mission et vision</label>
+                <textarea id="projMission" placeholder="Raison d'être du groupe et ambition à long terme..."></textarea>
+              </div>
+              <div class="form-group">
+                <label for="projGoals">Objectifs généraux</label>
+                <textarea id="projGoals" placeholder="Objectifs mesurables à court et moyen terme..."></textarea>
+              </div>
+              <div class="form-group full" style="flex-direction:row;justify-content:flex-end;gap:8px;">
+                <button type="button" class="btn btn-secondary" id="projCancelBtn" style="display:none;">Annuler</button>
+                <button type="submit" class="btn btn-primary" id="projSubmitBtn">Enregistrer le projet</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <h2 class="card-title">Projets du groupe</h2>
+            </div>
+            <div class="project-grid" id="projectList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: BUSINESS PLAN ==================== -->
+      <section class="view" id="view-plan">
+        <div class="grid-4 mb-16" id="bpTotals"></div>
+
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-bp-tab="equipement">Investissement équipement</button>
+          <button type="button" class="subtab-btn" data-bp-tab="produit">Investissement produit</button>
+          <button type="button" class="subtab-btn" data-bp-tab="remuneration">Structure de rémunération</button>
+        </div>
+
+        <!-- BP: Equipement -->
+        <div class="subpanel active" id="bptab-equipement">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Coût d'investissement — Équipement</h2>
+            </div>
+            <form id="bpEquipForm" class="form-grid">
+              <input type="hidden" id="eqEditId">
+              <div class="form-group">
+                <label for="eqName">Désignation *</label>
+                <input type="text" id="eqName" placeholder="Ex : Balance électronique" required>
+              </div>
+              <div class="form-group">
+                <label for="eqUnit">Unité *</label>
+                <input type="text" id="eqUnit" list="unitSuggestions" placeholder="Ex : pièce" required>
+              </div>
+              <div class="form-group">
+                <label for="eqQty">Quantité *</label>
+                <input type="number" id="eqQty" min="0" step="any" value="1" required>
+              </div>
+              <div class="form-group">
+                <label for="eqPrice">Prix unitaire *</label>
+                <input type="number" id="eqPrice" min="0" step="any" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label for="eqObs">Observation</label>
+                <input type="text" id="eqObs" placeholder="Neuf, garanti...">
+              </div>
+              <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="eqSubmitBtn">Ajouter</button>
+                <button type="button" class="btn btn-secondary" id="eqCancelBtn" style="display:none;">Annuler</button>
+              </div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Désignation</th>
+                    <th>Unité</th>
+                    <th class="num">Quantité</th>
+                    <th class="num">Prix unitaire</th>
+                    <th class="num">Prix total</th>
+                    <th>Observation</th>
+                    <th class="num no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="eqTableBody"></tbody>
+                <tfoot id="eqTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BP: Produit -->
+        <div class="subpanel" id="bptab-produit">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Coût d'investissement — Produit</h2>
+            </div>
+            <form id="bpProdForm" class="form-grid">
+              <input type="hidden" id="prEditId">
+              <div class="form-group">
+                <label for="prName">Désignation *</label>
+                <input type="text" id="prName" placeholder="Ex : Stock initial de maïs" required>
+              </div>
+              <div class="form-group">
+                <label for="prUnit">Unité *</label>
+                <input type="text" id="prUnit" list="unitSuggestions" placeholder="Ex : sac 50kg" required>
+              </div>
+              <div class="form-group">
+                <label for="prQty">Quantité *</label>
+                <input type="number" id="prQty" min="0" step="any" value="1" required>
+              </div>
+              <div class="form-group">
+                <label for="prPrice">Prix unitaire *</label>
+                <input type="number" id="prPrice" min="0" step="any" placeholder="0" required>
+              </div>
+              <div class="form-group">
+                <label for="prObs">Observation</label>
+                <input type="text" id="prObs" placeholder="Lot de lancement...">
+              </div>
+              <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="prSubmitBtn">Ajouter</button>
+                <button type="button" class="btn btn-secondary" id="prCancelBtn" style="display:none;">Annuler</button>
+              </div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Désignation</th>
+                    <th>Unité</th>
+                    <th class="num">Quantité</th>
+                    <th class="num">Prix unitaire</th>
+                    <th class="num">Prix total</th>
+                    <th>Observation</th>
+                    <th class="num no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="prTableBody"></tbody>
+                <tfoot id="prTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BP: Remuneration -->
+        <div class="subpanel" id="bptab-remuneration">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Mode et structure de rémunération</h2>
+            </div>
+            <form id="bpRemForm" class="form-grid">
+              <input type="hidden" id="rmEditId">
+              <div class="form-group">
+                <label for="rmName">Désignation / Poste *</label>
+                <input type="text" id="rmName" placeholder="Ex : Caissier / Gérant" required>
+              </div>
+              <div class="form-group">
+                <label for="rmMode">Mode de paie *</label>
+                <select id="rmMode" required>
+                  <option value="Espèces">Espèces</option>
+                  <option value="Mobile Money">Mobile Money</option>
+                  <option value="Virement bancaire">Virement bancaire</option>
+                  <option value="Chèque">Chèque</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rmFreq">Fréquence *</label>
+                <select id="rmFreq" required>
+                  <option value="Mensuelle">Mensuelle</option>
+                  <option value="Hebdomadaire">Hebdomadaire</option>
+                  <option value="Journalière">Journalière</option>
+                  <option value="Trimestrielle">Trimestrielle</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="rmCount">Nombre d'employés *</label>
+                <input type="number" id="rmCount" min="1" step="1" value="1" required>
+              </div>
+              <div class="form-group">
+                <label for="rmSalary">Salaire unitaire *</label>
+                <input type="number" id="rmSalary" min="0" step="any" placeholder="0" required>
+              </div>
+              <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="rmSubmitBtn">Ajouter</button>
+                <button type="button" class="btn btn-secondary" id="rmCancelBtn" style="display:none;">Annuler</button>
+              </div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Désignation</th>
+                    <th>Mode de paie</th>
+                    <th>Fréquence</th>
+                    <th class="num">Nb employés</th>
+                    <th class="num">Salaire</th>
+                    <th class="num">Total</th>
+                    <th class="num no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="rmTableBody"></tbody>
+                <tfoot id="rmTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 5: REGISTRE DE CAISSE ==================== -->
+      <section class="view" id="view-caisse">
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-caisse-tab="journal">Journal de caisse</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="stock">Fiche de stock</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="projections">Projections 5 ans</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="cloture">Clôture du projet</button>
+        </div>
+
+        <!-- Caisse: Journal -->
+        <div class="subpanel active" id="ctab-journal">
+          <div class="grid-3 mb-16" id="journalStats"></div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Nouvelle opération de caisse</h2>
+            </div>
+            <form id="cashForm" class="form-grid">
+              <input type="hidden" id="cEditId">
+              <div class="form-group">
+                <label for="cDate">Date de l'opération *</label>
+                <input type="date" id="cDate" required>
+              </div>
+              <div class="form-group">
+                <label for="cNum">N° *</label>
+                <input type="text" id="cNum" placeholder="Ex : OP-004" required>
+              </div>
+              <div class="form-group">
+                <label for="cNature">Nature de l'opération *</label>
+                <input type="text" id="cNature" placeholder="Ex : Vente journalière" required>
+              </div>
+              <div class="form-group">
+                <label for="cIn">Entrée</label>
+                <input type="number" id="cIn" min="0" step="any" value="0">
+              </div>
+              <div class="form-group">
+                <label for="cOut">Sortie</label>
+                <input type="number" id="cOut" min="0" step="any" value="0">
+              </div>
+              <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="cSubmitBtn">Ajouter</button>
+                <button type="button" class="btn btn-secondary" id="cCancelBtn" style="display:none;">Annuler</button>
+              </div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="toolbar-row">
+              <strong style="font-size:0.9rem;">Journal cumulatif</strong>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportCashCsv">Exporter CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>N°</th>
+                    <th>Nature de l'opération</th>
+                    <th class="num">Entrée</th>
+                    <th class="num">Sortie</th>
+                    <th class="num">Solde</th>
+                    <th class="num no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cashTableBody"></tbody>
+                <tfoot id="cashTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Caisse: Fiche de stock -->
+        <div class="subpanel" id="ctab-stock">
+          <div class="grid-3 mb-16" id="stockStats"></div>
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">Ajouter une ligne à la fiche de stock</h2>
+            </div>
+            <form id="stockForm" class="form-grid">
+              <input type="hidden" id="sEditId">
+              <div class="form-group">
+                <label for="sDate">Date *</label>
+                <input type="date" id="sDate" required>
+              </div>
+              <div class="form-group">
+                <label for="sItem">Article / Produit</label>
+                <input type="text" id="sItem" placeholder="Ex : Farine de manioc">
+              </div>
+              <div class="form-group">
+                <label for="sInit">Stock initial *</label>
+                <input type="number" id="sInit" min="0" step="any" value="0" required>
+              </div>
+              <div class="form-group">
+                <label for="sIn">Achat / Entrée *</label>
+                <input type="number" id="sIn" min="0" step="any" value="0" required>
+              </div>
+              <div class="form-group">
+                <label for="sOut">Vente / Sortie *</label>
+                <input type="number" id="sOut" min="0" step="any" value="0" required>
+              </div>
+              <div class="form-group">
+                <label for="sBuyUnit">Prix achat unitaire *</label>
+                <input type="number" id="sBuyUnit" min="0" step="any" value="0" required>
+              </div>
+              <div class="form-group">
+                <label for="sSellUnit">Prix vente unitaire *</label>
+                <input type="number" id="sSellUnit" min="0" step="any" value="0" required>
+              </div>
+              <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
+                <button type="submit" class="btn btn-primary" style="flex:1;" id="sSubmitBtn">Ajouter</button>
+                <button type="button" class="btn btn-secondary" id="sCancelBtn" style="display:none;">Annuler</button>
+              </div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="table-wrap">
+              <table style="min-width:1040px;">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Article</th>
+                    <th class="num">Stock init.</th>
+                    <th class="num">Achat/Entrée</th>
+                    <th class="num">Stock total</th>
+                    <th class="num">Vente/Sortie</th>
+                    <th class="num">Stock final</th>
+                    <th class="num">P. achat unit.</th>
+                    <th class="num">P. achat total</th>
+                    <th class="num">P. vente unit.</th>
+                    <th class="num">P. vente total</th>
+                    <th class="num no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="stockTableBody"></tbody>
+                <tfoot id="stockTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Caisse: Projections 5 ans -->
+        <div class="subpanel" id="ctab-projections">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Projection de production annuelle (5 ans)</h2>
+                <p class="card-sub">Modifiez les volumes directement : les totaux et la clôture se mettent à jour instantanément</p>
+              </div>
+            </div>
+            <div class="grid-4" style="grid-template-columns:repeat(5, minmax(0, 1fr));" id="prodAnnualInputs"></div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Graphique prévisionnel (5 ans)</h2>
+                <p class="card-sub">Ventes annuelles, charges d'exploitation et profits nets</p>
+              </div>
+            </div>
+            <div class="chart-box" id="projChart"></div>
+            <div class="chart-legend">
+              <span><span class="legend-dot" style="background:#0f766e;"></span>Ventes</span>
+              <span><span class="legend-dot" style="background:#f59e0b;"></span>Charges</span>
+              <span><span class="legend-dot" style="background:#2563eb;"></span>Profit</span>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Projections mensuelles (Janvier à Décembre — 5 ans)</h2>
+                <p class="card-sub">Cliquez sur une cellule pour modifier la valeur. Les montants sont saisis dans la devise de base (BIF).</p>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="subtab-btn active" data-matrix="ventes">Ventes mensuelles</button>
+                <button type="button" class="subtab-btn" data-matrix="charges">Charges mensuelles</button>
+                <button type="button" class="subtab-btn" data-matrix="profits">Profits mensuels (auto)</button>
+              </div>
+            </div>
+            <div class="table-wrap" id="matrixWrap"></div>
+          </div>
+        </div>
+
+        <!-- Caisse: Cloture du projet -->
+        <div class="subpanel" id="ctab-cloture">
+          <div class="grid-4 mb-16" id="clotureKpis"></div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Clôture du projet — Synthèse sur 5 ans</h2>
+                <p class="card-sub">Consolidation automatique : production, ventes, charges d'exploitation, profits et taux de croissance annuel</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+                <button type="button" class="btn btn-secondary btn-sm" id="btnExportClotureCsv">Exporter CSV</button>
+                <button type="button" class="btn btn-primary btn-sm" id="btnPrintCloture">Imprimer le rapport</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Année</th>
+                    <th class="num">Production annuelle (unités)</th>
+                    <th class="num">Ventes annuelles</th>
+                    <th class="num">Charges d'exploitation annuelles</th>
+                    <th class="num">Profits annuels</th>
+                    <th class="num">Taux de croissance (Ventes)</th>
+                    <th class="num">Taux de croissance (Profit)</th>
+                  </tr>
+                </thead>
+                <tbody id="clotureTableBody"></tbody>
+                <tfoot id="clotureTableFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-nav" aria-label="Navigation mobile">
+  <button type="button" class="active" data-view="dashboard">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    Accueil
+  </button>
+  <button type="button" data-view="marche">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
+    Marché
+  </button>
+  <button type="button" data-view="groupe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+    Groupe
+  </button>
+  <button type="button" data-view="plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
+    Plan
+  </button>
+  <button type="button" data-view="caisse">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
+    Caisse
+  </button>
+</nav>
+
+<!-- Datalist -->
+<datalist id="unitSuggestions">
+  <option value="kg">
+  <option value="sac 50kg">
+  <option value="litre">
+  <option value="pièce">
+  <option value="bidon 20L">
+  <option value="carton">
+  <option value="botte">
+  <option value="lot">
+</datalist>
+
+<!-- Modal: Edit Exchange Rates -->
+<div class="modal-backdrop" id="ratesModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">Modifier les taux de change</h3>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnCloseRatesModal">✕</button>
+    </div>
+    <p style="font-size:0.82rem;color:var(--text-soft);margin-top:0;">Ces taux sont enregistrés localement et utilisés hors ligne dans toute l'application.</p>
+    <div class="form-group mb-12">
+      <label for="rateUsdBif">1 USD en BIF</label>
+      <input type="number" id="rateUsdBif" min="0.0001" step="any">
+    </div>
+    <div class="form-group mb-12">
+      <label for="rateUsdCdf">1 USD en CDF</label>
+      <input type="number" id="rateUsdCdf" min="0.0001" step="any">
+    </div>
+    <div class="form-group">
+      <label for="rateDate">Date de référence</label>
+      <input type="text" id="rateDate" placeholder="Ex : 19 décembre 2026">
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnCancelRates">Annuler</button>
+      <button type="button" class="btn btn-primary" id="btnSaveRates">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Text Prompt (Group Create/Rename) -->
+<div class="modal-backdrop" id="inputModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="inputModalTitle">Nouveau groupe</h3>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnCloseInputModal">✕</button>
+    </div>
+    <div class="form-group">
+      <label for="inputModalField" id="inputModalLabel">Nom du groupe</label>
+      <input type="text" id="inputModalField" placeholder="Ex : Coopérative Tujenge">
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnCancelInputModal">Annuler</button>
+      <button type="button" class="btn btn-primary" id="btnConfirmInputModal">Valider</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Confirm -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title" id="confirmModalTitle">Confirmation</h3>
+    </div>
+    <p id="confirmModalMsg" style="font-size:0.9rem;color:var(--text-muted);margin:0;"></p>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnCancelConfirm">Annuler</button>
+      <button type="button" class="btn btn-danger" id="btnOkConfirm">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'business_pwa_data_v2';
+  const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+
+  function makeZeroMatrix() {
+    return Array.from({ length: 5 }, () => Array(12).fill(0));
+  }
+
+  function defaultState() {
+    return {
+      displayCurrency: 'BIF',
+      rates: {
+        usdToBif: 3019.999,
+        usdToCdf: 2325.55706,
+        chgUsdBif: '+0,90 % (5j)',
+        chgUsdCdf: '+1,11 % (5j)',
+        chgCdfBif: '+1,80 % (5j)',
+        date: '19 décembre 2026'
+      },
+      marche: [],
+      activeGroupId: '',
+      groups: [],
+      businessPlan: {
+        equipements: [],
+        produits: [],
+        remuneration: []
+      },
+      caisse: [],
+      stock: [],
+      projections: {
+        productionAnnual: [0, 0, 0, 0, 0],
+        salesMonthly: makeZeroMatrix(),
+        expensesMonthly: makeZeroMatrix()
+      }
+    };
+  }
+
+  let state = loadState();
+  let activeMatrix = 'ventes';
+  let confirmCallback = null;
+  let inputModalCallback = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Storage unavailable; stay in memory
+    }
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+  }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function getRates() {
+    const usdToBif = Number(state.rates.usdToBif) || 3019.999;
+    const usdToCdf = Number(state.rates.usdToCdf) || 2325.55706;
+    const cdfToBif = usdToBif / usdToCdf;
+    return { usdToBif, usdToCdf, cdfToBif };
+  }
+
+  function convertAmount(amount, from, to) {
+    const val = Number(amount) || 0;
+    if (from === to) return val;
+    const { usdToBif, usdToCdf } = getRates();
+    let inUsd = val;
+    if (from === 'BIF') inUsd = val / usdToBif;
+    else if (from === 'CDF') inUsd = val / usdToCdf;
+    if (to === 'USD') return inUsd;
+    if (to === 'BIF') return inUsd * usdToBif;
+    if (to === 'CDF') return inUsd * usdToCdf;
+    return val;
+  }
+
+  function fmtNum(n, decimals) {
+    const num = Number(n);
+    if (!isFinite(num)) return '0';
+    const d = decimals != null ? decimals : 0;
+    return num.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  function fmtMoney(amountBif, overrideCur) {
+    const cur = overrideCur || state.displayCurrency || 'BIF';
+    const converted = convertAmount(amountBif, 'BIF', cur);
+    const dec = cur === 'USD' ? 2 : 0;
+    const suffix = cur === 'BIF' ? ' BIF' : (cur === 'USD' ? ' $' : ' CDF');
+    return fmtNum(converted, dec) + suffix;
+  }
+
+  function showToast(msg, type) {
+    const wrap = document.getElementById('toastWrap');
+    const el = document.createElement('div');
+    el.className = 'toast' + (type ? ' ' + type : '');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    setTimeout(() => { el.remove(); }, 2800);
+  }
+
+  function askConfirm(title, message, onConfirm) {
+    document.getElementById('confirmModalTitle').textContent = title;
+    document.getElementById('confirmModalMsg').textContent = message;
+    confirmCallback = onConfirm;
+    document.getElementById('confirmModal').classList.add('open');
+  }
+
+  function openInputModal(title, label, initialValue, onConfirm) {
+    document.getElementById('inputModalTitle').textContent = title;
+    document.getElementById('inputModalLabel').textContent = label;
+    const field = document.getElementById('inputModalField');
+    field.value = initialValue || '';
+    inputModalCallback = onConfirm;
+    document.getElementById('inputModal').classList.add('open');
+    setTimeout(() => field.focus(), 50);
+  }
+
+  function downloadText(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function csvCell(v) {
+    const s = String(v == null ? '' : v).replace(/"/g, '""');
+    return '"' + s + '"';
+  }
+
+  function getActiveGroup() {
+    if (!state.groups.length) {
+      state.activeGroupId = '';
+      return null;
+    }
+    let found = state.groups.find(g => g.id === state.activeGroupId);
+    if (!found) {
+      found = state.groups[0];
+      state.activeGroupId = found.id;
+    }
+    return found;
+  }
+
+  function computeProjectionSummary() {
+    const years = [];
+    for (let y = 0; y < 5; y++) {
+      const prod = Number(state.projections.productionAnnual[y]) || 0;
+      const sales = (state.projections.salesMonthly[y] || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      const exp = (state.projections.expensesMonthly[y] || []).reduce((a, b) => a + (Number(b) || 0), 0);
+      const profit = sales - exp;
+      years.push({ year: y + 1, prod, sales, exp, profit });
+    }
+    for (let y = 0; y < 5; y++) {
+      if (y === 0) {
+        years[y].salesGrowth = null;
+        years[y].profitGrowth = null;
+      } else {
+        const prevS = years[y - 1].sales;
+        const prevP = years[y - 1].profit;
+        years[y].salesGrowth = prevS !== 0 ? ((years[y].sales - prevS) / Math.abs(prevS)) * 100 : null;
+        years[y].profitGrowth = prevP !== 0 ? ((years[y].profit - prevP) / Math.abs(prevP)) * 100 : null;
+      }
+    }
+    return years;
+  }
+
+  function renderBarChartSvg(containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    const summary = computeProjectionSummary();
+    const cur = state.displayCurrency;
+    const values = [];
+    summary.forEach(r => {
+      values.push(convertAmount(r.sales, 'BIF', cur));
+      values.push(convertAmount(r.exp, 'BIF', cur));
+      values.push(convertAmount(r.profit, 'BIF', cur));
+    });
+    const maxVal = Math.max(1, ...values.map(v => Math.max(0, v)));
+    const minVal = Math.min(0, ...values);
+    const span = maxVal - minVal || 1;
+    const W = 600, H = 220;
+    const padL = 62, padR = 16, padT = 18, padB = 30;
+    const plotW = W - padL - padR;
+    const plotH = H - padT - padB;
+    const zeroY = padT + (maxVal / span) * plotH;
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique des projections sur 5 ans">`;
+    // Grid lines
+    for (let i = 0; i <= 4; i++) {
+      const y = padT + (plotH / 4) * i;
+      const val = maxVal - (span / 4) * i;
+      const label = Math.abs(val) >= 1e6 ? (val / 1e6).toFixed(1) + 'M' : (Math.abs(val) >= 1e3 ? (val / 1e3).toFixed(0) + 'k' : val.toFixed(0));
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${label}</text>`;
+    }
+    svg += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#94a3b8" stroke-width="1.2"/>`;
+
+    const groupW = plotW / 5;
+    const barW = Math.min(24, (groupW - 22) / 3);
+    summary.forEach((r, idx) => {
+      const cx = padL + groupW * idx + groupW / 2;
+      const bars = [
+        { val: convertAmount(r.sales, 'BIF', cur), color: '#0f766e' },
+        { val: convertAmount(r.exp, 'BIF', cur), color: '#f59e0b' },
+        { val: convertAmount(r.profit, 'BIF', cur), color: r.profit >= 0 ? '#2563eb' : '#dc2626' }
+      ];
+      bars.forEach((b, bi) => {
+        const bx = cx - (barW * 1.5 + 3) + bi * (barW + 3);
+        const h = (Math.abs(b.val) / span) * plotH;
+        const by = b.val >= 0 ? zeroY - h : zeroY;
+        svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(1, h)}" rx="3" fill="${b.color}"><title>An ${r.year} : ${esc(fmtNum(b.val, cur === 'USD' ? 2 : 0))} ${cur}</title></rect>`;
+      });
+      svg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">An ${r.year}</text>`;
+    });
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+
+  /* ==================== RENDERING ==================== */
+  const VIEW_META = {
+    dashboard: { title: 'Tableau de bord', sub: 'Synthèse financière, taux de change USD / CDF / BIF et indicateurs clés' },
+    marche: { title: 'Marché', sub: 'Suivi des prix de vente par produit, unité, lieu de marché et vendeur' },
+    groupe: { title: 'Groupe & Projets', sub: 'Gestion des groupes, membres, rôles, contributions et fiches projets' },
+    plan: { title: 'Business Plan', sub: 'Coûts d’investissement équipement, produit et structure de rémunération' },
+    caisse: { title: 'Registre de caisse', sub: 'Journal de caisse, fiche de stock, projections sur 5 ans et clôture du projet' }
+  };
+
+  function switchView(viewId, subtab) {
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewId));
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === viewId));
+    const meta = VIEW_META[viewId] || VIEW_META.dashboard;
+    document.getElementById('topbarTitle').textContent = meta.title;
+    document.getElementById('topbarSub').textContent = meta.sub;
+    if (viewId === 'caisse' && subtab) {
+      activateSubtab('caisse', subtab);
+    }
+    renderAll();
+  }
+
+  function activateSubtab(scope, tabName) {
+    if (scope === 'group') {
+      document.querySelectorAll('[data-group-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-group-tab') === tabName));
+      document.querySelectorAll('#view-groupe .subpanel').forEach(p => p.classList.toggle('active', p.id === 'gtab-' + tabName));
+    } else if (scope === 'bp') {
+      document.querySelectorAll('[data-bp-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-bp-tab') === tabName));
+      document.querySelectorAll('#view-plan .subpanel').forEach(p => p.classList.toggle('active', p.id === 'bptab-' + tabName));
+    } else if (scope === 'caisse') {
+      document.querySelectorAll('[data-caisse-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-caisse-tab') === tabName));
+      document.querySelectorAll('#view-caisse .subpanel').forEach(p => p.classList.toggle('active', p.id === 'ctab-' + tabName));
+    }
+  }
+
+  function updateConverter() {
+    const amt = Number(document.getElementById('convAmount').value) || 0;
+    const from = document.getElementById('convFrom').value;
+    const to = document.getElementById('convTo').value;
+    const res = convertAmount(amt, from, to);
+    const dec = to === 'USD' ? 2 : 0;
+    document.getElementById('convResult').textContent = fmtNum(res, dec) + ' ' + to;
+  }
+
+  function renderDashboard() {
+    const { usdToBif, usdToCdf, cdfToBif } = getRates();
+    document.getElementById('fxDateLabel').textContent = 'Référence : ' + state.rates.date + ' (modifiable hors ligne)';
+    document.getElementById('fxRateGrid').innerHTML = `
+      <div class="fx-item">
+        <div class="fx-pair">USD / BIF</div>
+        <div class="fx-num">1 $ = ${fmtNum(usdToBif, 2)} BIF</div>
+        <div class="fx-chg">${esc(state.rates.chgUsdBif || 'Taux local')}</div>
+      </div>
+      <div class="fx-item">
+        <div class="fx-pair">USD / CDF</div>
+        <div class="fx-num">1 $ = ${fmtNum(usdToCdf, 2)} CDF</div>
+        <div class="fx-chg">${esc(state.rates.chgUsdCdf || 'Taux local')}</div>
+      </div>
+      <div class="fx-item">
+        <div class="fx-pair">CDF / BIF</div>
+        <div class="fx-num">1 FC = ${fmtNum(cdfToBif, 3)} BIF</div>
+        <div class="fx-chg">${esc(state.rates.chgCdfBif || 'Calculé automatiquement')}</div>
+      </div>
+    `;
+    updateConverter();
+
+    // Cash balance
+    const totalIn = state.caisse.reduce((s, r) => s + (Number(r.entry) || 0), 0);
+    const totalOut = state.caisse.reduce((s, r) => s + (Number(r.exit) || 0), 0);
+    const balance = totalIn - totalOut;
+
+    // Stock value at purchase price
+    const stockValue = state.stock.reduce((s, r) => {
+      const total = (Number(r.initial) || 0) + (Number(r.bought) || 0);
+      const finalQty = total - (Number(r.sold) || 0);
+      return s + Math.max(0, finalQty) * (Number(r.buyUnit) || 0);
+    }, 0);
+
+    // BP total
+    const eqTotal = state.businessPlan.equipements.reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.unitPrice) || 0), 0);
+    const prTotal = state.businessPlan.produits.reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.unitPrice) || 0), 0);
+    const grp = getActiveGroup();
+    const grpMemberCount = grp ? grp.members.length : 0;
+    const grpLabel = grp ? esc(grp.name) : 'Aucun groupe créé';
+
+    document.getElementById('dashboardKpis').innerHTML = `
+      <div class="kpi-card">
+        <div class="kpi-label">Solde de caisse</div>
+        <div class="kpi-value ${balance >= 0 ? 'pos' : 'neg'}">${fmtMoney(balance)}</div>
+        <div class="kpi-foot">${state.caisse.length} opération(s) enregistrée(s)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Valeur du stock</div>
+        <div class="kpi-value">${fmtMoney(stockValue)}</div>
+        <div class="kpi-foot">${state.stock.length} fiche(s) active(s)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Investissements BP</div>
+        <div class="kpi-value">${fmtMoney(eqTotal + prTotal)}</div>
+        <div class="kpi-foot">Équipements + Produits</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Groupe actif</div>
+        <div class="kpi-value">${grpMemberCount} membre(s)</div>
+        <div class="kpi-foot">${grpLabel}</div>
+      </div>
+    `;
+
+    renderBarChartSvg('dashboardChart');
+
+    const projSummary = computeProjectionSummary();
+    const profit5 = projSummary.reduce((a, r) => a + r.profit, 0);
+    document.getElementById('dashboardSummaryList').innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
+        <div><strong>Marché</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.marche.length} produits suivis</div></div>
+        <button type="button" class="btn btn-soft btn-sm" data-goto="marche">Ouvrir</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
+        <div><strong>Groupes &amp; Projets</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.groups.length} groupe(s), ${grp ? grp.projects.length : 0} projet(s)</div></div>
+        <button type="button" class="btn btn-soft btn-sm" data-goto="groupe">Ouvrir</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
+        <div><strong>Business Plan</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.businessPlan.equipements.length} équip. / ${state.businessPlan.produits.length} prod. / ${state.businessPlan.remuneration.length} postes</div></div>
+        <button type="button" class="btn btn-soft btn-sm" data-goto="plan">Ouvrir</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#f0fdfa;">
+        <div><strong>Profit cumulé prévu (5 ans)</strong><div style="font-size:0.86rem;font-weight:700;color:var(--primary-text);">${fmtMoney(profit5)}</div></div>
+        <button type="button" class="btn btn-primary btn-sm" data-goto="caisse" data-subtab="cloture">Clôture</button>
+      </div>
+    `;
+  }
+
+  function renderMarche() {
+    const places = Array.from(new Set(state.marche.map(m => m.market).filter(Boolean))).sort();
+    const filterEl = document.getElementById('mFilterPlace');
+    const prevVal = filterEl.value;
+    filterEl.innerHTML = '<option value="">Tous les marchés</option>' + places.map(p => `<option value="${esc(p)}">${esc(p)}</option>`).join('');
+    filterEl.value = places.includes(prevVal) ? prevVal : '';
+
+    const q = document.getElementById('mSearch').value.trim().toLowerCase();
+    const placeFilter = filterEl.value;
+    const rows = state.marche.filter(m => {
+      if (placeFilter && m.market !== placeFilter) return false;
+      if (!q) return true;
+      return (m.name + ' ' + m.market + ' ' + m.seller + ' ' + m.unit).toLowerCase().includes(q);
+    });
+
+    const avgPrice = state.marche.length ? state.marche.reduce((s, m) => s + (Number(m.price) || 0), 0) / state.marche.length : 0;
+    document.getElementById('marcheStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Produits enregistrés</div><div class="kpi-value">${state.marche.length}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Marchés couverts</div><div class="kpi-value">${places.length}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Prix moyen</div><div class="kpi-value">${fmtMoney(avgPrice)}</div></div>
+    `;
+
+    const tbody = document.getElementById('marcheTableBody');
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">Aucun produit trouvé. Ajoutez-en un via le formulaire ci-dessus.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(m => `
+      <tr>
+        <td><strong>${esc(m.name)}</strong></td>
+        <td><span class="badge badge-slate">${esc(m.unit)}</span></td>
+        <td class="num"><strong>${fmtMoney(m.price)}</strong></td>
+        <td class="num">${fmtMoney(m.price, 'USD')}</td>
+        <td class="num">${fmtMoney(m.price, 'CDF')}</td>
+        <td>${esc(m.market)}</td>
+        <td>${esc(m.seller)}</td>
+        <td class="num no-print">
+          <button type="button" class="btn btn-secondary btn-icon" data-edit-marche="${esc(m.id)}" title="Modifier">✎</button>
+          <button type="button" class="btn btn-danger btn-icon" data-del-marche="${esc(m.id)}" title="Supprimer">✕</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  function renderGroupe() {
+    const grp = getActiveGroup();
+    const sel = document.getElementById('groupSelector');
+    const members = grp ? grp.members : [];
+    const projects = grp ? grp.projects : [];
+    if (!grp) {
+      sel.innerHTML = '<option value="">Aucun groupe — créez-en un</option>';
+    } else {
+      sel.innerHTML = state.groups.map(g => `<option value="${esc(g.id)}" ${g.id === grp.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
+    }
+    document.getElementById('btnRenameGroup').disabled = !grp;
+    document.getElementById('btnDeleteGroup').disabled = !grp;
+
+    const weeklyTotal = members.filter(m => m.freq === 'Hebdomadaire').reduce((s, m) => s + (Number(m.amount) || 0), 0);
+    const monthlyTotal = members.filter(m => m.freq === 'Mensuelle').reduce((s, m) => s + (Number(m.amount) || 0), 0);
+    const grandContrib = members.reduce((s, m) => s + (Number(m.amount) || 0), 0);
+
+    document.getElementById('groupBadgeRow').innerHTML = `
+      <span class="badge badge-teal">${members.length} membre(s)</span>
+      <span class="badge badge-blue">${projects.length} projet(s)</span>
+    `;
+
+    document.getElementById('memberStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Total membres</div><div class="kpi-value">${members.length}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Contributions hebdomadaires</div><div class="kpi-value">${fmtMoney(weeklyTotal)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Contributions mensuelles</div><div class="kpi-value">${fmtMoney(monthlyTotal)}</div></div>
+    `;
+
+    const mtb = document.getElementById('memberTableBody');
+    if (!grp) {
+      mtb.innerHTML = '<tr><td colspan="7" class="empty-state">Créez d’abord un groupe avec le bouton « + Nouveau groupe ».</td></tr>';
+    } else if (!members.length) {
+      mtb.innerHTML = '<tr><td colspan="7" class="empty-state">Aucun membre dans ce groupe. Ajoutez votre premier membre ci-dessus.</td></tr>';
+    } else {
+      mtb.innerHTML = members.map(m => {
+        const roleClass = m.role === 'Président' ? 'badge-teal' : (m.role === 'Trésorier' || m.role === 'Comptable' ? 'badge-blue' : 'badge-slate');
+        const stClass = m.status === 'Payé' ? 'badge-green' : 'badge-amber';
+        return `
+          <tr>
+            <td><strong>${esc(m.name)}</strong></td>
+            <td><span class="badge ${roleClass}">${esc(m.role)}</span></td>
+            <td>${esc(m.freq)}</td>
+            <td class="num"><strong>${fmtMoney(m.amount)}</strong></td>
+            <td>${esc(m.activity || '—')}</td>
+            <td><span class="badge ${stClass}">${esc(m.status || 'Payé')}</span></td>
+            <td class="num no-print">
+              <button type="button" class="btn btn-secondary btn-icon" data-edit-member="${esc(m.id)}" title="Modifier">✎</button>
+              <button type="button" class="btn btn-danger btn-icon" data-del-member="${esc(m.id)}" title="Supprimer">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    document.getElementById('memberTableFoot').innerHTML = `
+      <tr>
+        <td colspan="3">Total des contributions déclarées</td>
+        <td class="num">${fmtMoney(grandContrib)}</td>
+        <td colspan="3"></td>
+      </tr>
+    `;
+
+    const plist = document.getElementById('projectList');
+    if (!grp) {
+      plist.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Créez d’abord un groupe pour ajouter vos projets.</div>';
+    } else if (!projects.length) {
+      plist.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">Aucun projet enregistré pour ce groupe.</div>';
+    } else {
+      plist.innerHTML = projects.map(p => `
+        <div class="project-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <h3 style="margin:0;font-size:1rem;">${esc(p.name)}</h3>
+              <span class="badge badge-teal" style="margin-top:4px;">${esc(p.sector)}</span>
+            </div>
+            <div style="display:flex;gap:4px;" class="no-print">
+              <button type="button" class="btn btn-secondary btn-icon" data-edit-proj="${esc(p.id)}" title="Modifier">✎</button>
+              <button type="button" class="btn btn-danger btn-icon" data-del-proj="${esc(p.id)}" title="Supprimer">✕</button>
+            </div>
+          </div>
+          <div class="project-detail-label">Analyse du marché</div>
+          <p class="project-detail-text">${esc(p.marketAnalysis || '—')}</p>
+          <div class="project-detail-label">Stratégie marketing</div>
+          <p class="project-detail-text">${esc(p.marketingStrategy || '—')}</p>
+          <div class="project-detail-label">Mission et vision</div>
+          <p class="project-detail-text">${esc(p.missionVision || '—')}</p>
+          <div class="project-detail-label">Objectifs généraux</div>
+          <p class="project-detail-text">${esc(p.generalObjectives || '—')}</p>
+        </div>
+      `).join('');
+    }
+  }
+
+  function renderBusinessPlan() {
+    const bp = state.businessPlan;
+    const eqTotal = bp.equipements.reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.unitPrice) || 0), 0);
+    const prTotal = bp.produits.reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.unitPrice) || 0), 0);
+    const rmTotal = bp.remuneration.reduce((s, r) => s + (Number(r.count) || 0) * (Number(r.salary) || 0), 0);
+
+    document.getElementById('bpTotals').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Total équipement</div><div class="kpi-value">${fmtMoney(eqTotal)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total produit</div><div class="kpi-value">${fmtMoney(prTotal)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total rémunération</div><div class="kpi-value">${fmtMoney(rmTotal)}</div><div class="kpi-foot">Par période déclarée</div></div>
+      <div class="kpi-card" style="border-color:var(--primary-soft);background:#f0fdfa;">
+        <div class="kpi-label" style="color:var(--primary-text);">Coût global estimé</div>
+        <div class="kpi-value" style="color:var(--primary-text);">${fmtMoney(eqTotal + prTotal + rmTotal)}</div>
+      </div>
+    `;
+
+    // Equipement table
+    const eqBody = document.getElementById('eqTableBody');
+    if (!bp.equipements.length) {
+      eqBody.innerHTML = '<tr><td colspan="7" class="empty-state">Aucun équipement ajouté.</td></tr>';
+    } else {
+      eqBody.innerHTML = bp.equipements.map(r => `
+        <tr>
+          <td><strong>${esc(r.name)}</strong></td>
+          <td>${esc(r.unit)}</td>
+          <td class="num">${fmtNum(r.qty, 2)}</td>
+          <td class="num">${fmtMoney(r.unitPrice)}</td>
+          <td class="num"><strong>${fmtMoney(r.qty * r.unitPrice)}</strong></td>
+          <td>${esc(r.obs || '—')}</td>
+          <td class="num no-print">
+            <button type="button" class="btn btn-secondary btn-icon" data-edit-eq="${esc(r.id)}">✎</button>
+            <button type="button" class="btn btn-danger btn-icon" data-del-eq="${esc(r.id)}">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('eqTableFoot').innerHTML = `<tr><td colspan="4">Total investissement équipement</td><td class="num">${fmtMoney(eqTotal)}</td><td colspan="2"></td></tr>`;
+
+    // Produit table
+    const prBody = document.getElementById('prTableBody');
+    if (!bp.produits.length) {
+      prBody.innerHTML = '<tr><td colspan="7" class="empty-state">Aucun produit ajouté.</td></tr>';
+    } else {
+      prBody.innerHTML = bp.produits.map(r => `
+        <tr>
+          <td><strong>${esc(r.name)}</strong></td>
+          <td>${esc(r.unit)}</td>
+          <td class="num">${fmtNum(r.qty, 2)}</td>
+          <td class="num">${fmtMoney(r.unitPrice)}</td>
+          <td class="num"><strong>${fmtMoney(r.qty * r.unitPrice)}</strong></td>
+          <td>${esc(r.obs || '—')}</td>
+          <td class="num no-print">
+            <button type="button" class="btn btn-secondary btn-icon" data-edit-pr="${esc(r.id)}">✎</button>
+            <button type="button" class="btn btn-danger btn-icon" data-del-pr="${esc(r.id)}">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('prTableFoot').innerHTML = `<tr><td colspan="4">Total investissement produit</td><td class="num">${fmtMoney(prTotal)}</td><td colspan="2"></td></tr>`;
+
+    // Remuneration table
+    const rmBody = document.getElementById('rmTableBody');
+    if (!bp.remuneration.length) {
+      rmBody.innerHTML = '<tr><td colspan="7" class="empty-state">Aucun poste de rémunération ajouté.</td></tr>';
+    } else {
+      rmBody.innerHTML = bp.remuneration.map(r => `
+        <tr>
+          <td><strong>${esc(r.name)}</strong></td>
+          <td><span class="badge badge-blue">${esc(r.mode)}</span></td>
+          <td>${esc(r.freq)}</td>
+          <td class="num">${fmtNum(r.count, 0)}</td>
+          <td class="num">${fmtMoney(r.salary)}</td>
+          <td class="num"><strong>${fmtMoney(r.count * r.salary)}</strong></td>
+          <td class="num no-print">
+            <button type="button" class="btn btn-secondary btn-icon" data-edit-rm="${esc(r.id)}">✎</button>
+            <button type="button" class="btn btn-danger btn-icon" data-del-rm="${esc(r.id)}">✕</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+    document.getElementById('rmTableFoot').innerHTML = `<tr><td colspan="5">Total rémunération (par période)</td><td class="num">${fmtMoney(rmTotal)}</td><td></td></tr>`;
+  }
+
+  function renderCaisse() {
+    // 1. Journal
+    const sortedCash = [...state.caisse].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    let running = 0, sumIn = 0, sumOut = 0;
+    const ctb = document.getElementById('cashTableBody');
+    if (!sortedCash.length) {
+      ctb.innerHTML = '<tr><td colspan="7" class="empty-state">Aucune opération de caisse enregistrée.</td></tr>';
+    } else {
+      ctb.innerHTML = sortedCash.map(r => {
+        const entry = Number(r.entry) || 0;
+        const exit = Number(r.exit) || 0;
+        sumIn += entry; sumOut += exit;
+        running += entry - exit;
+        return `
+          <tr>
+            <td>${esc(r.date)}</td>
+            <td><span class="badge badge-slate">${esc(r.num)}</span></td>
+            <td><strong>${esc(r.nature)}</strong></td>
+            <td class="num pos">${entry ? fmtMoney(entry) : '—'}</td>
+            <td class="num neg">${exit ? fmtMoney(exit) : '—'}</td>
+            <td class="num ${running >= 0 ? 'pos' : 'neg'}"><strong>${fmtMoney(running)}</strong></td>
+            <td class="num no-print">
+              <button type="button" class="btn btn-secondary btn-icon" data-edit-cash="${esc(r.id)}">✎</button>
+              <button type="button" class="btn btn-danger btn-icon" data-del-cash="${esc(r.id)}">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    document.getElementById('cashTableFoot').innerHTML = `
+      <tr>
+        <td colspan="3">Totaux &amp; Solde actuel</td>
+        <td class="num pos">${fmtMoney(sumIn)}</td>
+        <td class="num neg">${fmtMoney(sumOut)}</td>
+        <td class="num ${running >= 0 ? 'pos' : 'neg'}">${fmtMoney(running)}</td>
+        <td></td>
+      </tr>
+    `;
+    document.getElementById('journalStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Total entrées</div><div class="kpi-value pos">${fmtMoney(sumIn)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total sorties</div><div class="kpi-value neg">${fmtMoney(sumOut)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Solde en caisse</div><div class="kpi-value ${running >= 0 ? 'pos' : 'neg'}">${fmtMoney(running)}</div></div>
+    `;
+
+    // 2. Stock
+    let totBuy = 0, totSell = 0, totFinalQty = 0;
+    const stb = document.getElementById('stockTableBody');
+    if (!state.stock.length) {
+      stb.innerHTML = '<tr><td colspan="12" class="empty-state">Aucune fiche de stock enregistrée.</td></tr>';
+    } else {
+      stb.innerHTML = state.stock.map(r => {
+        const init = Number(r.initial) || 0;
+        const bought = Number(r.bought) || 0;
+        const stockTotal = init + bought;
+        const sold = Number(r.sold) || 0;
+        const stockFinal = stockTotal - sold;
+        const buyU = Number(r.buyUnit) || 0;
+        const buyT = bought * buyU;
+        const sellU = Number(r.sellUnit) || 0;
+        const sellT = sold * sellU;
+        totBuy += buyT; totSell += sellT; totFinalQty += stockFinal;
+        return `
+          <tr>
+            <td>${esc(r.date)}</td>
+            <td><strong>${esc(r.item || 'Article')}</strong></td>
+            <td class="num">${fmtNum(init, 2)}</td>
+            <td class="num">${fmtNum(bought, 2)}</td>
+            <td class="num"><strong>${fmtNum(stockTotal, 2)}</strong></td>
+            <td class="num">${fmtNum(sold, 2)}</td>
+            <td class="num ${stockFinal >= 0 ? '' : 'neg'}"><strong>${fmtNum(stockFinal, 2)}</strong></td>
+            <td class="num">${fmtMoney(buyU)}</td>
+            <td class="num">${fmtMoney(buyT)}</td>
+            <td class="num">${fmtMoney(sellU)}</td>
+            <td class="num pos">${fmtMoney(sellT)}</td>
+            <td class="num no-print">
+              <button type="button" class="btn btn-secondary btn-icon" data-edit-stock="${esc(r.id)}">✎</button>
+              <button type="button" class="btn btn-danger btn-icon" data-del-stock="${esc(r.id)}">✕</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+    document.getElementById('stockTableFoot').innerHTML = `
+      <tr>
+        <td colspan="6">Totaux cumulés</td>
+        <td class="num">${fmtNum(totFinalQty, 2)}</td>
+        <td></td>
+        <td class="num">${fmtMoney(totBuy)}</td>
+        <td></td>
+        <td class="num pos">${fmtMoney(totSell)}</td>
+        <td></td>
+      </tr>
+    `;
+    document.getElementById('stockStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Total achats</div><div class="kpi-value">${fmtMoney(totBuy)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total ventes</div><div class="kpi-value pos">${fmtMoney(totSell)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Stock final (unités)</div><div class="kpi-value">${fmtNum(totFinalQty, 2)}</div></div>
+    `;
+
+    // 3. Projections 5 ans
+    document.getElementById('prodAnnualInputs').innerHTML = [0,1,2,3,4].map(y => `
+      <div class="form-group">
+        <label for="prodY${y}">Année ${y + 1} (unités)</label>
+        <input type="number" id="prodY${y}" data-prod-year="${y}" min="0" step="any" value="${esc(state.projections.productionAnnual[y])}">
+      </div>
+    `).join('');
+
+    renderBarChartSvg('projChart');
+    renderMatrixTable();
+
+    // 4. Cloture
+    const summary = computeProjectionSummary();
+    const totProd = summary.reduce((a, r) => a + r.prod, 0);
+    const totSales = summary.reduce((a, r) => a + r.sales, 0);
+    const totExp = summary.reduce((a, r) => a + r.exp, 0);
+    const totProfit = summary.reduce((a, r) => a + r.profit, 0);
+
+    document.getElementById('clotureKpis').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Production (5 ans)</div><div class="kpi-value">${fmtNum(totProd, 0)}</div><div class="kpi-foot">unités cumulées</div></div>
+      <div class="kpi-card"><div class="kpi-label">Ventes (5 ans)</div><div class="kpi-value">${fmtMoney(totSales)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Charges (5 ans)</div><div class="kpi-value">${fmtMoney(totExp)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Profits nets (5 ans)</div><div class="kpi-value ${totProfit >= 0 ? 'pos' : 'neg'}">${fmtMoney(totProfit)}</div></div>
+    `;
+
+    document.getElementById('clotureTableBody').innerHTML = summary.map(r => {
+      const sg = r.salesGrowth === null ? '—' : ((r.salesGrowth >= 0 ? '+' : '') + r.salesGrowth.toFixed(1) + ' %');
+      const pg = r.profitGrowth === null ? '—' : ((r.profitGrowth >= 0 ? '+' : '') + r.profitGrowth.toFixed(1) + ' %');
+      return `
+        <tr>
+          <td><strong>Année ${r.year}</strong></td>
+          <td class="num">${fmtNum(r.prod, 0)}</td>
+          <td class="num">${fmtMoney(r.sales)}</td>
+          <td class="num">${fmtMoney(r.exp)}</td>
+          <td class="num ${r.profit >= 0 ? 'pos' : 'neg'}"><strong>${fmtMoney(r.profit)}</strong></td>
+          <td class="num ${r.salesGrowth !== null && r.salesGrowth >= 0 ? 'pos' : (r.salesGrowth !== null ? 'neg' : '')}">${sg}</td>
+          <td class="num ${r.profitGrowth !== null && r.profitGrowth >= 0 ? 'pos' : (r.profitGrowth !== null ? 'neg' : '')}">${pg}</td>
+        </tr>
+      `;
+    }).join('');
+    document.getElementById('clotureTableFoot').innerHTML = `
+      <tr>
+        <td>Total 5 ans</td>
+        <td class="num">${fmtNum(totProd, 0)}</td>
+        <td class="num">${fmtMoney(totSales)}</td>
+        <td class="num">${fmtMoney(totExp)}</td>
+        <td class="num ${totProfit >= 0 ? 'pos' : 'neg'}">${fmtMoney(totProfit)}</td>
+        <td colspan="2" class="num">—</td>
+      </tr>
+    `;
+  }
+
+  function renderMatrixTable() {
+    const wrap = document.getElementById('matrixWrap');
+    let html = '<table class="matrix-table"><thead><tr><th>Mois</th>';
+    for (let y = 0; y < 5; y++) html += `<th class="num">Année ${y + 1}</th>`;
+    html += '<th class="num">Total 5 ans</th></tr></thead><tbody>';
+
+    const yearTotals = [0,0,0,0,0];
+    for (let m = 0; m < 12; m++) {
+      let rowTotal = 0;
+      html += `<tr><td><strong>${MONTHS[m]}</strong></td>`;
+      for (let y = 0; y < 5; y++) {
+        const sVal = Number(state.projections.salesMonthly[y][m]) || 0;
+        const eVal = Number(state.projections.expensesMonthly[y][m]) || 0;
+        const val = activeMatrix === 'ventes' ? sVal : (activeMatrix === 'charges' ? eVal : sVal - eVal);
+        rowTotal += val;
+        yearTotals[y] += val;
+        if (activeMatrix === 'profits') {
+          html += `<td class="num ${val >= 0 ? 'pos' : 'neg'}">${fmtMoney(val)}</td>`;
+        } else {
+          html += `<td class="num"><input type="number" class="matrix-input" min="0" step="any" data-mtype="${activeMatrix}" data-y="${y}" data-m="${m}" value="${val}"></td>`;
+        }
+      }
+      html += `<td class="num"><strong>${fmtMoney(rowTotal)}</strong></td></tr>`;
+    }
+    const grand = yearTotals.reduce((a, b) => a + b, 0);
+    html += '</tbody><tfoot><tr><td>Total annuel</td>';
+    for (let y = 0; y < 5; y++) html += `<td class="num">${fmtMoney(yearTotals[y])}</td>`;
+    html += `<td class="num">${fmtMoney(grand)}</td></tr></tfoot></table>`;
+    wrap.innerHTML = html;
+  }
+
+  function renderAll() {
+    document.getElementById('globalCurrency').value = state.displayCurrency || 'BIF';
+    renderDashboard();
+    renderMarche();
+    renderGroupe();
+    renderBusinessPlan();
+    renderCaisse();
+  }
+
+  /* ==================== EVENT BINDING ==================== */
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+  });
+
+  document.addEventListener('click', (e) => {
+    const gotoBtn = e.target.closest('[data-goto]');
+    if (gotoBtn) {
+      switchView(gotoBtn.getAttribute('data-goto'), gotoBtn.getAttribute('data-subtab'));
+      return;
+    }
+
+    // Group subtabs
+    const gt = e.target.closest('[data-group-tab]');
+    if (gt) { activateSubtab('group', gt.getAttribute('data-group-tab')); return; }
+    // BP subtabs
+    const bt = e.target.closest('[data-bp-tab]');
+    if (bt) { activateSubtab('bp', bt.getAttribute('data-bp-tab')); return; }
+    // Caisse subtabs
+    const ct = e.target.closest('[data-caisse-tab]');
+    if (ct) { activateSubtab('caisse', ct.getAttribute('data-caisse-tab')); return; }
+    // Matrix switch
+    const mt = e.target.closest('[data-matrix]');
+    if (mt) {
+      activeMatrix = mt.getAttribute('data-matrix');
+      document.querySelectorAll('[data-matrix]').forEach(b => b.classList.toggle('active', b === mt));
+      renderMatrixTable();
+      return;
+    }
+
+    // Marche edit/delete
+    const em = e.target.closest('[data-edit-marche]');
+    if (em) {
+      const item = state.marche.find(x => x.id === em.getAttribute('data-edit-marche'));
+      if (!item) return;
+      document.getElementById('mEditId').value = item.id;
+      document.getElementById('mName').value = item.name;
+      document.getElementById('mUnit').value = item.unit;
+      document.getElementById('mPrice').value = item.price;
+      document.getElementById('mMarket').value = item.market;
+      document.getElementById('mSeller').value = item.seller;
+      document.getElementById('marcheFormTitle').textContent = 'Modifier le produit';
+      document.getElementById('mSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('mCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const dm = e.target.closest('[data-del-marche]');
+    if (dm) {
+      const id = dm.getAttribute('data-del-marche');
+      askConfirm('Supprimer ce produit ?', 'Cette ligne sera retirée de la page Marché.', () => {
+        state.marche = state.marche.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Produit supprimé', 'danger');
+      });
+      return;
+    }
+
+    // Member edit/delete
+    const emem = e.target.closest('[data-edit-member]');
+    if (emem) {
+      const grp = getActiveGroup();
+      const item = grp.members.find(x => x.id === emem.getAttribute('data-edit-member'));
+      if (!item) return;
+      document.getElementById('memEditId').value = item.id;
+      document.getElementById('memName').value = item.name;
+      document.getElementById('memRole').value = item.role;
+      document.getElementById('memFreq').value = item.freq;
+      document.getElementById('memAmount').value = item.amount;
+      document.getElementById('memActivity').value = item.activity || '';
+      document.getElementById('memStatus').value = item.status || 'Payé';
+      document.getElementById('memberFormTitle').textContent = 'Modifier le membre';
+      document.getElementById('memSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('memCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const dmem = e.target.closest('[data-del-member]');
+    if (dmem) {
+      const id = dmem.getAttribute('data-del-member');
+      askConfirm('Retirer ce membre ?', 'Ce membre sera supprimé du groupe actif.', () => {
+        const grp = getActiveGroup();
+        grp.members = grp.members.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Membre retiré', 'danger');
+      });
+      return;
+    }
+
+    // Project edit/delete
+    const ep = e.target.closest('[data-edit-proj]');
+    if (ep) {
+      const grp = getActiveGroup();
+      const item = grp.projects.find(x => x.id === ep.getAttribute('data-edit-proj'));
+      if (!item) return;
+      document.getElementById('projEditId').value = item.id;
+      document.getElementById('projName').value = item.name;
+      document.getElementById('projSector').value = item.sector;
+      document.getElementById('projMarket').value = item.marketAnalysis || '';
+      document.getElementById('projMarketing').value = item.marketingStrategy || '';
+      document.getElementById('projMission').value = item.missionVision || '';
+      document.getElementById('projGoals').value = item.generalObjectives || '';
+      document.getElementById('projFormTitle').textContent = 'Modifier le projet';
+      document.getElementById('projSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('projCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const dp = e.target.closest('[data-del-proj]');
+    if (dp) {
+      const id = dp.getAttribute('data-del-proj');
+      askConfirm('Supprimer ce projet ?', 'La fiche projet sera définitivement retirée du groupe.', () => {
+        const grp = getActiveGroup();
+        grp.projects = grp.projects.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Projet supprimé', 'danger');
+      });
+      return;
+    }
+
+    // BP Equipement edit/delete
+    const eeq = e.target.closest('[data-edit-eq]');
+    if (eeq) {
+      const item = state.businessPlan.equipements.find(x => x.id === eeq.getAttribute('data-edit-eq'));
+      if (!item) return;
+      document.getElementById('eqEditId').value = item.id;
+      document.getElementById('eqName').value = item.name;
+      document.getElementById('eqUnit').value = item.unit;
+      document.getElementById('eqQty').value = item.qty;
+      document.getElementById('eqPrice').value = item.unitPrice;
+      document.getElementById('eqObs').value = item.obs || '';
+      document.getElementById('eqSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('eqCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const deq = e.target.closest('[data-del-eq]');
+    if (deq) {
+      const id = deq.getAttribute('data-del-eq');
+      askConfirm('Supprimer cet équipement ?', 'Cette ligne sera retirée du Business Plan.', () => {
+        state.businessPlan.equipements = state.businessPlan.equipements.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Ligne supprimée', 'danger');
+      });
+      return;
+    }
+
+    // BP Produit edit/delete
+    const epr = e.target.closest('[data-edit-pr]');
+    if (epr) {
+      const item = state.businessPlan.produits.find(x => x.id === epr.getAttribute('data-edit-pr'));
+      if (!item) return;
+      document.getElementById('prEditId').value = item.id;
+      document.getElementById('prName').value = item.name;
+      document.getElementById('prUnit').value = item.unit;
+      document.getElementById('prQty').value = item.qty;
+      document.getElementById('prPrice').value = item.unitPrice;
+      document.getElementById('prObs').value = item.obs || '';
+      document.getElementById('prSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('prCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const dpr = e.target.closest('[data-del-pr]');
+    if (dpr) {
+      const id = dpr.getAttribute('data-del-pr');
+      askConfirm('Supprimer ce produit ?', 'Cette ligne sera retirée du Business Plan.', () => {
+        state.businessPlan.produits = state.businessPlan.produits.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Ligne supprimée', 'danger');
+      });
+      return;
+    }
+
+    // BP Remuneration edit/delete
+    const erm = e.target.closest('[data-edit-rm]');
+    if (erm) {
+      const item = state.businessPlan.remuneration.find(x => x.id === erm.getAttribute('data-edit-rm'));
+      if (!item) return;
+      document.getElementById('rmEditId').value = item.id;
+      document.getElementById('rmName').value = item.name;
+      document.getElementById('rmMode').value = item.mode;
+      document.getElementById('rmFreq').value = item.freq;
+      document.getElementById('rmCount').value = item.count;
+      document.getElementById('rmSalary').value = item.salary;
+      document.getElementById('rmSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('rmCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const drm = e.target.closest('[data-del-rm]');
+    if (drm) {
+      const id = drm.getAttribute('data-del-rm');
+      askConfirm('Supprimer ce poste ?', 'Cette rémunération sera retirée du Business Plan.', () => {
+        state.businessPlan.remuneration = state.businessPlan.remuneration.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Poste supprimé', 'danger');
+      });
+      return;
+    }
+
+    // Cash edit/delete
+    const ec = e.target.closest('[data-edit-cash]');
+    if (ec) {
+      const item = state.caisse.find(x => x.id === ec.getAttribute('data-edit-cash'));
+      if (!item) return;
+      document.getElementById('cEditId').value = item.id;
+      document.getElementById('cDate').value = item.date;
+      document.getElementById('cNum').value = item.num;
+      document.getElementById('cNature').value = item.nature;
+      document.getElementById('cIn').value = item.entry;
+      document.getElementById('cOut').value = item.exit;
+      document.getElementById('cSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('cCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const dc = e.target.closest('[data-del-cash]');
+    if (dc) {
+      const id = dc.getAttribute('data-del-cash');
+      askConfirm('Supprimer cette opération ?', 'Le solde cumulatif sera recalculé automatiquement.', () => {
+        state.caisse = state.caisse.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Opération supprimée', 'danger');
+      });
+      return;
+    }
+
+    // Stock edit/delete
+    const es = e.target.closest('[data-edit-stock]');
+    if (es) {
+      const item = state.stock.find(x => x.id === es.getAttribute('data-edit-stock'));
+      if (!item) return;
+      document.getElementById('sEditId').value = item.id;
+      document.getElementById('sDate').value = item.date;
+      document.getElementById('sItem').value = item.item || '';
+      document.getElementById('sInit').value = item.initial;
+      document.getElementById('sIn').value = item.bought;
+      document.getElementById('sOut').value = item.sold;
+      document.getElementById('sBuyUnit').value = item.buyUnit;
+      document.getElementById('sSellUnit').value = item.sellUnit;
+      document.getElementById('sSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('sCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const ds = e.target.closest('[data-del-stock]');
+    if (ds) {
+      const id = ds.getAttribute('data-del-stock');
+      askConfirm('Supprimer cette fiche de stock ?', 'Cette ligne sera retirée de la fiche de stock.', () => {
+        state.stock = state.stock.filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('Fiche supprimée', 'danger');
+      });
+    }
+  });
+
+  // Global currency
+  document.getElementById('globalCurrency').addEventListener('change', (e) => {
+    state.displayCurrency = e.target.value;
+    saveState();
+    renderAll();
+  });
+
+  // Converter events
+  ['convAmount', 'convFrom', 'convTo'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateConverter);
+    document.getElementById(id).addEventListener('change', updateConverter);
+  });
+  document.getElementById('btnSwapConv').addEventListener('click', () => {
+    const f = document.getElementById('convFrom');
+    const t = document.getElementById('convTo');
+    const tmp = f.value; f.value = t.value; t.value = tmp;
+    updateConverter();
+  });
+
+  // Edit rates modal
+  const ratesModal = document.getElementById('ratesModal');
+  document.getElementById('btnEditRates').addEventListener('click', () => {
+    document.getElementById('rateUsdBif').value = state.rates.usdToBif;
+    document.getElementById('rateUsdCdf').value = state.rates.usdToCdf;
+    document.getElementById('rateDate').value = state.rates.date;
+    ratesModal.classList.add('open');
+  });
+  ['btnCloseRatesModal', 'btnCancelRates'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => ratesModal.classList.remove('open'));
+  });
+  document.getElementById('btnSaveRates').addEventListener('click', () => {
+    const bif = Number(document.getElementById('rateUsdBif').value);
+    const cdf = Number(document.getElementById('rateUsdCdf').value);
+    if (!(bif > 0) || !(cdf > 0)) {
+      showToast('Veuillez saisir des taux positifs valides.', 'danger');
+      return;
+    }
+    state.rates.usdToBif = bif;
+    state.rates.usdToCdf = cdf;
+    state.rates.chgUsdBif = 'Mis à jour manuellement';
+    state.rates.chgUsdCdf = 'Mis à jour manuellement';
+    state.rates.chgCdfBif = 'Calculé automatiquement';
+    state.rates.date = document.getElementById('rateDate').value.trim() || 'Personnalisé';
+    saveState();
+    ratesModal.classList.remove('open');
+    renderAll();
+    showToast('Taux de change mis à jour', 'success');
+  });
+
+  // Input Modal events
+  const inputModal = document.getElementById('inputModal');
+  ['btnCloseInputModal', 'btnCancelInputModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => inputModal.classList.remove('open'));
+  });
+  document.getElementById('btnConfirmInputModal').addEventListener('click', () => {
+    const val = document.getElementById('inputModalField').value.trim();
+    if (!val) { showToast('Veuillez saisir un nom valide.', 'danger'); return; }
+    inputModal.classList.remove('open');
+    if (inputModalCallback) inputModalCallback(val);
+    inputModalCallback = null;
+  });
+
+  // Confirm Modal events
+  const confirmModal = document.getElementById('confirmModal');
+  document.getElementById('btnCancelConfirm').addEventListener('click', () => {
+    confirmModal.classList.remove('open');
+    confirmCallback = null;
+  });
+  document.getElementById('btnOkConfirm').addEventListener('click', () => {
+    confirmModal.classList.remove('open');
+    if (confirmCallback) confirmCallback();
+    confirmCallback = null;
+  });
+
+  // Marche Form & Filters
+  document.getElementById('mSearch').addEventListener('input', renderMarche);
+  document.getElementById('mFilterPlace').addEventListener('change', renderMarche);
+  document.getElementById('mCancelBtn').addEventListener('click', resetMarcheForm);
+  function resetMarcheForm() {
+    document.getElementById('marcheForm').reset();
+    document.getElementById('mEditId').value = '';
+    document.getElementById('marcheFormTitle').textContent = 'Ajouter un produit du marché';
+    document.getElementById('mSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('mCancelBtn').style.display = 'none';
+  }
+  document.getElementById('marcheForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('mEditId').value;
+    const rec = {
+      id: editId || uid('m'),
+      name: document.getElementById('mName').value.trim(),
+      unit: document.getElementById('mUnit').value.trim(),
+      price: Number(document.getElementById('mPrice').value) || 0,
+      market: document.getElementById('mMarket').value.trim(),
+      seller: document.getElementById('mSeller').value.trim()
+    };
+    if (editId) {
+      const idx = state.marche.findIndex(x => x.id === editId);
+      if (idx >= 0) state.marche[idx] = rec;
+      showToast('Produit mis à jour', 'success');
+    } else {
+      state.marche.unshift(rec);
+      showToast('Produit ajouté au marché', 'success');
+    }
+    resetMarcheForm(); saveState(); renderAll();
+  });
+
+  // Group CRUD
+  document.getElementById('groupSelector').addEventListener('change', (e) => {
+    state.activeGroupId = e.target.value;
+    saveState(); renderAll();
+  });
+  document.getElementById('btnNewGroup').addEventListener('click', () => {
+    openInputModal('Nouveau groupe', 'Nom du groupe', '', (name) => {
+      const g = { id: uid('g'), name, members: [], projects: [] };
+      state.groups.push(g);
+      state.activeGroupId = g.id;
+      saveState(); renderAll(); showToast('Groupe créé', 'success');
+    });
+  });
+  document.getElementById('btnRenameGroup').addEventListener('click', () => {
+    const grp = getActiveGroup();
+    if (!grp) { showToast('Créez d’abord un groupe.', 'danger'); return; }
+    openInputModal('Renommer le groupe', 'Nouveau nom', grp.name, (name) => {
+      grp.name = name;
+      saveState(); renderAll(); showToast('Groupe renommé', 'success');
+    });
+  });
+  document.getElementById('btnDeleteGroup').addEventListener('click', () => {
+    const grp = getActiveGroup();
+    if (!grp) return;
+    askConfirm('Supprimer le groupe « ' + grp.name + ' » ?', 'Tous ses membres et projets seront supprimés.', () => {
+      state.groups = state.groups.filter(g => g.id !== grp.id);
+      state.activeGroupId = state.groups.length ? state.groups[0].id : '';
+      saveState(); renderAll(); showToast('Groupe supprimé', 'danger');
+    });
+  });
+
+  // Member Form
+  document.getElementById('memCancelBtn').addEventListener('click', resetMemberForm);
+  function resetMemberForm() {
+    document.getElementById('memberForm').reset();
+    document.getElementById('memEditId').value = '';
+    document.getElementById('memberFormTitle').textContent = 'Ajouter un membre';
+    document.getElementById('memSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('memCancelBtn').style.display = 'none';
+  }
+  document.getElementById('memberForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const grp = getActiveGroup();
+    if (!grp) { showToast('Veuillez d’abord créer un groupe.', 'danger'); return; }
+    const editId = document.getElementById('memEditId').value;
+    const rec = {
+      id: editId || uid('mem'),
+      name: document.getElementById('memName').value.trim(),
+      role: document.getElementById('memRole').value,
+      freq: document.getElementById('memFreq').value,
+      amount: Number(document.getElementById('memAmount').value) || 0,
+      activity: document.getElementById('memActivity').value.trim(),
+      status: document.getElementById('memStatus').value
+    };
+    if (editId) {
+      const idx = grp.members.findIndex(x => x.id === editId);
+      if (idx >= 0) grp.members[idx] = rec;
+      showToast('Membre mis à jour', 'success');
+    } else {
+      grp.members.push(rec);
+      showToast('Membre ajouté au groupe', 'success');
+    }
+    resetMemberForm(); saveState(); renderAll();
+  });
+
+  // Project Form
+  document.getElementById('projCancelBtn').addEventListener('click', resetProjForm);
+  function resetProjForm() {
+    document.getElementById('projectForm').reset();
+    document.getElementById('projEditId').value = '';
+    document.getElementById('projFormTitle').textContent = 'Ajouter un projet';
+    document.getElementById('projSubmitBtn').textContent = 'Enregistrer le projet';
+    document.getElementById('projCancelBtn').style.display = 'none';
+  }
+  document.getElementById('projectForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const grp = getActiveGroup();
+    if (!grp) { showToast('Veuillez d’abord créer un groupe.', 'danger'); return; }
+    const editId = document.getElementById('projEditId').value;
+    const rec = {
+      id: editId || uid('p'),
+      name: document.getElementById('projName').value.trim(),
+      sector: document.getElementById('projSector').value.trim(),
+      marketAnalysis: document.getElementById('projMarket').value.trim(),
+      marketingStrategy: document.getElementById('projMarketing').value.trim(),
+      missionVision: document.getElementById('projMission').value.trim(),
+      generalObjectives: document.getElementById('projGoals').value.trim()
+    };
+    if (editId) {
+      const idx = grp.projects.findIndex(x => x.id === editId);
+      if (idx >= 0) grp.projects[idx] = rec;
+      showToast('Projet mis à jour', 'success');
+    } else {
+      grp.projects.push(rec);
+      showToast('Projet enregistré', 'success');
+    }
+    resetProjForm(); saveState(); renderAll();
+  });
+
+  // BP Forms
+  document.getElementById('eqCancelBtn').addEventListener('click', () => {
+    document.getElementById('bpEquipForm').reset();
+    document.getElementById('eqEditId').value = '';
+    document.getElementById('eqSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('eqCancelBtn').style.display = 'none';
+  });
+  document.getElementById('bpEquipForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('eqEditId').value;
+    const rec = {
+      id: editId || uid('eq'),
+      name: document.getElementById('eqName').value.trim(),
+      unit: document.getElementById('eqUnit').value.trim(),
+      qty: Number(document.getElementById('eqQty').value) || 0,
+      unitPrice: Number(document.getElementById('eqPrice').value) || 0,
+      obs: document.getElementById('eqObs').value.trim()
+    };
+    if (editId) {
+      const i = state.businessPlan.equipements.findIndex(x => x.id === editId);
+      if (i >= 0) state.businessPlan.equipements[i] = rec;
+    } else {
+      state.businessPlan.equipements.push(rec);
+    }
+    document.getElementById('eqCancelBtn').click();
+    saveState(); renderAll(); showToast('Équipement enregistré', 'success');
+  });
+
+  document.getElementById('prCancelBtn').addEventListener('click', () => {
+    document.getElementById('bpProdForm').reset();
+    document.getElementById('prEditId').value = '';
+    document.getElementById('prSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('prCancelBtn').style.display = 'none';
+  });
+  document.getElementById('bpProdForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('prEditId').value;
+    const rec = {
+      id: editId || uid('pr'),
+      name: document.getElementById('prName').value.trim(),
+      unit: document.getElementById('prUnit').value.trim(),
+      qty: Number(document.getElementById('prQty').value) || 0,
+      unitPrice: Number(document.getElementById('prPrice').value) || 0,
+      obs: document.getElementById('prObs').value.trim()
+    };
+    if (editId) {
+      const i = state.businessPlan.produits.findIndex(x => x.id === editId);
+      if (i >= 0) state.businessPlan.produits[i] = rec;
+    } else {
+      state.businessPlan.produits.push(rec);
+    }
+    document.getElementById('prCancelBtn').click();
+    saveState(); renderAll(); showToast('Produit enregistré', 'success');
+  });
+
+  document.getElementById('rmCancelBtn').addEventListener('click', () => {
+    document.getElementById('bpRemForm').reset();
+    document.getElementById('rmEditId').value = '';
+    document.getElementById('rmSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('rmCancelBtn').style.display = 'none';
+  });
+  document.getElementById('bpRemForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('rmEditId').value;
+    const rec = {
+      id: editId || uid('rm'),
+      name: document.getElementById('rmName').value.trim(),
+      mode: document.getElementById('rmMode').value,
+      freq: document.getElementById('rmFreq').value,
+      count: Math.max(1, Number(document.getElementById('rmCount').value) || 1),
+      salary: Number(document.getElementById('rmSalary').value) || 0
+    };
+    if (editId) {
+      const i = state.businessPlan.remuneration.findIndex(x => x.id === editId);
+      if (i >= 0) state.businessPlan.remuneration[i] = rec;
+    } else {
+      state.businessPlan.remuneration.push(rec);
+    }
+    document.getElementById('rmCancelBtn').click();
+    saveState(); renderAll(); showToast('Rémunération enregistrée', 'success');
+  });
+
+  // Cash Form
+  document.getElementById('cCancelBtn').addEventListener('click', () => {
+    document.getElementById('cashForm').reset();
+    document.getElementById('cEditId').value = '';
+    document.getElementById('cSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('cCancelBtn').style.display = 'none';
+    document.getElementById('cDate').value = new Date().toISOString().slice(0, 10);
+  });
+  document.getElementById('cashForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('cEditId').value;
+    const rec = {
+      id: editId || uid('c'),
+      date: document.getElementById('cDate').value,
+      num: document.getElementById('cNum').value.trim(),
+      nature: document.getElementById('cNature').value.trim(),
+      entry: Number(document.getElementById('cIn').value) || 0,
+      exit: Number(document.getElementById('cOut').value) || 0
+    };
+    if (editId) {
+      const i = state.caisse.findIndex(x => x.id === editId);
+      if (i >= 0) state.caisse[i] = rec;
+    } else {
+      state.caisse.push(rec);
+    }
+    document.getElementById('cCancelBtn').click();
+    saveState(); renderAll(); showToast('Opération enregistrée', 'success');
+  });
+
+  // Stock Form
+  document.getElementById('sCancelBtn').addEventListener('click', () => {
+    document.getElementById('stockForm').reset();
+    document.getElementById('sEditId').value = '';
+    document.getElementById('sSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('sCancelBtn').style.display = 'none';
+    document.getElementById('sDate').value = new Date().toISOString().slice(0, 10);
+  });
+  document.getElementById('stockForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('sEditId').value;
+    const rec = {
+      id: editId || uid('s'),
+      date: document.getElementById('sDate').value,
+      item: document.getElementById('sItem').value.trim(),
+      initial: Number(document.getElementById('sInit').value) || 0,
+      bought: Number(document.getElementById('sIn').value) || 0,
+      sold: Number(document.getElementById('sOut').value) || 0,
+      buyUnit: Number(document.getElementById('sBuyUnit').value) || 0,
+      sellUnit: Number(document.getElementById('sSellUnit').value) || 0
+    };
+    if (editId) {
+      const i = state.stock.findIndex(x => x.id === editId);
+      if (i >= 0) state.stock[i] = rec;
+    } else {
+      state.stock.push(rec);
+    }
+    document.getElementById('sCancelBtn').click();
+    saveState(); renderAll(); showToast('Fiche de stock mise à jour', 'success');
+  });
+
+  // Projection direct editing
+  document.getElementById('prodAnnualInputs').addEventListener('change', (e) => {
+    const inp = e.target.closest('[data-prod-year]');
+    if (!inp) return;
+    const y = Number(inp.getAttribute('data-prod-year'));
+    state.projections.productionAnnual[y] = Math.max(0, Number(inp.value) || 0);
+    saveState(); renderAll();
+  });
+
+  document.getElementById('matrixWrap').addEventListener('change', (e) => {
+    const inp = e.target.closest('[data-mtype]');
+    if (!inp) return;
+    const t = inp.getAttribute('data-mtype');
+    const y = Number(inp.getAttribute('data-y'));
+    const m = Number(inp.getAttribute('data-m'));
+    const val = Math.max(0, Number(inp.value) || 0);
+    if (t === 'ventes') state.projections.salesMonthly[y][m] = val;
+    if (t === 'charges') state.projections.expensesMonthly[y][m] = val;
+    saveState(); renderAll();
+  });
+
+  // Export / Import / Print / Reset
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    downloadText('business_sauvegarde.json', JSON.stringify(state, null, 2), 'application/json');
+    showToast('Sauvegarde JSON exportée', 'success');
+  });
+  document.getElementById('btnImportJson').addEventListener('click', () => {
+    document.getElementById('importFileInput').click();
+  });
+  document.getElementById('importFileInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        state = Object.assign(defaultState(), parsed);
+        saveState(); renderAll();
+        showToast('Données importées avec succès', 'success');
+      } catch (err) {
+        showToast('Fichier JSON invalide.', 'danger');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('btnResetDemo').addEventListener('click', () => {
+    askConfirm('Réinitialiser toutes les données ?', 'Toutes vos données locales seront effacées (les taux de change actuels seront conservés).', () => {
+      state = defaultState();
+      saveState(); renderAll();
+      showToast('Données réinitialisées', 'success');
+    });
+  });
+
+  document.getElementById('btnExportMarcheCsv').addEventListener('click', () => {
+    const lines = [['Produit','Unité','Prix BIF','Marché','Vendeur'].map(csvCell).join(';')];
+    state.marche.forEach(m => lines.push([m.name, m.unit, m.price, m.market, m.seller].map(csvCell).join(';')));
+    downloadText('marche_prix.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('CSV Marché exporté', 'success');
+  });
+
+  document.getElementById('btnExportCashCsv').addEventListener('click', () => {
+    const lines = [['Date','Numéro','Nature','Entrée','Sortie','Solde'].map(csvCell).join(';')];
+    let run = 0;
+    [...state.caisse].sort((a,b) => (a.date||'').localeCompare(b.date||'')).forEach(r => {
+      run += (Number(r.entry)||0) - (Number(r.exit)||0);
+      lines.push([r.date, r.num, r.nature, r.entry, r.exit, run].map(csvCell).join(';'));
+    });
+    downloadText('journal_de_caisse.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('CSV Journal exporté', 'success');
+  });
+
+  document.getElementById('btnExportClotureCsv').addEventListener('click', () => {
+    const lines = [['Année','Production annuelle','Ventes annuelles','Charges annuelles','Profits annuels','Croissance Ventes %','Croissance Profit %'].map(csvCell).join(';')];
+    computeProjectionSummary().forEach(r => {
+      lines.push([
+        'Année ' + r.year, r.prod, r.sales, r.exp, r.profit,
+        r.salesGrowth === null ? '' : r.salesGrowth.toFixed(1),
+        r.profitGrowth === null ? '' : r.profitGrowth.toFixed(1)
+      ].map(csvCell).join(';'));
+    });
+    downloadText('cloture_projet_5ans.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('CSV Clôture exporté', 'success');
+  });
+
+  document.getElementById('btnPrintCloture').addEventListener('click', () => {
+    window.print();
+  });
+
+  // Init default dates & render
+  const todayStr = new Date().toISOString().slice(0, 10);
+  document.getElementById('cDate').value = todayStr;
+  document.getElementById('sDate').value = todayStr;
+  renderAll();
+})();
+</script>
+</body>
+</html>
