@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome et installable pour suivre une activité financière hors ligne : marché, groupes et projets, business plan, caisse, stock et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : marché, groupes et projets, business plan, caisse, stock, pilotage financier et projections sur cinq ans.
 
 ## Utilisation
 
@@ -28,6 +28,23 @@ Le bouton **Mode sombre / Mode clair** permet de changer de thème et mémorise 
 - Cloche de notifications basée sur les soldes négatifs, les stocks négatifs et les contributions en attente.
 
 La gestion des droits d’accès nécessite une authentification et des autorisations côté serveur ; elle n’est pas simulée dans cette application locale.
+
+## Tableau de bord de pilotage
+
+Le tableau de bord présente dix indicateurs : chiffre d’affaires, dépenses totales, résultat net, trésorerie disponible, capital investi, créances clients, dettes fournisseurs, valeur du stock, projets actifs et taux de rentabilité.
+
+Les calculs utilisent les mouvements de caisse et les fiches de stock réellement saisis :
+
+- le chiffre d’affaires correspond aux entrées catégorisées **Ventes** ;
+- les dépenses totales correspondent aux sorties catégorisées ; le résultat net soustrait les charges d’exploitation au chiffre d’affaires, sans confondre les investissements ;
+- la trésorerie comprend tous les mouvements, y compris les anciennes opérations encore non catégorisées ;
+- le capital investi utilise les sorties **Équipement** lorsque celles-ci existent, sinon une estimation issue du Business Plan est clairement identifiée ;
+- les créances et dettes sont suivies dans l’onglet **Données de pilotage**, avec leurs échéances et montants restant dus ;
+- la valeur du stock est une estimation au coût d’achat.
+
+Les graphiques couvrent l’évolution du chiffre d’affaires, les charges et le résultat net, la répartition des dépenses, le budget par rapport au réalisé, les flux de trésorerie, la rentabilité par activité et la performance par projet. Les projections sur cinq ans restent séparées et étiquetées comme des estimations non comptabilisées.
+
+Les anciennes opérations sans catégorie restent visibles dans le journal avec le badge **À catégoriser**. Elles sont incluses dans la trésorerie, mais ne sont pas inventées comme ventes ou charges. Les clients, fournisseurs, créances, dettes et budgets peuvent être saisis dans **Comptabilité > Données de pilotage**.
 
 ## Données et sauvegardes
 
