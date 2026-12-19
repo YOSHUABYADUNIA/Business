@@ -19,6 +19,16 @@ Les montants sont saisis en BIF. La devise d'affichage globale peut être chang�
 
 Le bouton **Mode sombre / Mode clair** permet de changer de thème et mémorise le choix. Sans choix manuel, l'application suit la préférence système. Les animations discrètes sont désactivées lorsque le navigateur demande `prefers-reduced-motion`.
 
+## Navigation et expérience utilisateur
+
+- Navigation reformulée autour du tableau de bord, du marché et commerce, des groupes/projets, du business plan et de la trésorerie.
+- Recherche globale dans les produits, groupes, membres, projets, lignes du business plan, opérations et articles de stock.
+- Filtres par période, groupe actif, membre et projet, avec réinitialisation.
+- Fil d’Ariane dynamique et actions rapides vers les formulaires fréquents.
+- Cloche de notifications basée sur les soldes négatifs, les stocks négatifs et les contributions en attente.
+
+La gestion des droits d’accès nécessite une authentification et des autorisations côté serveur ; elle n’est pas simulée dans cette application locale.
+
 ## Données et sauvegardes
 
 - Les données sont enregistrées dans le `localStorage` du navigateur utilisé.

@@ -896,6 +896,34 @@
     .card:hover, .kpi-card:hover { transform: none; }
   }
 
+  .breadcrumbs { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-lg); color: var(--text-soft); font-size: 0.82rem; flex-wrap: wrap; }
+  .breadcrumb-link { border: 0; background: transparent; color: var(--primary-text); font: inherit; font-weight: 700; cursor: pointer; padding: 0; }
+  .breadcrumb-link:hover { text-decoration: underline; }
+  .breadcrumbs [aria-current="page"] { color: var(--text); font-weight: 600; }
+  .ux-toolbar { display: grid; gap: var(--space-md); margin-bottom: var(--space-lg); }
+  .global-search { position: relative; }
+  .global-search input { width: 100%; min-height: 42px; padding-left: 38px; }
+  .global-search::before { content: '⌕'; position: absolute; left: 14px; top: 9px; color: var(--text-soft); font-size: 1.2rem; pointer-events: none; }
+  .search-results { position: absolute; z-index: 40; top: calc(100% + 4px); left: 0; right: 0; max-height: 320px; overflow-y: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); }
+  .search-results[hidden], .notifications-panel[hidden] { display: none; }
+  .search-result { display: flex; width: 100%; justify-content: space-between; gap: var(--space-md); padding: 10px 12px; border: 0; border-bottom: 1px solid var(--border); background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+  .search-result:last-child { border-bottom: 0; }
+  .search-result:hover, .search-result:focus { background: var(--surface-alt); }
+  .search-result small { color: var(--text-soft); }
+  .filter-bar { display: grid; grid-template-columns: repeat(4, minmax(140px, 1fr)) auto; gap: 10px; align-items: end; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+  .filter-field { display: flex; flex-direction: column; gap: 4px; }
+  .filter-field label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+  .filter-bar select { min-height: 36px; }
+  .notifications-wrap { position: relative; }
+  .notification-count { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--danger); color: #FFFFFF; font-size: 0.68rem; display: grid; place-items: center; }
+  .notification-count[hidden] { display: none; }
+  .notifications-panel { position: absolute; z-index: 45; right: 0; top: calc(100% + 8px); width: min(360px, 90vw); max-height: 360px; overflow-y: auto; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); }
+  .notification-item { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 8px 0; cursor: pointer; }
+  .notification-item + .notification-item { border-top: 1px solid var(--border); }
+  .quick-actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin: var(--space-lg) 0; }
+  @media (max-width: 1080px) { .filter-bar { grid-template-columns: repeat(2, minmax(140px, 1fr)); } }
+  @media (max-width: 600px) { .filter-bar { grid-template-columns: 1fr; } .notifications-panel { right: -40px; } }
+
   /* Responsive */
   @media (max-width: 1080px) {
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -946,19 +974,19 @@
       </button>
       <button type="button" class="nav-btn" data-view="marche">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        Marché
+        Marché et commerce
       </button>
       <button type="button" class="nav-btn" data-view="groupe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Groupe &amp; Projets
+        Groupes, membres et projets
       </button>
       <button type="button" class="nav-btn" data-view="plan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
-        Business Plan
+        Business Plan et budgets
       </button>
       <button type="button" class="nav-btn" data-view="caisse">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-        Registre de caisse
+        Comptabilité et trésorerie
       </button>
     </nav>
 
@@ -983,6 +1011,13 @@
           <option value="USD">USD ($)</option>
           <option value="CDF">CDF (FC)</option>
         </select>
+        <div class="notifications-wrap">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnNotifications" aria-label="Notifications et alertes" aria-expanded="false" aria-controls="notificationsPanel">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg>
+          </button>
+          <span id="notificationCount" class="notification-count" hidden>0</span>
+          <div id="notificationsPanel" class="notifications-panel" hidden></div>
+        </div>
         <button type="button" class="btn btn-secondary btn-sm" id="btnTheme" aria-label="Activer le mode sombre">◐ Mode sombre</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnInstall" title="Installer l’application sur votre téléphone">Installer</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Exporter JSON</button>
@@ -992,6 +1027,38 @@
     </header>
 
     <main class="content">
+      <nav class="breadcrumbs no-print" id="breadcrumbs" aria-label="Fil d’Ariane"></nav>
+      <div class="ux-toolbar no-print">
+        <div class="global-search">
+          <input type="search" id="globalSearch" placeholder="Rechercher un produit, membre, projet, opération ou article..." aria-label="Recherche globale" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="globalSearchResults">
+          <div id="globalSearchResults" class="search-results" role="listbox" hidden></div>
+        </div>
+        <div class="filter-bar" aria-label="Filtres globaux">
+          <div class="filter-field">
+            <label for="filterPeriod">Période</label>
+            <select id="filterPeriod">
+              <option value="all">Toutes les périodes</option>
+              <option value="7">7 derniers jours</option>
+              <option value="30">30 derniers jours</option>
+              <option value="90">90 derniers jours</option>
+              <option value="year">Année en cours</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="filterGroup">Groupe</label>
+            <select id="filterGroup"><option value="">Sélectionner un groupe</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="filterMember">Membre</label>
+            <select id="filterMember"><option value="">Tous les membres</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="filterProject">Projet</label>
+            <select id="filterProject"><option value="">Tous les projets</option></select>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnResetFilters">Réinitialiser</button>
+        </div>
+      </div>
       <!-- ==================== VIEW 1: DASHBOARD ==================== -->
       <section class="view active" id="view-dashboard">
         <div class="fx-card">
@@ -1034,6 +1101,13 @@
           </div>
         </div>
 
+        <div class="quick-actions no-print" aria-label="Actions rapides">
+          <strong>Actions rapides :</strong>
+          <button type="button" class="btn btn-soft btn-sm" data-quick-action="product">+ Produit</button>
+          <button type="button" class="btn btn-soft btn-sm" data-quick-action="member">+ Membre</button>
+          <button type="button" class="btn btn-soft btn-sm" data-quick-action="project">+ Projet</button>
+          <button type="button" class="btn btn-soft btn-sm" data-quick-action="cash">+ Opération de caisse</button>
+        </div>
         <div class="grid-4 mt-16" id="dashboardKpis"></div>
 
         <div class="grid-2 mt-16">
@@ -1152,8 +1226,8 @@
         </div>
 
         <div class="subtabs">
-          <button type="button" class="subtab-btn active" data-group-tab="membres">Membres &amp; Contributions</button>
-          <button type="button" class="subtab-btn" data-group-tab="projets">Projets &amp; Activités</button>
+          <button type="button" class="subtab-btn active" data-group-tab="membres">Membres et contributions</button>
+          <button type="button" class="subtab-btn" data-group-tab="projets">Projets et activités</button>
         </div>
 
         <!-- Group Subtab: Membres -->
@@ -1468,10 +1542,10 @@
       <!-- ==================== VIEW 5: REGISTRE DE CAISSE ==================== -->
       <section class="view" id="view-caisse">
         <div class="subtabs">
-          <button type="button" class="subtab-btn active" data-caisse-tab="journal">Journal de caisse</button>
-          <button type="button" class="subtab-btn" data-caisse-tab="stock">Fiche de stock</button>
-          <button type="button" class="subtab-btn" data-caisse-tab="projections">Projections 5 ans</button>
-          <button type="button" class="subtab-btn" data-caisse-tab="cloture">Clôture du projet</button>
+          <button type="button" class="subtab-btn active" data-caisse-tab="journal">Comptabilité</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="stock">Stocks et approvisionnements</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="projections">Rapports et analyses</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="cloture">Clôture et budgets</button>
         </div>
 
         <!-- Caisse: Journal -->
@@ -1696,15 +1770,15 @@
   </button>
   <button type="button" data-view="groupe">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-    Groupe
+    Groupes
   </button>
   <button type="button" data-view="plan">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
-    Plan
+    Budgets
   </button>
   <button type="button" data-view="caisse">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
-    Caisse
+    Trésorerie
   </button>
 </nav>
 
@@ -1946,6 +2020,11 @@
   let activeMatrix = 'ventes';
   let confirmCallback = null;
   let inputModalCallback = null;
+  let currentView = 'dashboard';
+  let currentSubtab = '';
+  const uiFilters = { period: 'all', member: '', project: '' };
+  let globalSearchItems = [];
+  let notificationItems = [];
 
   function loadState() {
     try {
@@ -2170,21 +2249,39 @@
   /* ==================== RENDERING ==================== */
   const VIEW_META = {
     dashboard: { title: 'Tableau de bord', sub: 'Synthèse financière, taux de change USD / CDF / BIF et indicateurs clés' },
-    marche: { title: 'Marché', sub: 'Suivi des prix de vente par produit, unité, lieu de marché et vendeur' },
-    groupe: { title: 'Groupe & Projets', sub: 'Gestion des groupes, membres, rôles, contributions et fiches projets' },
-    plan: { title: 'Business Plan', sub: 'Coûts d’investissement équipement, produit et structure de rémunération' },
-    caisse: { title: 'Registre de caisse', sub: 'Journal de caisse, fiche de stock, projections sur 5 ans et clôture du projet' }
+    marche: { title: 'Marché et commerce', sub: 'Suivi des prix de vente par produit, unité, lieu de marché et vendeur' },
+    groupe: { title: 'Groupes, membres et projets', sub: 'Gestion des groupes, membres, rôles, contributions et fiches projets' },
+    plan: { title: 'Business Plan et budgets', sub: 'Coûts d’investissement équipement, produit et structure de rémunération' },
+    caisse: { title: 'Comptabilité et trésorerie', sub: 'Comptabilité, stocks, rapports et clôture des projections' }
+  };
+  const DEFAULT_SUBTABS = { groupe: 'membres', plan: 'equipement', caisse: 'journal' };
+  const SUBTAB_LABELS = {
+    group: { membres: 'Membres et contributions', projets: 'Projets et activités' },
+    bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations' },
+    caisse: { journal: 'Comptabilité', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets' }
   };
 
+  function renderBreadcrumbs() {
+    const el = document.getElementById('breadcrumbs');
+    if (!el) return;
+    const meta = VIEW_META[currentView] || VIEW_META.dashboard;
+    const scope = currentView === 'groupe' ? 'group' : currentView === 'plan' ? 'bp' : currentView === 'caisse' ? 'caisse' : null;
+    const currentLabel = scope && SUBTAB_LABELS[scope] ? SUBTAB_LABELS[scope][currentSubtab] : '';
+    el.innerHTML = `<button type="button" class="breadcrumb-link" data-goto="${currentView}">${esc(meta.title)}</button>${currentLabel ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(currentLabel)}</span>` : ''}`;
+  }
+
   function switchView(viewId, subtab) {
-    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewId));
-    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === viewId));
-    const meta = VIEW_META[viewId] || VIEW_META.dashboard;
+    currentView = VIEW_META[viewId] ? viewId : 'dashboard';
+    currentSubtab = subtab || DEFAULT_SUBTABS[currentView] || '';
+    const meta = VIEW_META[currentView];
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + currentView));
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === currentView));
     document.getElementById('topbarTitle').textContent = meta.title;
     document.getElementById('topbarSub').textContent = meta.sub;
-    if (viewId === 'caisse' && subtab) {
-      activateSubtab('caisse', subtab);
-    }
+    if (currentView === 'groupe' && currentSubtab) activateSubtab('group', currentSubtab);
+    if (currentView === 'plan' && currentSubtab) activateSubtab('bp', currentSubtab);
+    if (currentView === 'caisse' && currentSubtab) activateSubtab('caisse', currentSubtab);
+    renderBreadcrumbs();
     renderAll();
   }
 
@@ -2192,13 +2289,17 @@
     if (scope === 'group') {
       document.querySelectorAll('[data-group-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-group-tab') === tabName));
       document.querySelectorAll('#view-groupe .subpanel').forEach(p => p.classList.toggle('active', p.id === 'gtab-' + tabName));
+      if (currentView === 'groupe') currentSubtab = tabName;
     } else if (scope === 'bp') {
       document.querySelectorAll('[data-bp-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-bp-tab') === tabName));
       document.querySelectorAll('#view-plan .subpanel').forEach(p => p.classList.toggle('active', p.id === 'bptab-' + tabName));
+      if (currentView === 'plan') currentSubtab = tabName;
     } else if (scope === 'caisse') {
       document.querySelectorAll('[data-caisse-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-caisse-tab') === tabName));
       document.querySelectorAll('#view-caisse .subpanel').forEach(p => p.classList.toggle('active', p.id === 'ctab-' + tabName));
+      if (currentView === 'caisse') currentSubtab = tabName;
     }
+    renderBreadcrumbs();
   }
 
   function updateConverter() {
@@ -2208,6 +2309,138 @@
     const res = convertAmount(amt, from, to);
     const dec = to === 'USD' ? 2 : 0;
     document.getElementById('convResult').textContent = fmtNum(res, dec) + ' ' + to;
+  }
+
+  function inSelectedPeriod(record) {
+    if (uiFilters.period === 'all') return true;
+    if (!record.date) return false;
+    const date = new Date(record.date + 'T00:00:00');
+    if (Number.isNaN(date.getTime())) return false;
+    const end = new Date();
+    end.setHours(23, 59, 59, 999);
+    const start = new Date(end);
+    start.setHours(0, 0, 0, 0);
+    if (uiFilters.period === 'year') start.setMonth(0, 1);
+    else start.setDate(start.getDate() - (Number(uiFilters.period) || 30) + 1);
+    return date >= start && date <= end;
+  }
+
+  function filteredCash() {
+    return state.caisse.filter(inSelectedPeriod);
+  }
+
+  function filteredStock() {
+    return state.stock.filter(inSelectedPeriod);
+  }
+
+  function renderFilters() {
+    const grp = getActiveGroup();
+    const groupSelect = document.getElementById('filterGroup');
+    groupSelect.innerHTML = state.groups.length
+      ? state.groups.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')
+      : '<option value="">Aucun groupe</option>';
+    groupSelect.value = grp ? grp.id : '';
+    const members = grp ? grp.members : [];
+    const projects = grp ? grp.projects : [];
+    if (uiFilters.member && !members.some(m => m.id === uiFilters.member)) uiFilters.member = '';
+    if (uiFilters.project && !projects.some(p => p.id === uiFilters.project)) uiFilters.project = '';
+    const memberSelect = document.getElementById('filterMember');
+    memberSelect.innerHTML = '<option value="">Tous les membres</option>' + members.map(m => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
+    memberSelect.value = uiFilters.member;
+    const projectSelect = document.getElementById('filterProject');
+    projectSelect.innerHTML = '<option value="">Tous les projets</option>' + projects.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');
+    projectSelect.value = uiFilters.project;
+    document.getElementById('filterPeriod').value = uiFilters.period;
+  }
+
+  function getNotifications() {
+    const notes = [];
+    const balance = filteredCash().reduce((sum, r) => sum + (Number(r.entry) || 0) - (Number(r.exit) || 0), 0);
+    if (balance < 0) notes.push({ type: 'danger', title: 'Solde de caisse négatif', message: fmtMoney(balance), view: 'caisse', subtab: 'journal' });
+    filteredStock().forEach(r => {
+      const finalQty = (Number(r.initial) || 0) + (Number(r.bought) || 0) - (Number(r.sold) || 0);
+      if (finalQty < 0) notes.push({ type: 'warning', title: 'Stock négatif : ' + (r.item || 'Article'), message: fmtNum(finalQty, 2) + ' unité(s)', view: 'caisse', subtab: 'stock' });
+    });
+    const grp = getActiveGroup();
+    if (grp) {
+      const pending = grp.members.filter(m => m.status === 'En attente').length;
+      if (pending) notes.push({ type: 'warning', title: 'Contributions en attente', message: pending + ' membre(s) dans ' + grp.name, view: 'groupe', subtab: 'membres' });
+    }
+    return notes;
+  }
+
+  function renderNotifications() {
+    const panel = document.getElementById('notificationsPanel');
+    const count = document.getElementById('notificationCount');
+    notificationItems = getNotifications();
+    count.textContent = notificationItems.length;
+    count.hidden = notificationItems.length === 0;
+    panel.innerHTML = notificationItems.length
+      ? notificationItems.map((note, index) => `<button type="button" class="notification-item" data-notification-index="${index}"><span class="badge badge-${note.type === 'danger' ? 'red' : 'amber'}">${esc(note.title)}</span><div class="card-sub">${esc(note.message)}</div></button>`).join('')
+      : '<div class="empty-state">Aucune alerte actuelle.</div>';
+  }
+
+  function closeGlobalSearch() {
+    const results = document.getElementById('globalSearchResults');
+    results.hidden = true;
+    results.innerHTML = '';
+    globalSearchItems = [];
+    document.getElementById('globalSearch').setAttribute('aria-expanded', 'false');
+  }
+
+  function renderGlobalSearch() {
+    const input = document.getElementById('globalSearch');
+    const query = input.value.trim().toLowerCase();
+    if (query.length < 2) {
+      closeGlobalSearch();
+      return;
+    }
+    const matches = (...values) => values.join(' ').toLowerCase().includes(query);
+    const items = [];
+    const add = (label, meta, view, subtab, groupId) => items.push({ label: String(label || ''), meta: String(meta || ''), view, subtab: subtab || '', groupId: groupId || '' });
+    state.marche.forEach(m => {
+      if (matches(m.name, m.unit, m.market, m.seller)) add(m.name, 'Marché · ' + (m.market || ''), 'marche');
+    });
+    state.groups.forEach(g => {
+      if (matches(g.name)) add(g.name, 'Groupe · ' + g.members.length + ' membre(s)', 'groupe', 'membres', g.id);
+      g.members.forEach(m => {
+        if (matches(m.name, m.role, m.activity)) add(m.name, 'Membre · ' + g.name, 'groupe', 'membres', g.id);
+      });
+      g.projects.forEach(p => {
+        if (matches(p.name, p.sector, p.marketAnalysis, p.marketingStrategy)) add(p.name, 'Projet · ' + g.name, 'groupe', 'projets', g.id);
+      });
+    });
+    [['equipements', 'equipement', 'Équipement'], ['produits', 'produit', 'Produit'], ['remuneration', 'remuneration', 'Rémunération']].forEach(([key, subtab, label]) => {
+      state.businessPlan[key].forEach(r => {
+        if (matches(r.name, r.unit, r.obs)) add(r.name, label + ' · Business Plan', 'plan', subtab);
+      });
+    });
+    state.caisse.forEach(r => {
+      if (matches(r.nature, r.num, r.date)) add(r.nature || r.num || 'Opération', 'Caisse · ' + (r.date || ''), 'caisse', 'journal');
+    });
+    state.stock.forEach(r => {
+      if (matches(r.item, r.date)) add(r.item || 'Article', 'Stock · ' + (r.date || ''), 'caisse', 'stock');
+    });
+    globalSearchItems = items.slice(0, 30);
+    const results = document.getElementById('globalSearchResults');
+    results.innerHTML = globalSearchItems.length
+      ? globalSearchItems.map((item, index) => `<button type="button" class="search-result" role="option" data-search-index="${index}"><span>${esc(item.label)}</span><small>${esc(item.meta)}</small></button>`).join('')
+      : '<div class="empty-state">Aucun résultat.</div>';
+    results.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+  }
+
+  function openGlobalResult(index) {
+    const item = globalSearchItems[index];
+    if (!item) return;
+    if (item.groupId) {
+      state.activeGroupId = item.groupId;
+      saveState();
+    }
+    document.getElementById('globalSearch').value = item.label;
+    closeGlobalSearch();
+    switchView(item.view, item.subtab);
+    showToast('Résultat ouvert : ' + item.label, 'success');
   }
 
   function renderDashboard() {
@@ -2233,12 +2466,14 @@
     updateConverter();
 
     // Cash balance
-    const totalIn = state.caisse.reduce((s, r) => s + (Number(r.entry) || 0), 0);
-    const totalOut = state.caisse.reduce((s, r) => s + (Number(r.exit) || 0), 0);
+    const cashRows = filteredCash();
+    const stockRows = filteredStock();
+    const totalIn = cashRows.reduce((s, r) => s + (Number(r.entry) || 0), 0);
+    const totalOut = cashRows.reduce((s, r) => s + (Number(r.exit) || 0), 0);
     const balance = totalIn - totalOut;
 
     // Stock value at purchase price
-    const stockValue = state.stock.reduce((s, r) => {
+    const stockValue = stockRows.reduce((s, r) => {
       const total = (Number(r.initial) || 0) + (Number(r.bought) || 0);
       const finalQty = total - (Number(r.sold) || 0);
       return s + Math.max(0, finalQty) * (Number(r.buyUnit) || 0);
@@ -2255,12 +2490,12 @@
       <div class="kpi-card">
         <div class="kpi-label">Solde de caisse</div>
         <div class="kpi-value ${balance >= 0 ? 'pos' : 'neg'}">${fmtMoney(balance)}</div>
-        <div class="kpi-foot">${state.caisse.length} opération(s) enregistrée(s)</div>
+        <div class="kpi-foot">${cashRows.length} opération(s) affichée(s)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Valeur du stock</div>
         <div class="kpi-value">${fmtMoney(stockValue)}</div>
-        <div class="kpi-foot">${state.stock.length} fiche(s) active(s)</div>
+        <div class="kpi-foot">${stockRows.length} fiche(s) affichée(s)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Investissements BP</div>
@@ -2345,8 +2580,10 @@
   function renderGroupe() {
     const grp = getActiveGroup();
     const sel = document.getElementById('groupSelector');
-    const members = grp ? grp.members : [];
-    const projects = grp ? grp.projects : [];
+    const allMembers = grp ? grp.members : [];
+    const allProjects = grp ? grp.projects : [];
+    const members = allMembers.filter(m => !uiFilters.member || m.id === uiFilters.member);
+    const projects = allProjects.filter(p => !uiFilters.project || p.id === uiFilters.project);
     if (!grp) {
       sel.innerHTML = '<option value="">Aucun groupe — créez-en un</option>';
     } else {
@@ -2519,7 +2756,8 @@
 
   function renderCaisse() {
     // 1. Journal
-    const sortedCash = [...state.caisse].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const sortedCash = [...filteredCash()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const stockRows = filteredStock();
     let running = 0, sumIn = 0, sumOut = 0;
     const ctb = document.getElementById('cashTableBody');
     if (!sortedCash.length) {
@@ -2564,10 +2802,10 @@
     // 2. Stock
     let totBuy = 0, totSell = 0, totFinalQty = 0;
     const stb = document.getElementById('stockTableBody');
-    if (!state.stock.length) {
+    if (!stockRows.length) {
       stb.innerHTML = '<tr><td colspan="12" class="empty-state">Aucune fiche de stock enregistrée.</td></tr>';
     } else {
-      stb.innerHTML = state.stock.map(r => {
+      stb.innerHTML = stockRows.map(r => {
         const init = Number(r.initial) || 0;
         const bought = Number(r.bought) || 0;
         const stockTotal = init + bought;
@@ -2701,6 +2939,9 @@
 
   function renderAll() {
     document.getElementById('globalCurrency').value = state.displayCurrency || 'BIF';
+    renderBreadcrumbs();
+    renderFilters();
+    renderNotifications();
     renderDashboard();
     renderMarche();
     renderGroupe();
@@ -2710,7 +2951,7 @@
 
   /* ==================== EVENT BINDING ==================== */
   document.querySelectorAll('[data-view]').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.getAttribute('data-view')));
+    btn.addEventListener('click', () => switchView(btn.getAttribute('data-view'), btn.getAttribute('data-subtab')));
   });
 
   document.addEventListener('click', (e) => {
@@ -2960,6 +3201,97 @@
     }
   });
 
+  const globalSearchInput = document.getElementById('globalSearch');
+  globalSearchInput.addEventListener('input', renderGlobalSearch);
+  globalSearchInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      closeGlobalSearch();
+      globalSearchInput.blur();
+    }
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      openGlobalResult(0);
+    }
+  });
+  document.getElementById('globalSearchResults').addEventListener('click', event => {
+    const button = event.target.closest('[data-search-index]');
+    if (button) openGlobalResult(Number(button.getAttribute('data-search-index')));
+  });
+
+  document.getElementById('filterPeriod').addEventListener('change', event => {
+    uiFilters.period = event.target.value;
+    renderAll();
+  });
+  document.getElementById('filterGroup').addEventListener('change', event => {
+    state.activeGroupId = event.target.value;
+    uiFilters.member = '';
+    uiFilters.project = '';
+    saveState();
+    renderAll();
+  });
+  document.getElementById('filterMember').addEventListener('change', event => {
+    uiFilters.member = event.target.value;
+    renderGroupe();
+  });
+  document.getElementById('filterProject').addEventListener('change', event => {
+    uiFilters.project = event.target.value;
+    renderGroupe();
+  });
+  document.getElementById('btnResetFilters').addEventListener('click', () => {
+    uiFilters.period = 'all';
+    uiFilters.member = '';
+    uiFilters.project = '';
+    state.activeGroupId = state.groups.length ? state.groups[0].id : '';
+    saveState();
+    renderAll();
+  });
+
+  const notificationsButton = document.getElementById('btnNotifications');
+  const notificationsPanel = document.getElementById('notificationsPanel');
+  notificationsButton.addEventListener('click', () => {
+    renderNotifications();
+    const willOpen = notificationsPanel.hidden;
+    notificationsPanel.hidden = !willOpen;
+    notificationsButton.setAttribute('aria-expanded', String(willOpen));
+  });
+  notificationsPanel.addEventListener('click', event => {
+    const button = event.target.closest('[data-notification-index]');
+    if (!button) return;
+    const note = notificationItems[Number(button.getAttribute('data-notification-index'))];
+    if (!note) return;
+    notificationsPanel.hidden = true;
+    notificationsButton.setAttribute('aria-expanded', 'false');
+    switchView(note.view, note.subtab);
+  });
+
+  document.querySelectorAll('[data-quick-action]').forEach(button => {
+    button.addEventListener('click', () => {
+      const action = button.getAttribute('data-quick-action');
+      const config = {
+        product: { view: 'marche', field: 'mName' },
+        member: { view: 'groupe', subtab: 'membres', field: 'memName' },
+        project: { view: 'groupe', subtab: 'projets', field: 'projName' },
+        cash: { view: 'caisse', subtab: 'journal', field: 'cNum' }
+      }[action];
+      if (!config) return;
+      if ((action === 'member' || action === 'project') && !getActiveGroup()) {
+        switchView(config.view, config.subtab);
+        document.getElementById('btnNewGroup').click();
+        return;
+      }
+      switchView(config.view, config.subtab);
+      setTimeout(() => document.getElementById(config.field).focus(), 60);
+    });
+  });
+
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.global-search')) closeGlobalSearch();
+    if (!event.target.closest('.notifications-wrap')) {
+      notificationsPanel.hidden = true;
+      notificationsButton.setAttribute('aria-expanded', 'false');
+    }
+  });
+
   // Global currency
   document.getElementById('globalCurrency').addEventListener('change', (e) => {
     state.displayCurrency = e.target.value;
@@ -3069,6 +3401,8 @@
   // Group CRUD
   document.getElementById('groupSelector').addEventListener('change', (e) => {
     state.activeGroupId = e.target.value;
+    uiFilters.member = '';
+    uiFilters.project = '';
     saveState(); renderAll();
   });
   document.getElementById('btnNewGroup').addEventListener('click', () => {
@@ -3378,7 +3712,7 @@
   document.getElementById('btnExportCashCsv').addEventListener('click', () => {
     const lines = [['Date','Numéro','Nature','Entrée','Sortie','Solde'].map(csvCell).join(';')];
     let run = 0;
-    [...state.caisse].sort((a,b) => (a.date||'').localeCompare(b.date||'')).forEach(r => {
+    [...filteredCash()].sort((a,b) => (a.date||'').localeCompare(b.date||'')).forEach(r => {
       run += (Number(r.entry)||0) - (Number(r.exit)||0);
       lines.push([r.date, r.num, r.nature, r.entry, r.exit, run].map(csvCell).join(';'));
     });
@@ -3454,7 +3788,7 @@
   const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
-  renderAll();
+  switchView('dashboard');
 })();
 </script>
 </body>
