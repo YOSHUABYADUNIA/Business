@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243A">
-<meta name="description" content="Application PWA hors ligne pour la gestion financière, le module commercial, les marchés, les groupes, le business plan et le registre de caisse.">
+<meta name="description" content="Application PWA hors ligne pour la gestion financière, le portefeuille de projets, le module commercial, les marchés, les groupes, le business plan et le registre de caisse.">
 <title>Business — Gestion Financière Hors Ligne</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -985,6 +985,10 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
         Tableau de bord
       </button>
+      <button type="button" class="nav-btn" data-view="portfolio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
+        Portefeuille
+      </button>
       <button type="button" class="nav-btn" data-view="marche">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         Marché et commerce
@@ -1231,6 +1235,34 @@
         </div>
       </section>
 
+      <!-- ==================== VIEW: PORTEFEUILLE DE PROJETS ==================== -->
+      <section class="view" id="view-portfolio">
+        <div class="alert alert-info mb-16"><div><strong>Lecture des indicateurs :</strong><div class="card-sub">Les recettes et dépenses réelles proviennent des mouvements liés au projet. Le capital saisi sur la fiche est utilisé seulement si aucun équipement n’est encore enregistré en caisse. Les prévisions restent des estimations.</div></div></div>
+        <div class="grid-4 mb-16" id="portfolioKpis"></div>
+        <div class="card">
+          <div class="card-header">
+            <div><h2 class="card-title">Synthèse du portefeuille</h2><p class="card-sub">Budget, exécution, recettes, rentabilité et risques par projet</p></div>
+            <button type="button" class="btn btn-primary btn-sm" data-goto="groupe" data-subtab="projets">Gérer les fiches projets</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Projet / responsable</th><th class="num">Budget initial</th><th class="num">Consommé / exécution</th><th class="num">Écart</th><th class="num">Recettes</th><th class="num">Marge nette</th><th class="num">ROI</th><th class="num">VAN</th><th>Avancement / risque</th><th class="num no-print">Actions</th></tr></thead>
+              <tbody id="portfolioTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="grid-2 mt-16">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Rentabilité prévisionnelle et réelle</h2><p class="card-sub">Résultat prévisionnel comparé au résultat net calculé</p></div></div>
+            <div class="chart-box" id="portfolioProfitChart"></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Risques et clôture</h2><p class="card-sub">Projets à risque élevé et bilans de clôture</p></div></div>
+            <div class="management-list" id="portfolioRisks"></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== VIEW: MODULE COMMERCIAL ==================== -->
       <section class="view" id="view-commercial">
         <div class="grid-4 mb-16" id="commercialStats"></div>
@@ -1326,6 +1358,7 @@
               <div class="form-group"><label for="comSaleClient">Client *</label><select id="comSaleClient" data-com-options="clients" data-placeholder="Choisir un client" required></select></div>
               <div class="form-group"><label for="comSaleProduct">Produit ou service *</label><select id="comSaleProduct" data-com-options="products" data-placeholder="Choisir un article" required></select></div>
               <div class="form-group"><label for="comSaleOrder">Commande liée</label><select id="comSaleOrder" data-com-options="orders" data-placeholder="Aucune commande"></select></div>
+              <div class="form-group"><label for="comSaleProject">Projet rattaché</label><select id="comSaleProject" data-com-options="projects" data-placeholder="Aucun projet"></select></div>
               <div class="form-group"><label for="comSaleQuantity">Quantité *</label><input type="number" id="comSaleQuantity" min="0" step="any" value="1" required></div>
               <div class="form-group"><label for="comSaleUnitPrice">Prix de vente unitaire *</label><input type="number" id="comSaleUnitPrice" min="0" step="any" value="0" required></div>
               <div class="form-group"><label for="comSalePurchasePrice">Coût d’achat unitaire *</label><input type="number" id="comSalePurchasePrice" min="0" step="any" value="0" required></div>
@@ -1385,6 +1418,7 @@
               <div class="form-group"><label for="comOrderDate">Date *</label><input type="date" id="comOrderDate" required></div>
               <div class="form-group"><label for="comOrderClient">Client *</label><select id="comOrderClient" data-com-options="clients" data-placeholder="Choisir un client" required></select></div>
               <div class="form-group"><label for="comOrderProduct">Produit ou service *</label><select id="comOrderProduct" data-com-options="products" data-placeholder="Choisir un article" required></select></div>
+              <div class="form-group"><label for="comOrderProject">Projet rattaché</label><select id="comOrderProject" data-com-options="projects" data-placeholder="Aucun projet"></select></div>
               <div class="form-group"><label for="comOrderQuantity">Quantité *</label><input type="number" id="comOrderQuantity" min="0" step="any" value="1" required></div>
               <div class="form-group"><label for="comOrderUnitPrice">Prix unitaire *</label><input type="number" id="comOrderUnitPrice" min="0" step="any" value="0" required></div>
               <div class="form-group"><label for="comOrderPurchasePrice">Coût d’achat unitaire</label><input type="number" id="comOrderPurchasePrice" min="0" step="any" value="0"></div>
@@ -1580,6 +1614,69 @@
                   <option value="En pause">En pause</option>
                   <option value="Terminé">Terminé</option>
                 </select>
+              </div>
+              <div class="form-group">
+                <label for="projReference">Référence du projet</label>
+                <input type="text" id="projReference" placeholder="Ex : PRJ-001">
+              </div>
+              <div class="form-group">
+                <label for="projManager">Responsable *</label>
+                <input type="text" id="projManager" placeholder="Nom du responsable" required>
+              </div>
+              <div class="form-group full">
+                <label for="projDescription">Description du projet</label>
+                <textarea id="projDescription" placeholder="Contexte, périmètre et description de l’activité"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="projBudget">Budget initial *</label>
+                <input type="number" id="projBudget" min="0" step="any" value="0" required>
+              </div>
+              <div class="form-group">
+                <label for="projCapital">Capital investi *</label>
+                <input type="number" id="projCapital" min="0" step="any" value="0" required>
+                <small class="card-sub">Utilisé si aucun équipement n’est encore passé en caisse.</small>
+              </div>
+              <div class="form-group">
+                <label for="projForecastRevenue">Recettes prévisionnelles</label>
+                <input type="number" id="projForecastRevenue" min="0" step="any" value="0">
+              </div>
+              <div class="form-group">
+                <label for="projForecastExpenses">Dépenses prévisionnelles</label>
+                <input type="number" id="projForecastExpenses" min="0" step="any" value="0">
+                <small class="card-sub">Si laissé à zéro, le budget initial est utilisé.</small>
+              </div>
+              <div class="form-group">
+                <label for="projStartDate">Début d’exécution</label>
+                <input type="date" id="projStartDate">
+              </div>
+              <div class="form-group">
+                <label for="projEndDate">Fin prévue</label>
+                <input type="date" id="projEndDate">
+              </div>
+              <div class="form-group">
+                <label for="projProgress">Avancement physique (%)</label>
+                <input type="number" id="projProgress" min="0" max="100" step="any" value="0">
+              </div>
+              <div class="form-group">
+                <label for="projDiscountRate">Taux d’actualisation (%)</label>
+                <input type="number" id="projDiscountRate" min="0" step="any" value="">
+                <small class="card-sub">Requis pour calculer la VAN.</small>
+              </div>
+              <div class="form-group">
+                <label for="projRiskLevel">Niveau de risque</label>
+                <select id="projRiskLevel"><option value="Faible">Faible</option><option value="Moyen" selected>Moyen</option><option value="Élevé">Élevé</option></select>
+              </div>
+              <div class="form-group full">
+                <label for="projRisks">Analyse des risques</label>
+                <textarea id="projRisks" placeholder="Risques identifiés, probabilités, impacts et mesures de mitigation"></textarea>
+              </div>
+              <div class="form-group">
+                <label for="projClosureDate">Date de clôture</label>
+                <input type="date" id="projClosureDate">
+              </div>
+              <div class="form-group full">
+                <label for="projClosureNotes">Clôture et bilan du projet</label>
+                <textarea id="projClosureNotes" placeholder="Résultats, écarts, enseignements et actions de suivi"></textarea>
               </div>
               <div class="form-group full">
                 <label for="projMarket">Analyse du marché</label>
@@ -2108,6 +2205,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
     Accueil
   </button>
+  <button type="button" data-view="portfolio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
+    Projets
+  </button>
   <button type="button" data-view="marche">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
     Marché
@@ -2213,6 +2314,20 @@
     <p style="font-size:0.82rem;color:var(--text-soft);">La première installation nécessite une connexion Internet.</p>
     <div class="modal-footer">
       <button type="button" class="btn btn-primary" id="btnDoneInstallModal">Compris</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="portfolioModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="portfolioModalTitle" style="max-width:760px;">
+    <div class="modal-header">
+      <h3 class="modal-title" id="portfolioModalTitle">Fiche du projet</h3>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnClosePortfolioModal" aria-label="Fermer">✕</button>
+    </div>
+    <div id="portfolioModalContent"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnDonePortfolioModal">Fermer</button>
+      <button type="button" class="btn btn-primary" id="btnEditPortfolioModal">Modifier la fiche</button>
     </div>
   </div>
 </div>
@@ -2649,6 +2764,7 @@
   const VIEW_META = {
     dashboard: { title: 'Tableau de bord', sub: 'Synthèse financière, taux de change USD / CDF / BIF et indicateurs clés' },
     marche: { title: 'Marché et commerce', sub: 'Suivi des prix de vente par produit, unité, lieu de marché et vendeur' },
+    portfolio: { title: 'Portefeuille de projets', sub: 'Budgets, avancement, risques, rentabilité et clôture des projets' },
     commercial: { title: 'Module commercial', sub: 'Catalogue, clients, ventes, commandes, livraisons, factures et marges' },
     groupe: { title: 'Groupes, membres et projets', sub: 'Gestion des groupes, membres, rôles, contributions et fiches projets' },
     plan: { title: 'Business Plan et budgets', sub: 'Coûts d’investissement équipement, produit et structure de rémunération' },
@@ -2945,6 +3061,239 @@
     return !row.category && ((Number(row.entry) || 0) !== 0 || (Number(row.exit) || 0) !== 0);
   }
 
+  function projectMoney(value) {
+    return Math.round((Number(value) || 0) * 100) / 100;
+  }
+
+  function projectDaysBetween(start, end) {
+    if (!start || !end) return null;
+    const startDate = new Date(start + 'T00:00:00');
+    const endDate = new Date(end + 'T00:00:00');
+    if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) return null;
+    return Math.round((endDate.getTime() - startDate.getTime()) / 86400000);
+  }
+
+  function projectCalendarProgress(project) {
+    if (project.status === 'Terminé') return 100;
+    if (!project.startDate || !project.endDate) return null;
+    const totalDays = projectDaysBetween(project.startDate, project.endDate);
+    if (totalDays === null || totalDays <= 0) return null;
+    const elapsedDays = projectDaysBetween(project.startDate, todayInputValue());
+    if (elapsedDays === null) return null;
+    return projectMoney(Math.max(0, Math.min(100, (elapsedDays / totalDays) * 100)));
+  }
+
+  function projectCashFlows(project, cash, capitalInvested, cashInvestment) {
+    const investmentIds = new Set(cash.filter(isInvestment).map(row => row.id));
+    const flows = cash
+      .filter(row => !investmentIds.has(row.id) && ((Number(row.entry) || 0) !== 0 || (Number(row.exit) || 0) !== 0))
+      .map(row => ({
+        date: row.date || project.startDate || todayInputValue(),
+        label: row.nature || row.num || 'Mouvement de caisse',
+        amount: projectMoney((Number(row.entry) || 0) - (Number(row.exit) || 0)),
+        commercialSaleId: row.commercialSaleId || ''
+      }))
+      .filter(flow => flow.date)
+      .sort((a, b) => a.date.localeCompare(b.date));
+    const startDate = project.startDate || (flows[0] ? flows[0].date : todayInputValue());
+    const series = [{
+      date: startDate,
+      label: cashInvestment > 0 ? 'Capital investi (caisse)' : 'Capital investi (fiche projet)',
+      amount: -capitalInvested,
+      initial: true
+    }, ...flows];
+    let cumulative = -capitalInvested;
+    let paybackDays = null;
+    flows.forEach(flow => {
+      cumulative = projectMoney(cumulative + flow.amount);
+      if (paybackDays === null && capitalInvested > 0 && cumulative >= 0) {
+        const days = projectDaysBetween(startDate, flow.date);
+        paybackDays = days === null ? null : Math.max(0, days);
+      }
+    });
+    const rateAvailable = project.discountRate !== '' && project.discountRate != null && Number.isFinite(Number(project.discountRate)) && Number(project.discountRate) >= 0;
+    let npv = null;
+    if (rateAvailable && flows.length) {
+      const rate = Number(project.discountRate) / 100;
+      npv = projectMoney(series.reduce((sum, flow) => {
+        const days = projectDaysBetween(startDate, flow.date);
+        const years = Math.max(0, (days || 0) / 365);
+        return sum + flow.amount / Math.pow(1 + rate, years);
+      }, 0));
+    }
+    return { startDate, cashFlows: series, paybackDays, npv, npvAvailable: rateAvailable && flows.length > 0 };
+  }
+
+  function computeProjectMetrics(project, cashScope, salesScope) {
+    const cash = cashScope || state.caisse.filter(row => String(row.projectId || '') === String(project.id));
+    const allCommercialSales = commercialCollection('sales');
+    const scopedSales = salesScope || allCommercialSales;
+    const commercialSales = scopedSales.filter(sale => String(sale.projectId || '') === String(project.id));
+    const commercialSaleById = new Map(allCommercialSales.map(sale => [String(sale.id), sale]));
+    const cashRevenue = cash
+      .filter(row => {
+        if (!isSale(row)) return false;
+        const linkedSale = commercialSaleById.get(String(row.commercialSaleId || ''));
+        return !linkedSale || !linkedSale.projectId;
+      })
+      .reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
+    const commercialRevenue = commercialSales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0);
+    const revenue = projectMoney(cashRevenue + commercialRevenue);
+    const realizedExpenses = projectMoney(cash
+      .filter(row => row.category && (Number(row.exit) || 0) > 0)
+      .reduce((sum, row) => sum + (Number(row.exit) || 0), 0));
+    const operatingExpenses = projectMoney(cash
+      .filter(isOperatingExpense)
+      .reduce((sum, row) => sum + (Number(row.exit) || 0), 0));
+    const cashInvestment = projectMoney(cash.filter(isInvestment).reduce((sum, row) => sum + (Number(row.exit) || 0), 0));
+    const manualCapital = Math.max(0, Number(project.capitalInvested) || 0);
+    const capitalInvested = cashInvestment > 0 ? cashInvestment : manualCapital;
+    const capitalIsEstimated = cashInvestment <= 0 && manualCapital > 0;
+    const additionalCapital = cashInvestment > 0 ? 0 : capitalInvested;
+    const budgetInitial = Math.max(0, Number(project.budgetInitial) || 0);
+    const budgetConsumed = projectMoney(realizedExpenses + additionalCapital);
+    const budgetVariance = projectMoney(budgetInitial - budgetConsumed);
+    const executionRate = budgetInitial > 0 ? projectMoney((budgetConsumed / budgetInitial) * 100) : null;
+    const netResult = projectMoney(revenue - budgetConsumed);
+    const netMarginRate = revenue > 0 ? projectMoney((netResult / revenue) * 100) : null;
+    const roi = capitalInvested > 0 ? projectMoney((netResult / capitalInvested) * 100) : null;
+    const forecastRevenue = Math.max(0, Number(project.forecastRevenue) || 0);
+    const forecastExpenses = Number(project.forecastExpenses) > 0 ? Math.max(0, Number(project.forecastExpenses)) : budgetInitial;
+    const forecastResult = projectMoney(forecastRevenue - forecastExpenses);
+    const forecastMarginRate = forecastRevenue > 0 ? projectMoney((forecastResult / forecastRevenue) * 100) : null;
+    const forecastRoi = capitalInvested > 0 ? projectMoney((forecastResult / capitalInvested) * 100) : null;
+    const calendarProgress = projectCalendarProgress(project);
+    const progress = project.progress == null || project.progress === ''
+      ? calendarProgress
+      : projectMoney(Math.max(0, Math.min(100, Number(project.progress) || 0)));
+    const flows = projectCashFlows(project, cash, capitalInvested, cashInvestment);
+    return {
+      cash,
+      commercialSales,
+      cashRevenue: projectMoney(cashRevenue),
+      commercialRevenue: projectMoney(commercialRevenue),
+      revenue,
+      realizedExpenses,
+      operatingExpenses,
+      cashInvestment,
+      capitalInvested,
+      capitalIsEstimated,
+      budgetInitial,
+      budgetConsumed,
+      budgetVariance,
+      executionRate,
+      netResult,
+      netMarginRate,
+      roi,
+      forecastRevenue,
+      forecastExpenses,
+      forecastResult,
+      forecastMarginRate,
+      forecastRoi,
+      calendarProgress,
+      progress,
+      ...flows
+    };
+  }
+
+  function computePortfolioData() {
+    const rows = allProjects().map(project => ({ project, metrics: computeProjectMetrics(project) }));
+    const sum = key => projectMoney(rows.reduce((total, row) => total + (Number(row.metrics[key]) || 0), 0));
+    const capitalInvested = sum('capitalInvested');
+    const netResult = sum('netResult');
+    const npvValues = rows.filter(row => row.metrics.npvAvailable && row.metrics.npv !== null).map(row => row.metrics.npv);
+    return {
+      rows,
+      totals: {
+        projects: rows.length,
+        activeProjects: rows.filter(row => !row.project.status || row.project.status === 'Actif').length,
+        budgetInitial: sum('budgetInitial'),
+        budgetConsumed: sum('budgetConsumed'),
+        budgetVariance: sum('budgetVariance'),
+        revenue: sum('revenue'),
+        netResult,
+        capitalInvested,
+        roi: capitalInvested > 0 ? projectMoney((netResult / capitalInvested) * 100) : null,
+        npv: npvValues.length ? projectMoney(npvValues.reduce((sumValue, value) => sumValue + value, 0)) : null,
+        npvCount: npvValues.length
+      }
+    };
+  }
+
+  function portfolioKpi(label, value, foot, tone) {
+    return '<div class="kpi-card"><div class="kpi-label">' + esc(label) + '</div><div class="kpi-value ' + (tone || '') + '">' + value + '</div><div class="kpi-foot">' + esc(foot) + '</div></div>';
+  }
+
+  function portfolioPercent(value) {
+    return value === null || value == null ? '—' : fmtNum(value, 1) + ' %';
+  }
+
+  function renderPortfolio() {
+    const data = computePortfolioData();
+    const totals = data.totals;
+    const consumedRate = totals.budgetInitial > 0 ? projectMoney((totals.budgetConsumed / totals.budgetInitial) * 100) : null;
+    document.getElementById('portfolioKpis').innerHTML = [
+      portfolioKpi('Projets actifs', fmtNum(totals.activeProjects, 0) + ' / ' + fmtNum(totals.projects, 0), 'Sur le portefeuille total'),
+      portfolioKpi('Budget initial', fmtMoney(totals.budgetInitial), 'Somme des budgets projet'),
+      portfolioKpi('Budget consommé', fmtMoney(totals.budgetConsumed), portfolioPercent(consumedRate) + ' du budget'),
+      portfolioKpi('Écart budgétaire', fmtMoney(totals.budgetVariance), totals.budgetVariance >= 0 ? 'Reste disponible' : 'Dépassement', totals.budgetVariance >= 0 ? 'pos' : 'neg'),
+      portfolioKpi('Recettes générées', fmtMoney(totals.revenue), 'Ventes et encaissements rattachés'),
+      portfolioKpi('Résultat net', fmtMoney(totals.netResult), 'Recettes - budget consommé', totals.netResult >= 0 ? 'pos' : 'neg'),
+      portfolioKpi('ROI du portefeuille', portfolioPercent(totals.roi), 'Résultat net / capital investi'),
+      portfolioKpi('VAN cumulée', totals.npv === null ? '—' : fmtMoney(totals.npv), totals.npvCount + ' projet(s) avec flux et taux')
+    ].join('');
+    document.getElementById('portfolioTableBody').innerHTML = data.rows.length ? data.rows.map(({ project, metrics }) => {
+      const statusClass = project.status === 'Terminé' ? 'badge-slate' : project.status === 'En pause' ? 'badge-amber' : 'badge-green';
+      const riskClass = project.riskLevel === 'Élevé' ? 'badge-red' : project.riskLevel === 'Moyen' ? 'badge-amber' : 'badge-green';
+      return '<tr><td><strong>' + esc(project.name) + '</strong><div class="card-sub">' + esc(project.reference || project.groupName) + ' · ' + esc(project.groupName) + '</div><div class="card-sub">Resp. : ' + esc(project.manager || '—') + '</div></td><td class="num">' + fmtMoney(metrics.budgetInitial) + '</td><td class="num">' + fmtMoney(metrics.budgetConsumed) + '<div class="card-sub">' + portfolioPercent(metrics.executionRate) + '</div></td><td class="num ' + (metrics.budgetVariance >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(metrics.budgetVariance) + '</td><td class="num">' + fmtMoney(metrics.revenue) + '</td><td class="num ' + (metrics.netResult >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(metrics.netResult) + '<div class="card-sub">' + portfolioPercent(metrics.netMarginRate) + '</div></td><td class="num">' + portfolioPercent(metrics.roi) + '</td><td class="num">' + (metrics.npvAvailable ? fmtMoney(metrics.npv) : '—') + '</td><td><span class="badge ' + statusClass + '">' + esc(project.status || 'Actif') + '</span> <span class="badge ' + riskClass + '">' + esc(project.riskLevel || 'Moyen') + '</span><div class="card-sub">Avancement : ' + portfolioPercent(metrics.progress) + '</div></td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-portfolio-view="' + esc(project.id) + '" title="Voir la fiche">▤</button> <button type="button" class="btn btn-primary btn-icon" data-portfolio-edit="' + esc(project.id) + '" title="Modifier">✎</button></td></tr>';
+    }).join('') : '<tr><td colspan="10" class="empty-state">Aucun projet dans le portefeuille. Créez un projet dans Groupes > Projets.</td></tr>';
+    document.getElementById('portfolioProfitChart').innerHTML = data.rows.length ? managementBarChart(data.rows.map(row => row.project.name), [{ name: 'Prévision', values: data.rows.map(row => row.metrics.forecastResult), color: 'var(--chart-profit)' }, { name: 'Réel', values: data.rows.map(row => row.metrics.netResult), color: 'var(--chart-sales)' }], 'Rentabilité prévisionnelle et réelle') : '<div class="empty-state">Aucune rentabilité à visualiser.</div>';
+    const riskRows = data.rows.filter(row => row.project.riskLevel === 'Élevé' || row.project.risks);
+    const closedRows = data.rows.filter(row => row.project.status === 'Terminé');
+    let risksHtml = riskRows.length ? riskRows.map(row => '<div class="management-row"><div><strong>' + esc(row.project.name) + '</strong><div class="card-sub">' + esc(row.project.risks || 'Analyse à compléter') + '</div></div><span class="badge ' + (row.project.riskLevel === 'Élevé' ? 'badge-red' : 'badge-amber') + '">' + esc(row.project.riskLevel || 'Moyen') + '</span></div>').join('') : '<div class="empty-state">Aucun risque détaillé renseigné.</div>';
+    if (closedRows.length) risksHtml += '<div class="project-detail-label" style="margin-top:16px;">Bilans de clôture</div>' + closedRows.map(row => '<div class="management-row"><div><strong>' + esc(row.project.name) + '</strong><div class="card-sub">' + esc(row.project.closureDate || 'Date non renseignée') + ' · ' + esc(row.project.closureNotes || 'Bilan à rédiger') + '</div></div><button type="button" class="btn btn-secondary btn-icon" data-portfolio-view="' + esc(row.project.id) + '" aria-label="Voir le bilan">▤</button></div>').join('');
+    document.getElementById('portfolioRisks').innerHTML = risksHtml;
+  }
+
+  let portfolioModalProjectId = '';
+
+  function openPortfolioProject(id) {
+    const row = computePortfolioData().rows.find(item => String(item.project.id) === String(id));
+    if (!row) return;
+    const project = row.project;
+    const metrics = row.metrics;
+    portfolioModalProjectId = project.id;
+    document.getElementById('portfolioModalTitle').textContent = project.name;
+    const detail = (label, value) => '<div style="padding:7px 0;border-bottom:1px solid var(--border);"><span class="card-sub">' + esc(label) + '</span><div><strong>' + value + '</strong></div></div>';
+    const money = value => fmtMoney(value);
+    const flowRows = metrics.cashFlows.map(flow => '<tr><td>' + esc(flow.date) + '</td><td>' + esc(flow.label) + '</td><td class="num ' + (flow.amount >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(flow.amount) + '</td></tr>').join('');
+    document.getElementById('portfolioModalContent').innerHTML =
+      '<div class="grid-2">' +
+        '<div>' + detail('Référence', esc(project.reference || '—')) + detail('Groupe', esc(project.groupName)) + detail('Responsable', esc(project.manager || '—')) + detail('Secteur', esc(project.sector || '—')) + detail('Statut', esc(project.status || 'Actif')) + '</div>' +
+        '<div>' + detail('Début', esc(project.startDate || '—')) + detail('Fin prévue', esc(project.endDate || '—')) + detail('Avancement physique / calendaire', portfolioPercent(metrics.progress) + ' / ' + portfolioPercent(metrics.calendarProgress)) + detail('Niveau de risque', esc(project.riskLevel || 'Moyen')) + detail('Date de clôture', esc(project.closureDate || '—')) + '</div>' +
+      '</div>' +
+      '<div class="project-detail-label" style="margin-top:16px;">Description et objectifs</div><p class="project-detail-text">' + esc(project.description || project.missionVision || '—') + '</p><p class="project-detail-text">' + esc(project.generalObjectives || '—') + '</p>' +
+      '<div class="project-detail-label" style="margin-top:16px;">Budget et rentabilité</div>' +
+      '<div class="grid-2"><div>' + detail('Budget initial', money(metrics.budgetInitial)) + detail('Capital investi', money(metrics.capitalInvested) + (metrics.capitalIsEstimated ? ' (estimé)' : ' (caisse)')) + detail('Dépenses réalisées', money(metrics.realizedExpenses)) + detail('Budget consommé', money(metrics.budgetConsumed)) + detail('Écart budgétaire', money(metrics.budgetVariance)) + '</div><div>' + detail('Recettes générées', money(metrics.revenue)) + detail('Résultat net', money(metrics.netResult)) + detail('Marge nette', portfolioPercent(metrics.netMarginRate)) + detail('ROI', portfolioPercent(metrics.roi)) + detail('Délai de récupération', metrics.paybackDays === null ? 'Non récupéré' : metrics.paybackDays + ' jour(s)') + '</div></div>' +
+      '<div class="grid-2" style="margin-top:12px;"><div>' + detail('Rentabilité prévisionnelle', money(metrics.forecastResult) + ' · ' + portfolioPercent(metrics.forecastMarginRate) + ' · ROI ' + portfolioPercent(metrics.forecastRoi)) + detail('Recettes prévisionnelles', money(metrics.forecastRevenue)) + detail('Dépenses prévisionnelles', money(metrics.forecastExpenses)) + '</div><div>' + detail('VAN', metrics.npvAvailable ? money(metrics.npv) : 'Non calculable') + detail('Taux d’actualisation', metrics.npvAvailable ? fmtNum(project.discountRate, 2) + ' %' : 'Non renseigné') + detail('Taux d’exécution budgétaire', portfolioPercent(metrics.executionRate)) + '</div></div>' +
+      '<div class="project-detail-label" style="margin-top:16px;">Analyse des risques</div><p class="project-detail-text">' + esc(project.risks || 'Aucune analyse de risque renseignée.') + '</p>' +
+      '<div class="project-detail-label" style="margin-top:16px;">Clôture et bilan</div><p class="project-detail-text">' + esc(project.closureNotes || 'Bilan non renseigné.') + '</p>' +
+      '<div class="project-detail-label" style="margin-top:16px;">Flux de caisse utilisés pour la récupération et la VAN</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Flux</th><th class="num">Montant</th></tr></thead><tbody>' + (flowRows || '<tr><td colspan="3" class="empty-state">Aucun flux de caisse.</td></tr>') + '</tbody></table></div>';
+    document.getElementById('portfolioModal').classList.add('open');
+  }
+
+  function editPortfolioProject(id) {
+    const group = state.groups.find(item => item.projects.some(project => String(project.id) === String(id)));
+    if (!group) return;
+    const project = group.projects.find(item => String(item.id) === String(id));
+    if (!project) return;
+    state.activeGroupId = group.id;
+    saveState();
+    document.getElementById('portfolioModal').classList.remove('open');
+    switchView('groupe', 'projets');
+    populateProjectForm(project);
+  }
+
   function computeManagementData() {
     const cash = filteredCash();
     const stockRows = filteredStock();
@@ -3072,10 +3421,8 @@
     const categoryLabels = Object.keys(categoryTotals);
     const budgets = state.budgets;
     const projectRows = allProjects().map(project => {
-      const rows = cash.filter(row => row.projectId === project.id);
-      const revenue = rows.filter(isSale).reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
-      const expenses = rows.filter(isOperatingExpense).reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
-      return { name: project.name, revenue, expenses, result: revenue - expenses, margin: revenue > 0 ? ((revenue - expenses) / revenue) * 100 : null };
+      const metrics = computeProjectMetrics(project, cash, commercialCollection('sales').filter(inSelectedPeriod));
+      return { name: project.name, revenue: metrics.revenue, expenses: metrics.budgetConsumed, result: metrics.netResult, margin: metrics.netMarginRate };
     });
     const unassignedRows = cash.filter(row => !row.projectId);
     if (unassignedRows.length) {
@@ -3124,6 +3471,11 @@
   function commercialProductLabel(id) {
     const product = commercialFind('products', id);
     return product ? product.name : 'Article supprimé';
+  }
+
+  function commercialProjectLabel(id) {
+    const project = allProjects().find(item => String(item.id) === String(id));
+    return project ? project.name : 'Projet supprimé';
   }
 
   function commercialPartyLabel(type, id) {
@@ -3233,6 +3585,7 @@
       date,
       clientId: commercialField('comSaleClient'),
       productId,
+      projectId: commercialField('comSaleProject'),
       orderId: commercialField('comSaleOrder'),
       promotionId,
       paymentStatus: commercialField('comSalePaymentStatus') || 'Payée',
@@ -3345,7 +3698,7 @@
     if (form) form.reset();
     commercialSetField('comSaleNumber', commercialNextNumber('VTE', 'sales'));
     commercialSetField('comSaleDate', todayInputValue());
-    ['comSaleClient', 'comSaleProduct', 'comSaleOrder', 'comSalePromotion'].forEach(id => commercialSetField(id, ''));
+    ['comSaleClient', 'comSaleProduct', 'comSaleOrder', 'comSaleProject', 'comSalePromotion'].forEach(id => commercialSetField(id, ''));
     commercialSetField('comSaleQuantity', 1);
     commercialSetField('comSaleUnitPrice', 0);
     commercialSetField('comSalePurchasePrice', 0);
@@ -3367,7 +3720,7 @@
     commercialSetField('comOrderEditId', '');
     commercialSetField('comOrderNumber', commercialNextNumber('CMD', 'orders'));
     commercialSetField('comOrderDate', todayInputValue());
-    ['comOrderClient', 'comOrderProduct'].forEach(id => commercialSetField(id, ''));
+    ['comOrderClient', 'comOrderProduct', 'comOrderProject'].forEach(id => commercialSetField(id, ''));
     commercialSetField('comOrderQuantity', 1);
     commercialSetField('comOrderUnitPrice', 0);
     commercialSetField('comOrderPurchasePrice', 0);
@@ -3392,6 +3745,7 @@
 
   function commercialOptionLabel(type, item) {
     if (type === 'products') return item.name + ' · ' + (item.kind || 'Produit') + (item.active === false ? ' (inactif)' : '');
+    if (type === 'projects') return item.label || item.name;
     if (type === 'orders' || type === 'sales') {
       const party = item.clientName || commercialPartyLabel('client', item.clientId);
       return (item.number || item.id) + ' · ' + party;
@@ -3408,7 +3762,8 @@
       suppliers: state.suppliers || [],
       promotions: commercialCollection('promotions'),
       orders: commercialCollection('orders'),
-      sales: commercialCollection('sales')
+      sales: commercialCollection('sales'),
+      projects: allProjects()
     };
     document.querySelectorAll('[data-com-options]').forEach(select => {
       const type = select.getAttribute('data-com-options');
@@ -3533,14 +3888,14 @@
       commercialKpi('Reste à encaisser', fmtMoney(unpaid), 'Ventes partielles ou impayées')
     ].join('');
     const rows = [...sales].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    document.getElementById('comSaleTableBody').innerHTML = rows.length ? rows.map(sale => '<tr><td><strong>' + esc(sale.number || sale.id) + '</strong><div class="card-sub">' + esc(sale.date || '—') + '</div></td><td>' + esc(sale.clientName || commercialPartyLabel('client', sale.clientId)) + '</td><td>' + esc(sale.productName || commercialProductLabel(sale.productId)) + '</td><td class="num">' + fmtNum(sale.quantity, 2) + '</td><td class="num"><strong>' + fmtMoney(sale.total) + '</strong></td><td class="num ' + ((Number(sale.margin) || 0) >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sale.margin) + (sale.marginRate == null ? '' : '<div class="card-sub">' + fmtNum(sale.marginRate, 1) + ' %</div>') + '</td><td><span class="badge ' + (sale.paymentStatus === 'Payée' ? 'badge-green' : 'badge-amber') + '">' + esc(sale.paymentStatus || 'Impayée') + '</span></td><td class="num no-print">' + (sale.invoiceId ? '<button type="button" class="btn btn-secondary btn-icon" data-view-com-invoice="' + esc(sale.invoiceId) + '" aria-label="Voir la facture">▤</button> ' : '<button type="button" class="btn btn-primary btn-icon" data-generate-com-invoice="' + esc(sale.id) + '" title="Générer la facture">▤</button> ') + '<button type="button" class="btn btn-danger btn-icon" data-delete-com-sale="' + esc(sale.id) + '" aria-label="Supprimer">✕</button></td></tr>').join('') : '<tr><td colspan="8" class="empty-state">Aucune vente enregistrée.</td></tr>';
+    document.getElementById('comSaleTableBody').innerHTML = rows.length ? rows.map(sale => '<tr><td><strong>' + esc(sale.number || sale.id) + '</strong><div class="card-sub">' + esc(sale.date || '—') + '</div></td><td>' + esc(sale.clientName || commercialPartyLabel('client', sale.clientId)) + '</td><td>' + esc(sale.productName || commercialProductLabel(sale.productId)) + (sale.projectId ? '<div class="card-sub">Projet : ' + esc(commercialProjectLabel(sale.projectId)) + '</div>' : '') + '</td><td class="num">' + fmtNum(sale.quantity, 2) + '</td><td class="num"><strong>' + fmtMoney(sale.total) + '</strong></td><td class="num ' + ((Number(sale.margin) || 0) >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sale.margin) + (sale.marginRate == null ? '' : '<div class="card-sub">' + fmtNum(sale.marginRate, 1) + ' %</div>') + '</td><td><span class="badge ' + (sale.paymentStatus === 'Payée' ? 'badge-green' : 'badge-amber') + '">' + esc(sale.paymentStatus || 'Impayée') + '</span></td><td class="num no-print">' + (sale.invoiceId ? '<button type="button" class="btn btn-secondary btn-icon" data-view-com-invoice="' + esc(sale.invoiceId) + '" aria-label="Voir la facture">▤</button> ' : '<button type="button" class="btn btn-primary btn-icon" data-generate-com-invoice="' + esc(sale.id) + '" title="Générer la facture">▤</button> ') + '<button type="button" class="btn btn-danger btn-icon" data-delete-com-sale="' + esc(sale.id) + '" aria-label="Supprimer">✕</button></td></tr>').join('') : '<tr><td colspan="8" class="empty-state">Aucune vente enregistrée.</td></tr>';
     const promotions = commercialCollection('promotions');
     document.getElementById('comPromotionList').innerHTML = promotions.length ? promotions.map(promotion => '<div class="management-row"><div><strong>' + esc(promotion.name) + '</strong><div class="card-sub">' + esc(promotion.type === 'percentage' ? fmtNum(promotion.value, 1) + ' %' : fmtMoney(promotion.value)) + ' · ' + esc(promotion.productId ? commercialProductLabel(promotion.productId) : 'Tous les produits') + ' · ' + esc(promotion.startDate || '…') + ' → ' + esc(promotion.endDate || '…') + '</div></div><div style="display:flex;gap:4px;"><span class="badge ' + (promotion.active === false ? 'badge-slate' : 'badge-green') + '">' + (promotion.active === false ? 'Inactive' : 'Active') + '</span><button type="button" class="btn btn-secondary btn-icon" data-edit-com-promotion="' + esc(promotion.id) + '" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-com-promotion="' + esc(promotion.id) + '" aria-label="Supprimer">✕</button></div></div>').join('') : '<div class="empty-state">Aucune promotion enregistrée.</div>';
   }
 
   function renderCommercialOrders() {
     const rows = [...commercialCollection('orders')].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
-    document.getElementById('comOrderTableBody').innerHTML = rows.length ? rows.map(order => '<tr><td><strong>' + esc(order.number || order.id) + '</strong><div class="card-sub">' + esc(order.date || '—') + '</div></td><td>' + esc(order.clientName || commercialPartyLabel('client', order.clientId)) + '</td><td>' + esc(order.productName || commercialProductLabel(order.productId)) + '</td><td class="num">' + fmtNum(order.quantity, 2) + '</td><td class="num">' + fmtMoney(order.total) + '</td><td><span class="badge ' + (['Terminée', 'Livrée'].includes(order.status) ? 'badge-green' : order.status === 'Annulée' ? 'badge-red' : 'badge-amber') + '">' + esc(order.status || 'Brouillon') + '</span></td><td>' + esc(order.deliveryDate || '—') + '</td><td class="num no-print">' + (!['Annulée', 'Terminée'].includes(order.status) ? '<button type="button" class="btn btn-primary btn-icon" data-convert-com-order="' + esc(order.id) + '" title="Convertir en vente">⇄</button> ' : '') + '<button type="button" class="btn btn-secondary btn-icon" data-edit-com-order="' + esc(order.id) + '" aria-label="Modifier">✎</button> <button type="button" class="btn btn-danger btn-icon" data-delete-com-order="' + esc(order.id) + '" aria-label="Supprimer">✕</button></td></tr>').join('') : '<tr><td colspan="8" class="empty-state">Aucune commande enregistrée.</td></tr>';
+    document.getElementById('comOrderTableBody').innerHTML = rows.length ? rows.map(order => '<tr><td><strong>' + esc(order.number || order.id) + '</strong><div class="card-sub">' + esc(order.date || '—') + '</div></td><td>' + esc(order.clientName || commercialPartyLabel('client', order.clientId)) + '</td><td>' + esc(order.productName || commercialProductLabel(order.productId)) + (order.projectId ? '<div class="card-sub">Projet : ' + esc(commercialProjectLabel(order.projectId)) + '</div>' : '') + '</td><td class="num">' + fmtNum(order.quantity, 2) + '</td><td class="num">' + fmtMoney(order.total) + '</td><td><span class="badge ' + (['Terminée', 'Livrée'].includes(order.status) ? 'badge-green' : order.status === 'Annulée' ? 'badge-red' : 'badge-amber') + '">' + esc(order.status || 'Brouillon') + '</span></td><td>' + esc(order.deliveryDate || '—') + '</td><td class="num no-print">' + (!['Annulée', 'Terminée'].includes(order.status) ? '<button type="button" class="btn btn-primary btn-icon" data-convert-com-order="' + esc(order.id) + '" title="Convertir en vente">⇄</button> ' : '') + '<button type="button" class="btn btn-secondary btn-icon" data-edit-com-order="' + esc(order.id) + '" aria-label="Modifier">✎</button> <button type="button" class="btn btn-danger btn-icon" data-delete-com-order="' + esc(order.id) + '" aria-label="Supprimer">✕</button></td></tr>').join('') : '<tr><td colspan="8" class="empty-state">Aucune commande enregistrée.</td></tr>';
   }
 
   function renderCommercialDeliveries() {
@@ -3615,7 +3970,7 @@
     }
     const data = {
       date: sale.date, num: sale.number, nature: 'Encaissement vente ' + sale.number,
-      category: 'Ventes', projectId: '', activity: sale.productName || commercialProductLabel(sale.productId),
+      category: 'Ventes', projectId: sale.projectId || '', activity: sale.productName || commercialProductLabel(sale.productId),
       clientId: sale.clientId, supplierId: '', entry: amountPaid, exit: 0, commercialSaleId: sale.id
     };
     if (existing) {
@@ -3702,6 +4057,10 @@
         <button type="button" class="btn btn-soft btn-sm" data-goto="groupe">Ouvrir</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
+        <div><strong>Portefeuille de projets</strong><div style="font-size:0.78rem;color:var(--text-soft);">${allProjects().length} projet(s) · budgets, risques et rentabilité</div></div>
+        <button type="button" class="btn btn-soft btn-sm" data-goto="portfolio">Ouvrir</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
         <div><strong>Business Plan</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.businessPlan.equipements.length} équip. / ${state.businessPlan.produits.length} prod. / ${state.businessPlan.remuneration.length} postes</div></div>
         <button type="button" class="btn btn-soft btn-sm" data-goto="plan">Ouvrir</button>
       </div>
@@ -3754,6 +4113,11 @@
         </td>
       </tr>
     `).join('');
+  }
+
+  function projectCardSummary(project) {
+    const metrics = computeProjectMetrics(project);
+    return `<div class="project-detail-label">Pilotage financier</div><p class="project-detail-text">Budget : ${fmtMoney(metrics.budgetInitial)} · Consommé : ${fmtMoney(metrics.budgetConsumed)} · Recettes : ${fmtMoney(metrics.revenue)} · ROI : ${portfolioPercent(metrics.roi)}</p><button type="button" class="btn btn-soft btn-sm" data-portfolio-view="${esc(project.id)}">Ouvrir la fiche de portefeuille</button>`;
   }
 
   function renderGroupe() {
@@ -3838,6 +4202,7 @@
               <button type="button" class="btn btn-danger btn-icon" data-del-proj="${esc(p.id)}" title="Supprimer">✕</button>
             </div>
           </div>
+          ${projectCardSummary(p)}
           <div class="project-detail-label">Analyse du marché</div>
           <p class="project-detail-text">${esc(p.marketAnalysis || '—')}</p>
           <div class="project-detail-label">Stratégie marketing</div>
@@ -4128,6 +4493,7 @@
     renderDashboard();
     renderMarche();
     renderGroupe();
+    renderPortfolio();
     renderBusinessPlan();
     renderCaisse();
     renderCommercial();
@@ -4235,17 +4601,7 @@
       const grp = getActiveGroup();
       const item = grp.projects.find(x => x.id === ep.getAttribute('data-edit-proj'));
       if (!item) return;
-      document.getElementById('projEditId').value = item.id;
-      document.getElementById('projName').value = item.name;
-      document.getElementById('projSector').value = item.sector;
-      document.getElementById('projStatus').value = item.status || 'Actif';
-      document.getElementById('projMarket').value = item.marketAnalysis || '';
-      document.getElementById('projMarketing').value = item.marketingStrategy || '';
-      document.getElementById('projMission').value = item.missionVision || '';
-      document.getElementById('projGoals').value = item.generalObjectives || '';
-      document.getElementById('projFormTitle').textContent = 'Modifier le projet';
-      document.getElementById('projSubmitBtn').textContent = 'Mettre à jour';
-      document.getElementById('projCancelBtn').style.display = 'inline-flex';
+      populateProjectForm(item);
       return;
     }
     const dp = e.target.closest('[data-del-proj]');
@@ -4701,25 +5057,77 @@
   function resetProjForm() {
     document.getElementById('projectForm').reset();
     document.getElementById('projEditId').value = '';
+    document.getElementById('projStatus').value = 'Actif';
+    document.getElementById('projProgress').value = 0;
+    document.getElementById('projRiskLevel').value = 'Moyen';
+    document.getElementById('projDiscountRate').value = '';
     document.getElementById('projFormTitle').textContent = 'Ajouter un projet';
     document.getElementById('projSubmitBtn').textContent = 'Enregistrer le projet';
     document.getElementById('projCancelBtn').style.display = 'none';
+  }
+  function populateProjectForm(item) {
+    const set = (id, value) => { document.getElementById(id).value = value == null ? '' : value; };
+    set('projEditId', item.id);
+    set('projName', item.name);
+    set('projSector', item.sector);
+    set('projStatus', item.status || 'Actif');
+    set('projReference', item.reference || '');
+    set('projManager', item.manager || '');
+    set('projDescription', item.description || '');
+    set('projBudget', item.budgetInitial || 0);
+    set('projCapital', item.capitalInvested || 0);
+    set('projForecastRevenue', item.forecastRevenue || 0);
+    set('projForecastExpenses', item.forecastExpenses || 0);
+    set('projStartDate', item.startDate || '');
+    set('projEndDate', item.endDate || '');
+    set('projProgress', item.progress == null ? 0 : item.progress);
+    set('projDiscountRate', item.discountRate == null ? '' : item.discountRate);
+    set('projRiskLevel', item.riskLevel || 'Moyen');
+    set('projRisks', item.risks || '');
+    set('projClosureDate', item.closureDate || '');
+    set('projClosureNotes', item.closureNotes || '');
+    set('projMarket', item.marketAnalysis || '');
+    set('projMarketing', item.marketingStrategy || '');
+    set('projMission', item.missionVision || '');
+    set('projGoals', item.generalObjectives || '');
+    document.getElementById('projFormTitle').textContent = 'Modifier le projet';
+    document.getElementById('projSubmitBtn').textContent = 'Mettre à jour';
+    document.getElementById('projCancelBtn').style.display = 'inline-flex';
   }
   document.getElementById('projectForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const grp = getActiveGroup();
     if (!grp) { showToast('Veuillez d’abord créer un groupe.', 'danger'); return; }
     const editId = document.getElementById('projEditId').value;
+    const previous = editId ? grp.projects.find(x => x.id === editId) : null;
     const rec = {
+      ...(previous || {}),
       id: editId || uid('p'),
       name: document.getElementById('projName').value.trim(),
       sector: document.getElementById('projSector').value.trim(),
       status: document.getElementById('projStatus').value,
+      reference: document.getElementById('projReference').value.trim(),
+      manager: document.getElementById('projManager').value.trim(),
+      description: document.getElementById('projDescription').value.trim(),
+      budgetInitial: Math.max(0, Number(document.getElementById('projBudget').value) || 0),
+      capitalInvested: Math.max(0, Number(document.getElementById('projCapital').value) || 0),
+      forecastRevenue: Math.max(0, Number(document.getElementById('projForecastRevenue').value) || 0),
+      forecastExpenses: Math.max(0, Number(document.getElementById('projForecastExpenses').value) || 0),
+      startDate: document.getElementById('projStartDate').value,
+      endDate: document.getElementById('projEndDate').value,
+      progress: Math.min(100, Math.max(0, Number(document.getElementById('projProgress').value) || 0)),
+      discountRate: document.getElementById('projDiscountRate').value === '' ? '' : Math.max(0, Number(document.getElementById('projDiscountRate').value) || 0),
+      riskLevel: document.getElementById('projRiskLevel').value,
+      risks: document.getElementById('projRisks').value.trim(),
+      closureDate: document.getElementById('projClosureDate').value,
+      closureNotes: document.getElementById('projClosureNotes').value.trim(),
       marketAnalysis: document.getElementById('projMarket').value.trim(),
       marketingStrategy: document.getElementById('projMarketing').value.trim(),
       missionVision: document.getElementById('projMission').value.trim(),
       generalObjectives: document.getElementById('projGoals').value.trim()
     };
+    if (!rec.name || !rec.sector || !rec.manager) { showToast('Le nom, le secteur et le responsable sont obligatoires.', 'warning'); return; }
+    if (rec.startDate && rec.endDate && rec.endDate < rec.startDate) { showToast('La fin prévue doit être postérieure au début.', 'warning'); return; }
     if (editId) {
       const idx = grp.projects.findIndex(x => x.id === editId);
       if (idx >= 0) grp.projects[idx] = rec;
@@ -5034,6 +5442,7 @@
       date: commercialField('comOrderDate'),
       clientId: commercialField('comOrderClient'),
       productId: commercialField('comOrderProduct'),
+      projectId: commercialField('comOrderProject'),
       ...input,
       ...commercialTotals(input),
       status: commercialField('comOrderStatus') || 'Brouillon',
@@ -5132,6 +5541,7 @@
     commercialSetField('comSaleDate', todayInputValue());
     commercialSetField('comSaleClient', order.clientId);
     commercialSetField('comSaleProduct', order.productId);
+    commercialSetField('comSaleProject', order.projectId || '');
     commercialSetField('comSaleOrder', order.id);
     commercialSetField('comSaleQuantity', order.quantity);
     commercialSetField('comSaleUnitPrice', order.unitPrice);
@@ -5280,6 +5690,7 @@
       commercialSetField('comOrderDate', order.date);
       commercialSetField('comOrderClient', order.clientId);
       commercialSetField('comOrderProduct', order.productId);
+      commercialSetField('comOrderProject', order.projectId || '');
       commercialSetField('comOrderQuantity', order.quantity);
       commercialSetField('comOrderUnitPrice', order.unitPrice);
       commercialSetField('comOrderPurchasePrice', order.purchasePrice);
@@ -5389,6 +5800,19 @@
     setTimeout(() => document.body.classList.remove('printing-commercial-invoice'), 0);
   });
   window.addEventListener('afterprint', () => document.body.classList.remove('printing-commercial-invoice'));
+
+  document.addEventListener('click', event => {
+    const viewProject = event.target.closest('[data-portfolio-view]');
+    if (viewProject) { openPortfolioProject(viewProject.getAttribute('data-portfolio-view')); return; }
+    const editProject = event.target.closest('[data-portfolio-edit]');
+    if (editProject) { editPortfolioProject(editProject.getAttribute('data-portfolio-edit')); }
+  });
+  ['btnClosePortfolioModal', 'btnDonePortfolioModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => document.getElementById('portfolioModal').classList.remove('open'));
+  });
+  document.getElementById('btnEditPortfolioModal').addEventListener('click', () => {
+    if (portfolioModalProjectId) editPortfolioProject(portfolioModalProjectId);
+  });
 
   // Export / Import / Print / Reset
   document.getElementById('btnExportJson').addEventListener('click', () => {
@@ -5516,6 +5940,7 @@
   const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
+  resetProjForm();
   commercialResetCategoryForm();
   commercialResetProductForm();
   commercialResetPartyForm();
