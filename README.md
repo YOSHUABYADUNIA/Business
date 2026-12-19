@@ -4,7 +4,7 @@ Application web autonome pour suivre une activité financière hors ligne : marc
 
 ## Utilisation
 
-Ouvrir `Business — Gestion Financière.html` dans un navigateur récent. Aucune installation ni connexion réseau n'est nécessaire pour utiliser la page locale.
+Ouvrir `index.html` dans un navigateur récent. Aucune installation ni connexion réseau n'est nécessaire pour utiliser la page locale.
 
 Les montants sont saisis en BIF. La devise d'affichage globale peut être changée en BIF, USD ou CDF ; les taux de change sont modifiables dans la fenêtre dédiée.
 
@@ -26,6 +26,12 @@ Le stockage local est propre au navigateur et à l'appareil. Il peut être effac
 - Dates de formulaire calculées selon le fuseau local du navigateur.
 - Protection des exports CSV contre l'exécution de formules à partir de texte utilisateur.
 - Conservation des taux de change lors d'une réinitialisation, comme l'indique le message de confirmation.
+
+## Déploiement GitHub Pages
+
+La page d'accueil est `index.html`. Le fichier `.nojekyll` indique à GitHub Pages de publier les fichiers statiques sans transformer le README en page d'accueil.
+
+Après chaque mise à jour de `main`, vérifier que l'URL GitHub Pages du dépôt affiche l'application et non la documentation.
 
 ## Limite d'hébergement
 
