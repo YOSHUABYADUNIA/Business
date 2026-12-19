@@ -40,7 +40,7 @@ Les calculs utilisent les mouvements de caisse et les fiches de stock réellemen
 - la trésorerie comprend tous les mouvements, y compris les anciennes opérations encore non catégorisées ;
 - le capital investi utilise les sorties **Équipement** lorsque celles-ci existent, sinon une estimation issue du Business Plan est clairement identifiée ;
 - les créances et dettes sont suivies dans l’onglet **Données de pilotage**, avec leurs échéances et montants restant dus ;
-- la valeur du stock est une estimation au coût d’achat.
+- la valeur du stock est calculée article par article selon la méthode **CUMP** ou **FIFO** retenue dans le catalogue ou la règle globale.
 
 Les graphiques couvrent l’évolution du chiffre d’affaires, les charges et le résultat net, la répartition des dépenses, le budget par rapport au réalisé, les flux de trésorerie, la rentabilité par activité et la performance par projet. Les projections sur cinq ans restent séparées et étiquetées comme des estimations non comptabilisées.
 
@@ -63,6 +63,22 @@ La marge brute est calculée ainsi : **total net après remise - quantité × co
 Une vente à crédit reste comptée dans le chiffre d’affaires commercial, mais ne crée pas d’encaissement en caisse. L’option **Créer l’encaissement en caisse** enregistre uniquement le montant réellement payé. La suppression d’une vente demande confirmation et retire aussi sa facture et son encaissement lié.
 
 Les ventes commerciales peuvent être exportées en CSV depuis le journal des ventes. Tous les documents et le catalogue sont inclus dans les sauvegardes JSON locales.
+
+## Stocks et approvisionnements
+
+Le nouvel onglet **Comptabilité et trésorerie > Stocks et approvisionnements** assure la traçabilité des quantités et des valeurs. L’ancienne fiche de stock est conservée pour compatibilité ; ses lignes sont reprises dynamiquement dans l’historique sans modifier la sauvegarde.
+
+- **Catalogue et unités** : les articles utilisent le catalogue Commercial existant, avec unité, fournisseur, prix, stock minimum, suivi des quantités et méthode de valorisation propre à l’article.
+- **Mouvements** : entrées, sorties, ajustements positifs ou négatifs, ventes et pertes/produits endommagés. Chaque mouvement conserve sa date, sa référence, son fournisseur, son projet et son coût appliqué. Une sortie excessive ou une saisie rétroactive créant un stock négatif ultérieur est refusée.
+- **Inventaires physiques** : le formulaire compare la quantité théorique au compté. L’écart crée un ajustement tracé et daté, ou reste à zéro s’il n’y a pas de correction.
+- **Alertes** : les seuils minimum et les stocks négatifs apparaissent dans le catalogue, les notifications et le tableau de bord.
+- **Commandes et réceptions fournisseurs** : les bons d’achat sont distincts des commandes clients. Une réception vérifie `quantité reçue = acceptée + endommagée` et ne peut pas dépasser le reliquat commandé. Seules les quantités acceptées entrent en stock ; les dommages sont conservés comme trace sans gonfler le stock.
+- **Valorisation** : **CUMP** recalcule le coût unitaire moyen après chaque entrée ; **FIFO** consomme les lots du plus ancien au plus récent. La règle globale est CUMP par défaut et chaque article peut choisir FIFO ou CUMP.
+- **Rotation** : pour la période choisie, rotation = quantités sorties / stock moyen, et jours de rotation = jours de période / rotation. Les pertes et marchandises endommagées sont suivies séparément.
+- **Ventes** : l’option **Dédduire du stock** crée une sortie liée à la vente. À l’annulation de la vente, un mouvement inverse est créé au lieu d’effacer l’historique.
+- **Export** : le bouton **Exporter CSV** de l’historique produit les quantités, coûts, valeurs et soldes après mouvement.
+
+La valorisation CUMP/FIFO est un indicateur de gestion opérationnel. Les états financiers OHADA restent calculés depuis le journal comptable : ne comptabilisez pas une seconde fois la même réception, vente ou sortie dans les deux modules.
 
 ## Portefeuille de projets
 
