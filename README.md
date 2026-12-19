@@ -8,6 +8,14 @@ Ouvrir `index.html` dans un navigateur récent. Aucune installation ni connexion
 
 Les montants sont saisis en BIF. La devise d'affichage globale peut être changée en BIF, USD ou CDF ; les taux de change sont modifiables dans la fenêtre dédiée.
 
+## Charte graphique
+
+- Bleu profond `#10243A` : navigation et identité institutionnelle.
+- Vert émeraude `#0F8B75` : actions principales et croissance.
+- Gris clair `#F4F7FA` : arrière-plan.
+- Blanc `#FFFFFF` : cartes et formulaires.
+- Or discret `#D99A36` : alertes et éléments premium.
+
 ## Données et sauvegardes
 
 - Les données sont enregistrées dans le `localStorage` du navigateur utilisé.

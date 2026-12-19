@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#10243A">
 <meta name="description" content="Application PWA hors ligne pour la gestion financière, les marchés, les groupes, le business plan et le registre de caisse.">
 <title>Business — Gestion Financière Hors Ligne</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -15,30 +15,33 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <style>
   :root {
-    --primary: #0f766e;
-    --primary-hover: #0d9488;
-    --primary-soft: #ccfbf1;
-    --primary-text: #115e59;
-    --bg: #f1f5f9;
-    --surface: #ffffff;
-    --surface-alt: #f8fafc;
-    --border: #e2e8f0;
-    --border-strong: #cbd5e1;
-    --text: #0f172a;
+    --institutional: #10243A;
+    --primary: #0F8B75;
+    --primary-hover: #0B6B5B;
+    --primary-soft: #E6F4F1;
+    --primary-text: #0B5E52;
+    --bg: #F4F7FA;
+    --surface: #FFFFFF;
+    --surface-alt: #F4F7FA;
+    --border: #E1E8EF;
+    --border-strong: #CBD5E1;
+    --text: #10243A;
     --text-muted: #475569;
-    --text-soft: #64748b;
-    --success: #059669;
-    --success-soft: #d1fae5;
-    --danger: #dc2626;
-    --danger-soft: #fee2e2;
-    --warning: #d97706;
-    --warning-soft: #fef3c7;
-    --info: #2563eb;
-    --info-soft: #dbeafe;
+    --text-soft: #64748B;
+    --success: #0F8B75;
+    --success-soft: #E6F4F1;
+    --danger: #B42318;
+    --danger-soft: #FEE4E2;
+    --warning: #D99A36;
+    --warning-soft: #FFF4D6;
+    --info: #10243A;
+    --info-soft: #EAF0F6;
+    --premium: #D99A36;
+    --premium-soft: #FFF4D6;
     --radius: 14px;
     --radius-sm: 10px;
-    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-    --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.12);
+    --shadow: 0 1px 3px rgba(16, 36, 58, 0.08), 0 1px 2px rgba(16, 36, 58, 0.04);
+    --shadow-md: 0 8px 24px rgba(16, 36, 58, 0.14);
     --sidebar-w: 248px;
   }
 
@@ -65,7 +68,7 @@
   .sidebar {
     width: var(--sidebar-w);
     flex-shrink: 0;
-    background: #0f172a;
+    background: #10243A;
     color: #e2e8f0;
     display: flex;
     flex-direction: column;
@@ -88,7 +91,7 @@
     width: 40px;
     height: 40px;
     border-radius: 12px;
-    background: linear-gradient(135deg, #14b8a6, #0f766e);
+    background: linear-gradient(135deg, #0F8B75, #10243A);
     display: grid;
     place-items: center;
     color: #fff;
@@ -152,8 +155,8 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    background: rgba(16, 185, 129, 0.14);
-    color: #6ee7b7;
+    background: rgba(15, 139, 117, 0.18);
+    color: #A7F3D0;
     font-size: 0.75rem;
     font-weight: 600;
     padding: 6px 10px;
@@ -164,7 +167,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #10b981;
+    background: #0F8B75;
     display: inline-block;
   }
   .sidebar-meta {
@@ -302,10 +305,14 @@
     font-size: 0.78rem;
     color: var(--text-muted);
   }
+  #dashboardKpis .kpi-card {
+    border-top: 3px solid var(--primary);
+  }
 
   .fx-card {
-    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    background: linear-gradient(135deg, #10243A 0%, #173B5E 100%);
     color: #fff;
+    border-top: 3px solid var(--primary);
     border-radius: var(--radius);
     padding: 18px;
     box-shadow: var(--shadow);
@@ -325,7 +332,7 @@
   .fx-pair {
     font-size: 0.76rem;
     font-weight: 600;
-    color: #99f6e4;
+    color: #D5EEE8;
     letter-spacing: 0.03em;
   }
   .fx-num {
@@ -362,13 +369,13 @@
     font-family: inherit;
     min-height: 38px;
   }
-  .fx-converter select option { color: #0f172a; background: #fff; }
+  .fx-converter select option { color: #10243A; background: #fff; }
   .fx-result {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #5eead4;
+    color: #A7F3D0;
     padding: 7px 12px;
-    background: rgba(15, 23, 42, 0.45);
+    background: rgba(16, 36, 58, 0.45);
     border-radius: 8px;
     min-height: 38px;
     display: flex;
@@ -398,9 +405,9 @@
   .btn-secondary { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
   .btn-secondary:hover { background: var(--surface-alt); }
   .btn-soft { background: var(--primary-soft); color: var(--primary-text); }
-  .btn-soft:hover { background: #99f6e4; }
+  .btn-soft:hover { background: #D5EEE8; }
   .btn-danger { background: var(--danger-soft); color: var(--danger); }
-  .btn-danger:hover { background: #fecaca; }
+  .btn-danger:hover { background: #FECDCA; }
   .btn-ghost { background: rgba(255,255,255,0.12); color: #fff; border-color: rgba(255,255,255,0.22); }
   .btn-ghost:hover { background: rgba(255,255,255,0.2); }
   .btn-sm { padding: 5px 10px; font-size: 0.78rem; min-height: 30px; }
@@ -440,7 +447,7 @@
   input:focus, select:focus, textarea:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    box-shadow: 0 0 0 3px rgba(15, 139, 117, 0.16);
   }
   .currency-select {
     width: auto !important;
@@ -511,9 +518,9 @@
     vertical-align: middle;
   }
   tbody tr:last-child td { border-bottom: none; }
-  tbody tr:hover { background: #f8fafc; }
+  tbody tr:hover { background: #F4F7FA; }
   tfoot td {
-    background: #f0fdfa;
+    background: #E6F4F1;
     font-weight: 700;
     padding: 10px 11px;
     border-top: 2px solid var(--primary-soft);
@@ -534,10 +541,11 @@
     white-space: nowrap;
   }
   .badge-teal { background: var(--primary-soft); color: var(--primary-text); }
-  .badge-green { background: var(--success-soft); color: #065f46; }
-  .badge-amber { background: var(--warning-soft); color: #92400e; }
-  .badge-blue { background: var(--info-soft); color: #1e40af; }
-  .badge-red { background: var(--danger-soft); color: #991b1b; }
+  .badge-green { background: var(--success-soft); color: #0B5E52; }
+  .badge-amber { background: var(--warning-soft); color: #8A5A13; }
+  .badge-premium { background: var(--premium-soft); color: #8A5A13; border: 1px solid var(--premium); }
+  .badge-blue { background: var(--info-soft); color: var(--institutional); }
+  .badge-red { background: var(--danger-soft); color: #B42318; }
   .badge-slate { background: #e2e8f0; color: #334155; }
 
   /* Projection Matrix Input */
@@ -552,7 +560,7 @@
     background: transparent !important;
     border-radius: 6px !important;
   }
-  .matrix-input:hover { background: #f1f5f9 !important; border-color: var(--border-strong) !important; }
+  .matrix-input:hover { background: #F4F7FA !important; border-color: var(--border-strong) !important; }
   .matrix-input:focus { background: #fff !important; border-color: var(--primary) !important; }
 
   /* Group Project Cards */
@@ -620,7 +628,7 @@
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.52);
+    background: rgba(16, 36, 58, 0.52);
     display: none;
     align-items: center;
     justify-content: center;
@@ -663,7 +671,7 @@
     pointer-events: none;
   }
   .toast {
-    background: #0f172a;
+    background: #10243A;
     color: #fff;
     padding: 10px 16px;
     border-radius: 10px;
@@ -672,8 +680,8 @@
     box-shadow: var(--shadow-md);
     animation: fadeIn 0.2s ease;
   }
-  .toast.success { background: #065f46; }
-  .toast.danger { background: #991b1b; }
+  .toast.success { background: #0B5E52; }
+  .toast.danger { background: #B42318; }
 
   /* Mobile Nav */
   .mobile-nav {
@@ -682,7 +690,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    background: #0f172a;
+    background: #10243A;
     border-top: 1px solid rgba(255, 255, 255, 0.1);
     z-index: 30;
     padding: 6px 4px;
@@ -704,7 +712,7 @@
     cursor: pointer;
     flex: 1;
   }
-  .mobile-nav button.active { color: #5eead4; background: rgba(20, 184, 166, 0.14); }
+  .mobile-nav button.active { color: #A7F3D0; background: rgba(15, 139, 117, 0.22); }
   .mobile-nav svg { width: 19px; height: 19px; }
 
   .toolbar-row {
@@ -867,9 +875,9 @@
             </div>
             <div class="chart-box" id="dashboardChart"></div>
             <div class="chart-legend">
-              <span><span class="legend-dot" style="background:#0f766e;"></span>Ventes</span>
-              <span><span class="legend-dot" style="background:#f59e0b;"></span>Charges</span>
-              <span><span class="legend-dot" style="background:#2563eb;"></span>Profit</span>
+              <span><span class="legend-dot" style="background:#0F8B75;"></span>Ventes</span>
+              <span><span class="legend-dot" style="background:#10243A;"></span>Charges</span>
+              <span><span class="legend-dot" style="background:#64748B;"></span>Profit</span>
             </div>
           </div>
 
@@ -1444,9 +1452,9 @@
             </div>
             <div class="chart-box" id="projChart"></div>
             <div class="chart-legend">
-              <span><span class="legend-dot" style="background:#0f766e;"></span>Ventes</span>
-              <span><span class="legend-dot" style="background:#f59e0b;"></span>Charges</span>
-              <span><span class="legend-dot" style="background:#2563eb;"></span>Profit</span>
+              <span><span class="legend-dot" style="background:#0F8B75;"></span>Ventes</span>
+              <span><span class="legend-dot" style="background:#10243A;"></span>Charges</span>
+              <span><span class="legend-dot" style="background:#64748B;"></span>Profit</span>
             </div>
           </div>
 
@@ -1926,9 +1934,9 @@
     summary.forEach((r, idx) => {
       const cx = padL + groupW * idx + groupW / 2;
       const bars = [
-        { val: convertAmount(r.sales, 'BIF', cur), color: '#0f766e' },
-        { val: convertAmount(r.exp, 'BIF', cur), color: '#f59e0b' },
-        { val: convertAmount(r.profit, 'BIF', cur), color: r.profit >= 0 ? '#2563eb' : '#dc2626' }
+        { val: convertAmount(r.sales, 'BIF', cur), color: '#0F8B75' },
+        { val: convertAmount(r.exp, 'BIF', cur), color: '#10243A' },
+        { val: convertAmount(r.profit, 'BIF', cur), color: r.profit >= 0 ? '#64748B' : '#B42318' }
       ];
       bars.forEach((b, bi) => {
         const bx = cx - (barW * 1.5 + 3) + bi * (barW + 3);
@@ -2066,7 +2074,7 @@
         <div><strong>Business Plan</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.businessPlan.equipements.length} équip. / ${state.businessPlan.produits.length} prod. / ${state.businessPlan.remuneration.length} postes</div></div>
         <button type="button" class="btn btn-soft btn-sm" data-goto="plan">Ouvrir</button>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#f0fdfa;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#E6F4F1;">
         <div><strong>Profit cumulé prévu (5 ans)</strong><div style="font-size:0.86rem;font-weight:700;color:var(--primary-text);">${fmtMoney(profit5)}</div></div>
         <button type="button" class="btn btn-primary btn-sm" data-goto="caisse" data-subtab="cloture">Clôture</button>
       </div>
@@ -2219,7 +2227,7 @@
       <div class="kpi-card"><div class="kpi-label">Total équipement</div><div class="kpi-value">${fmtMoney(eqTotal)}</div></div>
       <div class="kpi-card"><div class="kpi-label">Total produit</div><div class="kpi-value">${fmtMoney(prTotal)}</div></div>
       <div class="kpi-card"><div class="kpi-label">Total rémunération</div><div class="kpi-value">${fmtMoney(rmTotal)}</div><div class="kpi-foot">Par période déclarée</div></div>
-      <div class="kpi-card" style="border-color:var(--primary-soft);background:#f0fdfa;">
+      <div class="kpi-card" style="border-color:var(--primary-soft);background:#E6F4F1;">
         <div class="kpi-label" style="color:var(--primary-text);">Coût global estimé</div>
         <div class="kpi-value" style="color:var(--primary-text);">${fmtMoney(eqTotal + prTotal + rmTotal)}</div>
       </div>
