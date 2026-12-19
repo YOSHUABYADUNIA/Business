@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, business plan, caisse, stock, pilotage financier et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, Business Plan complet, caisse, stock, pilotage financier et projections sur cinq ans.
 
 ## Utilisation
 
@@ -88,6 +88,21 @@ Les formules affichées sont :
 La rentabilité prévisionnelle utilise les recettes et dépenses prévisionnelles de la fiche, avec un ROI prévisionnel basé sur le capital investi ; si les dépenses prévisionnelles sont à zéro, le budget initial sert de référence. Les prévisions restent clairement distinguées du réalisé. Le calendrier calcule aussi un avancement calendaire, tandis que l’avancement physique reste saisissable manuellement.
 
 Les ventes et commandes du module commercial peuvent être rattachées à un projet. Leur rattachement est repris dans les encaissements de caisse et dans les analyses du portefeuille.
+
+## Business Plan et planification financière
+
+Le module **Business Plan et budgets** comprend maintenant quatre espaces supplémentaires :
+
+- **Hypothèses** : volumes et prix de vente, croissance des volumes et des prix, production, coûts variables unitaires, charges fixes, autres investissements, durée d’amortissement, impôt, taux d’actualisation, délais clients/stock/fournisseurs et situation d’ouverture.
+- **Financement et BFR** : apports en capital, emprunts avec taux, durée et différé, subventions, besoin de financement et détail du besoin en fonds de roulement.
+- **Prévisions 5 ans** : trésorerie annuelle, compte de résultat prévisionnel, bilan prévisionnel avec contrôle d’équilibre et plan de trésorerie détaillé.
+- **Scénarios et sensibilité** : scénarios pessimiste, central et optimiste modifiables, comparaison des résultats et VAN, matrice de sensibilité des volumes/coûts et seuil de rentabilité.
+
+Le modèle utilise un amortissement linéaire des équipements et des autres immobilisations. Les produits initiaux restent des stocks et sont inclus dans le BFR, sans être amortis. Les flux de financement sont enregistrés au démarrage ; les emprunts ont un échéancier de capital et d’intérêts. L’impôt est calculé seulement sur un résultat imposable positif. Le bilan est reconstruit année par année et son contrôle d’équilibre doit rester proche de zéro.
+
+Le bouton **Synchroniser les projections manuelles** transpose le scénario sélectionné dans les projections existantes de la caisse : production annuelle, ventes mensuelles et charges mensuelles (coûts variables, charges fixes, amortissements, intérêts et impôt). Les projections manuelles restent modifiables après synchronisation.
+
+L’export CSV du Business Plan et l’impression sont disponibles dans l’espace **Prévisions 5 ans**.
 
 ## Données et sauvegardes
 
