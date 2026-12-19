@@ -8,6 +8,8 @@ Ouvrir `index.html` dans un navigateur récent. Aucune installation ni connexion
 
 Les montants sont saisis en BIF. La devise d'affichage globale peut être changée en BIF, USD ou CDF ; les taux de change sont modifiables dans la fenêtre dédiée.
 
+La version courante est **1.0.0**. Elle est affichée dans la barre supérieure avec une icône bleu profond `#10243A` et figure dans le nom de l’application installée. Les icônes PWA SVG et PNG utilisent également cette couleur bleu profond.
+
 ## Charte graphique
 
 - Bleu profond `#10243A` : navigation et identité institutionnelle.
