@@ -15,6 +15,7 @@
 <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
 <style>
   :root {
+    color-scheme: light;
     --institutional: #10243A;
     --primary: #0F8B75;
     --primary-hover: #0B6B5B;
@@ -25,8 +26,8 @@
     --surface-alt: #F4F7FA;
     --border: #E1E8EF;
     --border-strong: #CBD5E1;
-    --text: #10243A;
-    --text-muted: #475569;
+    --text: #172B3A;
+    --text-muted: #64748B;
     --text-soft: #64748B;
     --success: #0F8B75;
     --success-soft: #E6F4F1;
@@ -43,6 +44,19 @@
     --shadow: 0 1px 3px rgba(16, 36, 58, 0.08), 0 1px 2px rgba(16, 36, 58, 0.04);
     --shadow-md: 0 8px 24px rgba(16, 36, 58, 0.14);
     --sidebar-w: 248px;
+    --font-sans: Inter, "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 16px;
+    --space-xl: 20px;
+    --space-2xl: 24px;
+    --chart-sales: #0F8B75;
+    --chart-expenses: #10243A;
+    --chart-profit: #64748B;
+    --chart-negative: #B42318;
+    --warning-text: #8A5A13;
+    --premium-text: #8A5A13;
   }
 
   * { box-sizing: border-box; }
@@ -369,7 +383,7 @@
     font-family: inherit;
     min-height: 38px;
   }
-  .fx-converter select option { color: #10243A; background: #fff; }
+  .fx-converter select option { color: var(--text); background: var(--surface); }
   .fx-result {
     font-size: 1.05rem;
     font-weight: 700;
@@ -725,6 +739,163 @@
   }
   .search-input { max-width: 280px; }
 
+  html, body {
+    font-family: var(--font-sans);
+    line-height: 1.5;
+  }
+  h1, h2, h3, h4, .page-title, .card-title, .modal-title, .brand-name {
+    font-family: var(--font-sans);
+    letter-spacing: -0.015em;
+  }
+  .card, .kpi-card, .project-card, .table-wrap, .modal {
+    border-color: var(--border);
+  }
+  .card, .kpi-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .card:hover, .kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  .card { padding: var(--space-xl); }
+  .card-header { gap: var(--space-md); margin-bottom: var(--space-lg); }
+  .grid-4, .grid-3, .grid-2 { gap: var(--space-lg); }
+  .kpi-card { padding: var(--space-lg); gap: var(--space-sm); }
+  .kpi-label { color: var(--text-soft); }
+  .kpi-value { color: var(--text); font-variant-numeric: tabular-nums; }
+  .fx-card { border-color: rgba(15, 139, 117, 0.35); }
+  .btn {
+    border-radius: var(--radius-sm);
+    min-height: 40px;
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
+  }
+  .btn-sm { min-height: 32px; }
+  .btn:focus-visible, .nav-btn:focus-visible, .subtab-btn:focus-visible, .mobile-nav button:focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 2px;
+  }
+  .btn-primary { box-shadow: 0 2px 6px rgba(15, 139, 117, 0.18); }
+  .btn-primary:hover { box-shadow: 0 4px 10px rgba(15, 139, 117, 0.24); }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary-text); }
+  .btn-soft:hover { background: var(--primary-soft); }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .form-grid { gap: var(--space-md); }
+  .form-group { gap: var(--space-xs); }
+  .form-group label { color: var(--text-muted); }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    border-radius: var(--radius-sm);
+    background-color: var(--surface);
+    color: var(--text);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+  }
+  input:hover, select:hover, textarea:hover { border-color: var(--primary); }
+  select { cursor: pointer; padding-right: 34px; }
+  select option { background: var(--surface); color: var(--text); }
+  input:user-invalid, select:user-invalid, textarea:user-invalid {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px var(--danger-soft);
+  }
+  .table-wrap { box-shadow: var(--shadow); }
+  thead th {
+    background: var(--institutional);
+    color: #FFFFFF;
+    border-bottom: 2px solid var(--primary);
+    padding: var(--space-md);
+  }
+  tbody td { padding: var(--space-md); }
+  tbody tr:hover { background: var(--surface-alt); }
+  tfoot td {
+    background: var(--primary-soft);
+    border-top: 2px solid var(--primary);
+    padding: var(--space-md);
+  }
+  .badge-slate { background: var(--surface-alt); color: var(--text-muted); }
+  .badge-blue { color: var(--info); }
+  .badge-red { color: var(--danger); }
+  .badge-green { color: var(--success); }
+  .badge-amber { color: var(--warning-text); }
+  .badge-premium { color: var(--premium-text); }
+  .matrix-input:hover { background: var(--surface-alt) !important; }
+  .matrix-input:focus { background: var(--surface) !important; color: var(--text); }
+  .modal-backdrop { backdrop-filter: blur(4px); }
+  .modal {
+    border: 1px solid var(--border);
+    padding: var(--space-xl);
+    animation: modalIn 0.18s ease;
+  }
+  .modal[role="alertdialog"] { border-top: 3px solid var(--premium); }
+  .modal-header { border-bottom: 1px solid var(--border); padding-bottom: var(--space-md); }
+  .modal-footer { border-top: 1px solid var(--border); padding-top: var(--space-md); }
+  .toast { border: 1px solid transparent; }
+  .toast.success { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+  .toast.danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  .toast.warning { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning); }
+  .toast.info { background: var(--info-soft); color: var(--info); border-color: var(--info); }
+  .toast.confirm { background: var(--premium-soft); color: var(--premium-text); border-color: var(--premium); }
+  .alert {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-sm);
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .alert-success { background: var(--success-soft); color: var(--success); border-color: var(--success); }
+  .alert-error, .alert-danger { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+  .alert-warning { background: var(--warning-soft); color: var(--warning-text); border-color: var(--warning); }
+  .alert-info { background: var(--info-soft); color: var(--info); border-color: var(--info); }
+  .alert-confirm { background: var(--premium-soft); color: var(--premium-text); border-color: var(--premium); }
+  .legend-sales { background: var(--chart-sales); }
+  .legend-expenses { background: var(--chart-expenses); }
+  .legend-profit { background: var(--chart-profit); }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --primary-hover: #16A085;
+    --primary-soft: #123F3A;
+    --primary-text: #A7F3D0;
+    --bg: #0B1720;
+    --surface: #132635;
+    --surface-alt: #172E40;
+    --border: #29404F;
+    --border-strong: #3B5263;
+    --text: #E6EDF3;
+    --text-muted: #A7B4C2;
+    --text-soft: #8EA1B2;
+    --success: #34D3B0;
+    --success-soft: #123F3A;
+    --danger: #F97066;
+    --danger-soft: #4A2326;
+    --warning-soft: #42351D;
+    --warning-text: #F4C97A;
+    --info: #8FB6D9;
+    --info-soft: #1B354A;
+    --premium-soft: #42351D;
+    --premium-text: #F4C97A;
+    --chart-sales: #34D3B0;
+    --chart-expenses: #8FB6D9;
+    --chart-profit: #A7B4C2;
+    --chart-negative: #F97066;
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.18);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .card:hover, .kpi-card:hover { transform: none; }
+  }
+
   /* Responsive */
   @media (max-width: 1080px) {
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -812,6 +983,7 @@
           <option value="USD">USD ($)</option>
           <option value="CDF">CDF (FC)</option>
         </select>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnTheme" aria-label="Activer le mode sombre">◐ Mode sombre</button>
         <button type="button" class="btn btn-primary btn-sm" id="btnInstall" title="Installer l’application sur votre téléphone">Installer</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnExportJson">Exporter JSON</button>
         <button type="button" class="btn btn-secondary btn-sm" id="btnImportJson">Importer JSON</button>
@@ -875,9 +1047,9 @@
             </div>
             <div class="chart-box" id="dashboardChart"></div>
             <div class="chart-legend">
-              <span><span class="legend-dot" style="background:#0F8B75;"></span>Ventes</span>
-              <span><span class="legend-dot" style="background:#10243A;"></span>Charges</span>
-              <span><span class="legend-dot" style="background:#64748B;"></span>Profit</span>
+              <span><span class="legend-dot legend-sales"></span>Ventes</span>
+              <span><span class="legend-dot legend-expenses"></span>Charges</span>
+              <span><span class="legend-dot legend-profit"></span>Profit</span>
             </div>
           </div>
 
@@ -1452,9 +1624,9 @@
             </div>
             <div class="chart-box" id="projChart"></div>
             <div class="chart-legend">
-              <span><span class="legend-dot" style="background:#0F8B75;"></span>Ventes</span>
-              <span><span class="legend-dot" style="background:#10243A;"></span>Charges</span>
-              <span><span class="legend-dot" style="background:#64748B;"></span>Profit</span>
+              <span><span class="legend-dot legend-sales"></span>Ventes</span>
+              <span><span class="legend-dot legend-expenses"></span>Charges</span>
+              <span><span class="legend-dot legend-profit"></span>Profit</span>
             </div>
           </div>
 
@@ -1550,9 +1722,9 @@
 
 <!-- Modal: Edit Exchange Rates -->
 <div class="modal-backdrop" id="ratesModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ratesModalTitle">
     <div class="modal-header">
-      <h3 class="modal-title">Modifier les taux de change</h3>
+      <h3 class="modal-title" id="ratesModalTitle">Modifier les taux de change</h3>
       <button type="button" class="btn btn-secondary btn-sm" id="btnCloseRatesModal">✕</button>
     </div>
     <p style="font-size:0.82rem;color:var(--text-soft);margin-top:0;">Ces taux sont enregistrés localement et utilisés hors ligne dans toute l'application.</p>
@@ -1577,7 +1749,7 @@
 
 <!-- Modal: Text Prompt (Group Create/Rename) -->
 <div class="modal-backdrop" id="inputModal">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="inputModalTitle">
     <div class="modal-header">
       <h3 class="modal-title" id="inputModalTitle">Nouveau groupe</h3>
       <button type="button" class="btn btn-secondary btn-sm" id="btnCloseInputModal">✕</button>
@@ -1595,7 +1767,7 @@
 
 <!-- Modal: Confirm -->
 <div class="modal-backdrop" id="confirmModal">
-  <div class="modal">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMsg">
     <div class="modal-header">
       <h3 class="modal-title" id="confirmModalTitle">Confirmation</h3>
     </div>
@@ -1631,6 +1803,42 @@
 
   const STORAGE_KEY = 'business_pwa_data_v2';
   const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+  const THEME_KEY = 'business_theme';
+  const themeMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+  function storedTheme() {
+    try {
+      const theme = localStorage.getItem(THEME_KEY);
+      return theme === 'dark' || theme === 'light' ? theme : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function applyTheme(theme, persist) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const button = document.getElementById('btnTheme');
+    if (button) {
+      button.textContent = theme === 'dark' ? '☀ Mode clair' : '◐ Mode sombre';
+      button.setAttribute('aria-label', theme === 'dark' ? 'Activer le mode clair' : 'Activer le mode sombre');
+    }
+    if (persist) {
+      try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    }
+  }
+
+  applyTheme(storedTheme() || (themeMedia && themeMedia.matches ? 'dark' : 'light'), false);
+  document.getElementById('btnTheme').addEventListener('click', () => {
+    const nextTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    applyTheme(nextTheme, true);
+  });
+  if (themeMedia) {
+    const followSystemTheme = event => {
+      if (!storedTheme()) applyTheme(event.matches ? 'dark' : 'light', false);
+    };
+    if (typeof themeMedia.addEventListener === 'function') themeMedia.addEventListener('change', followSystemTheme);
+    else if (typeof themeMedia.addListener === 'function') themeMedia.addListener(followSystemTheme);
+  }
 
   function makeZeroMatrix() {
     return Array.from({ length: 5 }, () => Array(12).fill(0));
@@ -1820,11 +2028,19 @@
 
   function showToast(msg, type) {
     const wrap = document.getElementById('toastWrap');
+    const toastType = type === 'error' ? 'danger' : type;
     const el = document.createElement('div');
-    el.className = 'toast' + (type ? ' ' + type : '');
+    el.className = 'toast' + (toastType ? ' ' + toastType : '');
+    el.setAttribute('role', toastType === 'danger' || toastType === 'warning' ? 'alert' : 'status');
     el.textContent = msg;
     wrap.appendChild(el);
     setTimeout(() => { el.remove(); }, 2800);
+  }
+
+  function closeModal(modal) {
+    modal.classList.remove('open');
+    if (modal.id === 'confirmModal') confirmCallback = null;
+    if (modal.id === 'inputModal') inputModalCallback = null;
   }
 
   function askConfirm(title, message, onConfirm) {
@@ -1832,6 +2048,7 @@
     document.getElementById('confirmModalMsg').textContent = message;
     confirmCallback = onConfirm;
     document.getElementById('confirmModal').classList.add('open');
+    setTimeout(() => document.getElementById('btnCancelConfirm').focus(), 50);
   }
 
   function openInputModal(title, label, initialValue, onConfirm) {
@@ -1924,27 +2141,27 @@
       const y = padT + (plotH / 4) * i;
       const val = maxVal - (span / 4) * i;
       const label = Math.abs(val) >= 1e6 ? (val / 1e6).toFixed(1) + 'M' : (Math.abs(val) >= 1e3 ? (val / 1e3).toFixed(0) + 'k' : val.toFixed(0));
-      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>`;
-      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#64748b">${label}</text>`;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" style="stroke:var(--border)" stroke-width="1"/>`;
+      svg += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" style="fill:var(--text-soft)">${label}</text>`;
     }
-    svg += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" stroke="#94a3b8" stroke-width="1.2"/>`;
+    svg += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" style="stroke:var(--border-strong)" stroke-width="1.2"/>`;
 
     const groupW = plotW / 5;
     const barW = Math.min(24, (groupW - 22) / 3);
     summary.forEach((r, idx) => {
       const cx = padL + groupW * idx + groupW / 2;
       const bars = [
-        { val: convertAmount(r.sales, 'BIF', cur), color: '#0F8B75' },
-        { val: convertAmount(r.exp, 'BIF', cur), color: '#10243A' },
-        { val: convertAmount(r.profit, 'BIF', cur), color: r.profit >= 0 ? '#64748B' : '#B42318' }
+        { val: convertAmount(r.sales, 'BIF', cur), color: 'var(--chart-sales)' },
+        { val: convertAmount(r.exp, 'BIF', cur), color: 'var(--chart-expenses)' },
+        { val: convertAmount(r.profit, 'BIF', cur), color: r.profit >= 0 ? 'var(--chart-profit)' : 'var(--chart-negative)' }
       ];
       bars.forEach((b, bi) => {
         const bx = cx - (barW * 1.5 + 3) + bi * (barW + 3);
         const h = (Math.abs(b.val) / span) * plotH;
         const by = b.val >= 0 ? zeroY - h : zeroY;
-        svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(1, h)}" rx="3" fill="${b.color}"><title>An ${r.year} : ${esc(fmtNum(b.val, cur === 'USD' ? 2 : 0))} ${cur}</title></rect>`;
+        svg += `<rect x="${bx}" y="${by}" width="${barW}" height="${Math.max(1, h)}" rx="3" style="fill:${b.color}"><title>An ${r.year} : ${esc(fmtNum(b.val, cur === 'USD' ? 2 : 0))} ${cur}</title></rect>`;
       });
-      svg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">An ${r.year}</text>`;
+      svg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" font-size="11" font-weight="600" style="fill:var(--text)">An ${r.year}</text>`;
     });
     svg += '</svg>';
     el.innerHTML = svg;
@@ -2074,7 +2291,7 @@
         <div><strong>Business Plan</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.businessPlan.equipements.length} équip. / ${state.businessPlan.produits.length} prod. / ${state.businessPlan.remuneration.length} postes</div></div>
         <button type="button" class="btn btn-soft btn-sm" data-goto="plan">Ouvrir</button>
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:#E6F4F1;">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--primary-soft);">
         <div><strong>Profit cumulé prévu (5 ans)</strong><div style="font-size:0.86rem;font-weight:700;color:var(--primary-text);">${fmtMoney(profit5)}</div></div>
         <button type="button" class="btn btn-primary btn-sm" data-goto="caisse" data-subtab="cloture">Clôture</button>
       </div>
@@ -2227,7 +2444,7 @@
       <div class="kpi-card"><div class="kpi-label">Total équipement</div><div class="kpi-value">${fmtMoney(eqTotal)}</div></div>
       <div class="kpi-card"><div class="kpi-label">Total produit</div><div class="kpi-value">${fmtMoney(prTotal)}</div></div>
       <div class="kpi-card"><div class="kpi-label">Total rémunération</div><div class="kpi-value">${fmtMoney(rmTotal)}</div><div class="kpi-foot">Par période déclarée</div></div>
-      <div class="kpi-card" style="border-color:var(--primary-soft);background:#E6F4F1;">
+      <div class="kpi-card" style="border-color:var(--primary-soft);background:var(--primary-soft);">
         <div class="kpi-label" style="color:var(--primary-text);">Coût global estimé</div>
         <div class="kpi-value" style="color:var(--primary-text);">${fmtMoney(eqTotal + prTotal + rmTotal)}</div>
       </div>
@@ -2732,6 +2949,17 @@
     }
   });
 
+  document.querySelectorAll('.modal-backdrop').forEach(modal => {
+    modal.addEventListener('click', event => {
+      if (event.target === modal) closeModal(modal);
+    });
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll('.modal-backdrop.open').forEach(closeModal);
+    }
+  });
+
   // Global currency
   document.getElementById('globalCurrency').addEventListener('change', (e) => {
     state.displayCurrency = e.target.value;
@@ -2760,7 +2988,7 @@
     ratesModal.classList.add('open');
   });
   ['btnCloseRatesModal', 'btnCancelRates'].forEach(id => {
-    document.getElementById(id).addEventListener('click', () => ratesModal.classList.remove('open'));
+    document.getElementById(id).addEventListener('click', () => closeModal(ratesModal));
   });
   document.getElementById('btnSaveRates').addEventListener('click', () => {
     const bif = Number(document.getElementById('rateUsdBif').value);
@@ -2784,7 +3012,7 @@
   // Input Modal events
   const inputModal = document.getElementById('inputModal');
   ['btnCloseInputModal', 'btnCancelInputModal'].forEach(id => {
-    document.getElementById(id).addEventListener('click', () => inputModal.classList.remove('open'));
+    document.getElementById(id).addEventListener('click', () => closeModal(inputModal));
   });
   document.getElementById('btnConfirmInputModal').addEventListener('click', () => {
     const val = document.getElementById('inputModalField').value.trim();
@@ -2797,8 +3025,7 @@
   // Confirm Modal events
   const confirmModal = document.getElementById('confirmModal');
   document.getElementById('btnCancelConfirm').addEventListener('click', () => {
-    confirmModal.classList.remove('open');
-    confirmCallback = null;
+    closeModal(confirmModal);
   });
   document.getElementById('btnOkConfirm').addEventListener('click', () => {
     confirmModal.classList.remove('open');

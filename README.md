@@ -15,6 +15,9 @@ Les montants sont saisis en BIF. La devise d'affichage globale peut être chang�
 - Gris clair `#F4F7FA` : arrière-plan.
 - Blanc `#FFFFFF` : cartes et formulaires.
 - Or discret `#D99A36` : alertes et éléments premium.
+- Texte principal `#172B3A` et texte secondaire `#64748B`.
+
+Le bouton **Mode sombre / Mode clair** permet de changer de thème et mémorise le choix. Sans choix manuel, l'application suit la préférence système. Les animations discrètes sont désactivées lorsque le navigateur demande `prefers-reduced-motion`.
 
 ## Données et sauvegardes
 
