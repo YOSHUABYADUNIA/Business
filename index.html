@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243A">
-<meta name="description" content="Application PWA hors ligne pour la gestion financière, le portefeuille de projets, le module commercial, les marchés, les groupes, le business plan et le registre de caisse.">
+<meta name="description" content="Application PWA hors ligne pour la gestion financière, le portefeuille de projets, le module commercial, les marchés, les groupes, le Business Plan complet et le registre de caisse.">
 <title>Business — Gestion Financière Hors Ligne</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1718,6 +1718,10 @@
           <button type="button" class="subtab-btn active" data-bp-tab="equipement">Investissement équipement</button>
           <button type="button" class="subtab-btn" data-bp-tab="produit">Investissement produit</button>
           <button type="button" class="subtab-btn" data-bp-tab="remuneration">Structure de rémunération</button>
+          <button type="button" class="subtab-btn" data-bp-tab="assumptions">Hypothèses</button>
+          <button type="button" class="subtab-btn" data-bp-tab="financing">Financement et BFR</button>
+          <button type="button" class="subtab-btn" data-bp-tab="forecast">Prévisions 5 ans</button>
+          <button type="button" class="subtab-btn" data-bp-tab="scenarios">Scénarios et sensibilité</button>
         </div>
 
         <!-- BP: Equipement -->
@@ -1892,6 +1896,86 @@
                 <tfoot id="rmTableFoot"></tfoot>
               </table>
             </div>
+          </div>
+        </div>
+        <!-- BP: Hypothèses de planification -->
+        <div class="subpanel" id="bptab-assumptions">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Hypothèses de ventes et de production</h2><p class="card-sub">Les montants sont saisis en BIF. Les valeurs zéro désactivent les flux correspondants.</p></div></div>
+            <form id="planningAssumptionsForm" class="form-grid">
+              <div class="form-group"><label for="planSalesVolume">Volume de ventes année 1 (unités) *</label><input type="number" id="planSalesVolume" min="0" step="any" required></div>
+              <div class="form-group"><label for="planSalesPrice">Prix de vente unitaire année 1 *</label><input type="number" id="planSalesPrice" min="0" step="any" required></div>
+              <div class="form-group"><label for="planSalesGrowth">Croissance annuelle des volumes (%)</label><input type="number" id="planSalesGrowth" step="any"></div>
+              <div class="form-group"><label for="planPriceGrowth">Croissance annuelle des prix (%)</label><input type="number" id="planPriceGrowth" step="any"></div>
+              <div class="form-group"><label for="planProductionVolume">Production année 1 (unités) *</label><input type="number" id="planProductionVolume" min="0" step="any" required></div>
+              <div class="form-group"><label for="planProductionGrowth">Croissance annuelle de la production (%)</label><input type="number" id="planProductionGrowth" step="any"></div>
+              <div class="form-group"><label for="planVariableCostUnit">Coût variable unitaire année 1 *</label><input type="number" id="planVariableCostUnit" min="0" step="any" required></div>
+              <div class="form-group"><label for="planVariableCostGrowth">Croissance annuelle des coûts variables (%)</label><input type="number" id="planVariableCostGrowth" step="any"></div>
+              <div class="form-group"><label for="planFixedCosts">Charges fixes annuelles année 1 *</label><input type="number" id="planFixedCosts" min="0" step="any" required></div>
+              <div class="form-group"><label for="planFixedCostGrowth">Croissance annuelle des charges fixes (%)</label><input type="number" id="planFixedCostGrowth" step="any"></div>
+              <div class="form-group"><label for="planOtherInvestments">Autres investissements initiaux</label><input type="number" id="planOtherInvestments" min="0" step="any"></div>
+              <div class="form-group"><label for="planDepreciationYears">Durée d’amortissement (années) *</label><input type="number" id="planDepreciationYears" min="1" step="1" required></div>
+              <div class="form-group"><label for="planTaxRate">Taux d’imposition (%)</label><input type="number" id="planTaxRate" min="0" step="any"></div>
+              <div class="form-group"><label for="planDiscountRate">Taux d’actualisation pour la VAN (%)</label><input type="number" id="planDiscountRate" min="0" step="any"></div>
+              <div class="form-group full"><h3 class="card-title">Besoin en fonds de roulement et situation d’ouverture</h3></div>
+              <div class="form-group"><label for="planReceivableDays">Délai clients (jours de CA)</label><input type="number" id="planReceivableDays" min="0" step="any"></div>
+              <div class="form-group"><label for="planInventoryDays">Délai de stock (jours de coût variable)</label><input type="number" id="planInventoryDays" min="0" step="any"></div>
+              <div class="form-group"><label for="planPayableDays">Délai fournisseurs (jours de coût variable)</label><input type="number" id="planPayableDays" min="0" step="any"></div>
+              <div class="form-group"><label for="planOpeningCash">Trésorerie d’ouverture</label><input type="number" id="planOpeningCash" step="any"></div>
+              <div class="form-group"><label for="planOpeningReceivables">Clients d’ouverture</label><input type="number" id="planOpeningReceivables" min="0" step="any"></div>
+              <div class="form-group"><label for="planOpeningInventory">Stock d’ouverture (coût)</label><input type="number" id="planOpeningInventory" min="0" step="any"></div>
+              <div class="form-group"><label for="planOpeningPayables">Fournisseurs d’ouverture</label><input type="number" id="planOpeningPayables" min="0" step="any"></div>
+              <div class="form-group"><label for="planSelectedScenario">Scénario de travail</label><select id="planSelectedScenario"><option value="pessimiste">Pessimiste</option><option value="central" selected>Central</option><option value="optimiste">Optimiste</option></select></div>
+              <div class="form-group full"><div id="planningScenarioFactors" class="grid-3"></div></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="btnResetPlanningAssumptions">Réinitialiser le formulaire</button><button type="submit" class="btn btn-primary" id="btnSavePlanningAssumptions">Enregistrer les hypothèses</button></div>
+            </form>
+          </div>
+        </div>
+
+        <!-- BP: Plan de financement et BFR -->
+        <div class="subpanel" id="bptab-financing">
+          <div class="grid-4 mb-16" id="planningFundingKpis"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Plan de financement</h2><p class="card-sub">Apports, emprunts et subventions disponibles au démarrage</p></div></div>
+              <form id="planningFinancingForm" class="form-grid">
+                <div class="form-group"><label for="planFinancingName">Désignation *</label><input type="text" id="planFinancingName" required></div>
+                <div class="form-group"><label for="planFinancingType">Type *</label><select id="planFinancingType"><option value="Apport en capital">Apport en capital</option><option value="Emprunt">Emprunt</option><option value="Subvention">Subvention</option></select></div>
+                <div class="form-group"><label for="planFinancingAmount">Montant *</label><input type="number" id="planFinancingAmount" min="0" step="any" required></div>
+                <div class="form-group"><label for="planFinancingRate">Taux d’intérêt (%)</label><input type="number" id="planFinancingRate" min="0" step="any" value="0"></div>
+                <div class="form-group"><label for="planFinancingTerm">Durée (années)</label><input type="number" id="planFinancingTerm" min="1" step="1" value="5"></div>
+                <div class="form-group"><label for="planFinancingGrace">Différé (années)</label><input type="number" id="planFinancingGrace" min="0" step="1" value="0"></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter une ressource</button></div>
+              </form>
+              <div class="management-list" id="planningFinancingList"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Besoin en fonds de roulement</h2><p class="card-sub">Clients + stock - fournisseurs, calculés depuis les hypothèses</p></div></div>
+              <div id="planningBfrTable"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BP: Prévisions et états financiers -->
+        <div class="subpanel" id="bptab-forecast">
+          <div class="grid-4 mb-16" id="planningForecastKpis"></div>
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Prévisions de trésorerie sur cinq ans</h2><p class="card-sub">Flux nets, investissement initial, financement et solde de caisse</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" id="btnSyncPlanningProjections">Synchroniser les projections manuelles</button><button type="button" class="btn btn-secondary btn-sm" id="btnExportPlanningCsv">Exporter CSV</button><button type="button" class="btn btn-primary btn-sm" id="btnPrintPlanning">Imprimer</button></div></div>
+            <div id="planningAnnualTable"></div>
+          </div>
+          <div class="grid-2 mt-16">
+            <div class="card"><div class="card-header"><div><h2 class="card-title">Compte de résultat prévisionnel</h2><p class="card-sub">Résultat d’exploitation, intérêts, impôt et résultat net</p></div></div><div id="planningIncomeTable"></div></div>
+            <div class="card"><div class="card-header"><div><h2 class="card-title">Bilan prévisionnel</h2><p class="card-sub">Actif, passif et contrôle d’équilibre</p></div></div><div id="planningBalanceTable"></div></div>
+          </div>
+          <div class="card mt-16"><div class="card-header"><div><h2 class="card-title">Plan de trésorerie détaillé</h2><p class="card-sub">Décomposition des flux de fonctionnement, d’investissement et de financement</p></div></div><div id="planningCashTable"></div></div>
+        </div>
+
+        <!-- BP: Scénarios et sensibilité -->
+        <div class="subpanel" id="bptab-scenarios">
+          <div class="grid-3 mb-16" id="planningScenarioCards"></div>
+          <div class="grid-2">
+            <div class="card"><div class="card-header"><div><h2 class="card-title">Analyse de sensibilité</h2><p class="card-sub">Résultat net année 1 selon les variations des volumes et des coûts variables</p></div></div><div id="planningSensitivityTable"></div></div>
+            <div class="card"><div class="card-header"><div><h2 class="card-title">Seuil de rentabilité</h2><p class="card-sub">Charges fixes et amortissement année 1 rapportés à la marge sur coût variable</p></div></div><div id="planningBreakEven"></div></div>
           </div>
         </div>
       </section>
@@ -2410,6 +2494,54 @@
     };
   }
 
+  function defaultPlanningState() {
+    return {
+      assumptions: {
+        salesVolume: 0,
+        salesPrice: 0,
+        salesGrowthRate: 0,
+        priceGrowthRate: 0,
+        productionVolume: 0,
+        productionGrowthRate: 0,
+        variableCostUnit: 0,
+        variableCostGrowthRate: 0,
+        fixedCostsAnnual: 0,
+        fixedCostGrowthRate: 0,
+        otherInvestments: 0,
+        depreciationYears: 5,
+        taxRate: 0,
+        receivableDays: 30,
+        inventoryDays: 20,
+        payableDays: 15,
+        openingCash: 0,
+        openingReceivables: 0,
+        openingInventory: 0,
+        openingPayables: 0,
+        discountRate: 10
+      },
+      selectedScenario: 'central',
+      scenarios: {
+        pessimiste: { salesFactor: 0.8, productionFactor: 0.85, variableCostFactor: 1.15, fixedCostFactor: 1.05, investmentFactor: 1 },
+        central: { salesFactor: 1, productionFactor: 1, variableCostFactor: 1, fixedCostFactor: 1, investmentFactor: 1 },
+        optimiste: { salesFactor: 1.2, productionFactor: 1.15, variableCostFactor: 0.95, fixedCostFactor: 1, investmentFactor: 1 }
+      },
+      financing: []
+    };
+  }
+
+  function normalizePlanningState(input) {
+    const base = defaultPlanningState();
+    const source = isRecord(input) ? input : {};
+    const assumptions = isRecord(source.assumptions) ? source.assumptions : {};
+    const scenarios = isRecord(source.scenarios) ? source.scenarios : {};
+    return {
+      assumptions: { ...base.assumptions, ...assumptions },
+      selectedScenario: ['pessimiste', 'central', 'optimiste'].includes(source.selectedScenario) ? source.selectedScenario : 'central',
+      scenarios: Object.fromEntries(Object.keys(base.scenarios).map(key => [key, { ...base.scenarios[key], ...(isRecord(scenarios[key]) ? scenarios[key] : {}) }])),
+      financing: records(source.financing)
+    };
+  }
+
   function defaultState() {
     return {
       displayCurrency: 'BIF',
@@ -2429,6 +2561,7 @@
         produits: [],
         remuneration: []
       },
+      planning: defaultPlanningState(),
       caisse: [],
       stock: [],
       clients: [],
@@ -2477,6 +2610,7 @@
     if (!isRecord(input)) return base;
     const rates = isRecord(input.rates) ? input.rates : {};
     const businessPlan = isRecord(input.businessPlan) ? input.businessPlan : {};
+    const planning = isRecord(input.planning) ? input.planning : {};
     const commercial = isRecord(input.commercial) ? input.commercial : {};
     const projections = isRecord(input.projections) ? input.projections : {};
     const productionAnnual = Array.isArray(projections.productionAnnual) ? projections.productionAnnual : [];
@@ -2504,6 +2638,7 @@
         produits: records(businessPlan.produits),
         remuneration: records(businessPlan.remuneration)
       },
+      planning: normalizePlanningState(planning),
       caisse: records(input.caisse),
       stock: records(input.stock),
       clients: records(input.clients),
@@ -2685,6 +2820,193 @@
     return found;
   }
 
+  function planningRound(value) {
+    return Math.round((Number(value) || 0) * 100) / 100;
+  }
+
+  function planningValue(value) {
+    const number = Number(value);
+    return Number.isFinite(number) ? number : 0;
+  }
+
+  function planningInvestmentBreakdown(investmentFactor) {
+    const assumptions = state.planning.assumptions;
+    const factor = investmentFactor == null ? 1 : investmentFactor;
+    const equipment = state.businessPlan.equipements.reduce((sum, row) => sum + planningValue(row.qty) * planningValue(row.unitPrice), 0) * factor;
+    const products = state.businessPlan.produits.reduce((sum, row) => sum + planningValue(row.qty) * planningValue(row.unitPrice), 0) * factor;
+    const other = planningValue(assumptions.otherInvestments) * factor;
+    return {
+      equipment: planningRound(equipment),
+      products: planningRound(products),
+      other: planningRound(other),
+      depreciable: planningRound(equipment + other),
+      total: planningRound(equipment + products + other)
+    };
+  }
+
+  function planningInvestmentTotal(investmentFactor) {
+    return planningInvestmentBreakdown(investmentFactor).total;
+  }
+
+  function planningLoanYear(yearIndex) {
+    let interest = 0;
+    let principal = 0;
+    let outstanding = 0;
+    state.planning.financing.filter(loan => loan.type === 'Emprunt').forEach(loan => {
+      const amount = Math.max(0, planningValue(loan.amount));
+      const rate = Math.max(0, planningValue(loan.interestRate)) / 100;
+      const term = Math.max(1, Math.round(planningValue(loan.termYears) || 1));
+      const grace = Math.max(0, Math.min(term - 1, Math.round(planningValue(loan.graceYears) || 0)));
+      const repaymentYears = Math.max(1, term - grace);
+      const paidBefore = yearIndex <= grace ? 0 : Math.min(amount, (yearIndex - grace) * amount / repaymentYears);
+      const startOutstanding = Math.max(0, amount - paidBefore);
+      if (yearIndex < term) {
+        interest += startOutstanding * rate;
+        if (yearIndex >= grace) principal += amount / repaymentYears;
+      }
+      const paidAfter = yearIndex >= grace ? Math.min(amount, (yearIndex - grace + 1) * amount / repaymentYears) : 0;
+      outstanding += Math.max(0, amount - paidAfter);
+    });
+    return { interest: planningRound(interest), principal: planningRound(principal), outstanding: planningRound(outstanding) };
+  }
+
+  function computePlanningModel(scenarioName, overrides) {
+    const assumptions = state.planning.assumptions;
+    const scenarioKey = state.planning.scenarios[scenarioName] ? scenarioName : 'central';
+    const factors = { ...state.planning.scenarios[scenarioKey], ...(overrides || {}) };
+    const investmentBreakdown = planningInvestmentBreakdown(factors.investmentFactor);
+    const initialInvestment = investmentBreakdown.total;
+    const depreciableInvestment = investmentBreakdown.depreciable;
+    const productInvestment = investmentBreakdown.products;
+    const depreciationYears = Math.max(1, Math.round(planningValue(assumptions.depreciationYears) || 5));
+    const taxRate = Math.max(0, planningValue(assumptions.taxRate)) / 100;
+    const discountRate = Math.max(0, planningValue(assumptions.discountRate)) / 100;
+    const financing = state.planning.financing;
+    const financingTotal = planningRound(financing.reduce((sum, row) => sum + Math.max(0, planningValue(row.amount)), 0));
+    const nonLoanFinancingTotal = planningRound(financing.filter(row => row.type !== 'Emprunt').reduce((sum, row) => sum + Math.max(0, planningValue(row.amount)), 0));
+    const openingBfr = planningValue(assumptions.openingReceivables) + planningValue(assumptions.openingInventory) - planningValue(assumptions.openingPayables);
+    let previousBfr = openingBfr;
+    let previousCash = planningValue(assumptions.openingCash);
+    let previousEquity = planningValue(assumptions.openingCash) + planningValue(assumptions.openingReceivables) + planningValue(assumptions.openingInventory) - planningValue(assumptions.openingPayables);
+    let cumulativeDepreciation = 0;
+    const years = [];
+    for (let index = 0; index < 5; index += 1) {
+      const salesVolume = Math.max(0, planningValue(assumptions.salesVolume) * Math.pow(1 + planningValue(assumptions.salesGrowthRate) / 100, index) * factors.salesFactor);
+      const productionVolume = Math.max(0, planningValue(assumptions.productionVolume) * Math.pow(1 + planningValue(assumptions.productionGrowthRate) / 100, index) * factors.productionFactor);
+      const price = Math.max(0, planningValue(assumptions.salesPrice) * Math.pow(1 + planningValue(assumptions.priceGrowthRate) / 100, index));
+      const revenue = planningRound(salesVolume * price);
+      const variableCost = planningRound(salesVolume * planningValue(assumptions.variableCostUnit) * Math.pow(1 + planningValue(assumptions.variableCostGrowthRate) / 100, index) * factors.variableCostFactor);
+      const fixedCosts = planningRound(planningValue(assumptions.fixedCostsAnnual) * Math.pow(1 + planningValue(assumptions.fixedCostGrowthRate) / 100, index) * factors.fixedCostFactor);
+      const ebitda = planningRound(revenue - variableCost - fixedCosts);
+      const depreciation = index < depreciationYears
+        ? planningRound(index === depreciationYears - 1 ? depreciableInvestment - cumulativeDepreciation : depreciableInvestment / depreciationYears)
+        : 0;
+      cumulativeDepreciation += depreciation;
+      const operatingResult = planningRound(ebitda - depreciation);
+      const loan = planningLoanYear(index);
+      const taxableResult = planningRound(operatingResult - loan.interest);
+      const tax = planningRound(Math.max(0, taxableResult) * taxRate);
+      const netResult = planningRound(taxableResult - tax);
+      const receivables = planningRound(revenue * planningValue(assumptions.receivableDays) / 365);
+      const inventory = planningRound(variableCost * planningValue(assumptions.inventoryDays) / 365 + (index === 0 ? productInvestment : 0));
+      const payables = planningRound(variableCost * planningValue(assumptions.payableDays) / 365);
+      const bfr = planningRound(receivables + inventory - payables);
+      const deltaBfr = planningRound(bfr - previousBfr);
+      const investmentOutflow = index === 0 ? depreciableInvestment : 0;
+      const financingInflow = index === 0 ? financingTotal : 0;
+      const nonLoanFinancing = index === 0 ? nonLoanFinancingTotal : 0;
+      const netCashFlow = planningRound(netResult + depreciation - deltaBfr - investmentOutflow + financingInflow - loan.principal);
+      const cashBalance = planningRound(previousCash + netCashFlow);
+      const fixedAssetsNet = planningRound(Math.max(0, depreciableInvestment - cumulativeDepreciation));
+      const assets = planningRound(cashBalance + receivables + inventory + fixedAssetsNet);
+      const liabilities = planningRound(payables + loan.outstanding);
+      const equity = planningRound(previousEquity + netResult + nonLoanFinancing);
+      const balanceCheck = planningRound(assets - liabilities - equity);
+      const freeCashFlow = planningRound(netResult + depreciation - deltaBfr - investmentOutflow);
+      years.push({
+        year: index + 1,
+        salesVolume: planningRound(salesVolume),
+        productionVolume: planningRound(productionVolume),
+        price: planningRound(price),
+        revenue,
+        variableCost,
+        fixedCosts,
+        ebitda,
+        depreciation,
+        operatingResult,
+        interest: loan.interest,
+        taxableResult,
+        tax,
+        netResult,
+        receivables,
+        inventory,
+        payables,
+        bfr,
+        deltaBfr,
+        investmentOutflow,
+        financingInflow,
+        nonLoanFinancing,
+        loanPrincipal: loan.principal,
+        loanOutstanding: loan.outstanding,
+        netCashFlow,
+        cashBalance,
+        fixedAssetsNet,
+        assets,
+        liabilities,
+        equity,
+        balanceCheck,
+        freeCashFlow
+      });
+      previousBfr = bfr;
+      previousCash = cashBalance;
+      previousEquity = equity;
+    }
+    const npv = planningRound(years.reduce((sum, row) => sum + row.freeCashFlow / Math.pow(1 + discountRate, row.year - 1), 0));
+    const fundingNeed = planningRound(depreciableInvestment + Math.max(0, years[0].bfr) - planningValue(assumptions.openingCash));
+    const contributionPerUnit = planningRound(years[0].price - planningValue(assumptions.variableCostUnit) * factors.variableCostFactor);
+    const breakEvenFixedCosts = planningRound(years[0].fixedCosts + years[0].depreciation);
+    const breakEvenUnits = contributionPerUnit > 0 ? planningRound(breakEvenFixedCosts / contributionPerUnit) : null;
+    return {
+      scenario: scenarioKey,
+      factors,
+      years,
+      initialInvestment,
+      depreciableInvestment,
+      productInvestment,
+      financingTotal,
+      nonLoanFinancingTotal,
+      fundingNeed,
+      fundingGap: planningRound(fundingNeed - financingTotal),
+      npv,
+      breakEven: {
+        contributionPerUnit,
+        fixedCosts: breakEvenFixedCosts,
+        units: breakEvenUnits,
+        revenue: breakEvenUnits === null ? null : planningRound(breakEvenUnits * years[0].price)
+      }
+    };
+  }
+
+  function computePlanningScenarios() {
+    return ['pessimiste', 'central', 'optimiste'].map(name => computePlanningModel(name));
+  }
+
+  function computePlanningSensitivity() {
+    const salesDeltas = [-20, -10, 0, 10, 20];
+    const costDeltas = [-10, -5, 0, 5, 10];
+    return salesDeltas.map(salesDelta => ({
+      salesDelta,
+      values: costDeltas.map(costDelta => {
+        const model = computePlanningModel('central', { salesFactor: 1 + salesDelta / 100, variableCostFactor: 1 + costDelta / 100 });
+        return {
+          costDelta,
+          netResult: model.years[0].netResult,
+          cumulativeNetResult: planningRound(model.years.reduce((sum, row) => sum + row.netResult, 0))
+        };
+      })
+    }));
+  }
+
   function computeProjectionSummary() {
     const years = [];
     for (let y = 0; y < 5; y++) {
@@ -2774,7 +3096,7 @@
   const SUBTAB_LABELS = {
     commercial: { catalogue: 'Catalogue et prix', tiers: 'Clients et fournisseurs', sales: 'Ventes et remises', orders: 'Commandes', deliveries: 'Livraisons', invoices: 'Factures et reçus', analysis: 'Analyses commerciales' },
     group: { membres: 'Membres et contributions', projets: 'Projets et activités' },
-    bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations' },
+    bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations', assumptions: 'Hypothèses', financing: 'Financement et BFR', forecast: 'Prévisions 5 ans', scenarios: 'Scénarios et sensibilité' },
     caisse: { journal: 'Comptabilité', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets', pilotage: 'Données de pilotage' }
   };
 
@@ -4216,6 +4538,154 @@
     }
   }
 
+  const PLANNING_ASSUMPTION_FIELDS = {
+    planSalesVolume: 'salesVolume',
+    planSalesPrice: 'salesPrice',
+    planSalesGrowth: 'salesGrowthRate',
+    planPriceGrowth: 'priceGrowthRate',
+    planProductionVolume: 'productionVolume',
+    planProductionGrowth: 'productionGrowthRate',
+    planVariableCostUnit: 'variableCostUnit',
+    planVariableCostGrowth: 'variableCostGrowthRate',
+    planFixedCosts: 'fixedCostsAnnual',
+    planFixedCostGrowth: 'fixedCostGrowthRate',
+    planOtherInvestments: 'otherInvestments',
+    planDepreciationYears: 'depreciationYears',
+    planTaxRate: 'taxRate',
+    planDiscountRate: 'discountRate',
+    planReceivableDays: 'receivableDays',
+    planInventoryDays: 'inventoryDays',
+    planPayableDays: 'payableDays',
+    planOpeningCash: 'openingCash',
+    planOpeningReceivables: 'openingReceivables',
+    planOpeningInventory: 'openingInventory',
+    planOpeningPayables: 'openingPayables'
+  };
+
+  function planningField(id) {
+    const element = document.getElementById(id);
+    return element ? element.value : '';
+  }
+
+  function planningNumber(id) {
+    return planningValue(planningField(id));
+  }
+
+  function planningSet(id, value) {
+    const element = document.getElementById(id);
+    if (element) element.value = value == null ? '' : value;
+  }
+
+  function resetPlanningAssumptionsForm() {
+    const form = document.getElementById('planningAssumptionsForm');
+    if (form) form.reset();
+    Object.entries(PLANNING_ASSUMPTION_FIELDS).forEach(([id, key]) => planningSet(id, state.planning.assumptions[key]));
+    planningSet('planSelectedScenario', state.planning.selectedScenario);
+    renderPlanningScenarioFactors();
+  }
+
+  function planningKpi(label, value, foot, tone) {
+    return '<div class="kpi-card"><div class="kpi-label">' + esc(label) + '</div><div class="kpi-value ' + (tone || '') + '">' + value + '</div><div class="kpi-foot">' + esc(foot) + '</div></div>';
+  }
+
+  function planningTable(headers, rows) {
+    return '<div class="table-wrap"><table><thead><tr>' + headers.map(header => '<th>' + esc(header) + '</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
+  }
+
+  function planningYearHeaders(firstLabel) {
+    return [firstLabel, 'Année 1', 'Année 2', 'Année 3', 'Année 4', 'Année 5'];
+  }
+
+  function planningLineRow(label, model, key, sign) {
+    const direction = sign == null ? 1 : sign;
+    return '<tr><td><strong>' + esc(label) + '</strong></td>' + model.years.map(row => {
+      const value = planningRound(row[key] * direction);
+      return '<td class="num ' + (value < 0 ? 'neg' : '') + '">' + fmtMoney(value) + '</td>';
+    }).join('') + '</tr>';
+  }
+
+  function renderPlanningScenarioFactors() {
+    const labels = { salesFactor: 'Ventes', productionFactor: 'Production', variableCostFactor: 'Coûts variables', fixedCostFactor: 'Charges fixes', investmentFactor: 'Investissements' };
+    const scenarioLabels = { pessimiste: 'Pessimiste', central: 'Central', optimiste: 'Optimiste' };
+    document.getElementById('planningScenarioFactors').innerHTML = Object.keys(state.planning.scenarios).map(name => '<div class="card" style="padding:12px;"><strong>' + esc(scenarioLabels[name]) + '</strong>' + Object.entries(labels).map(([key, label]) => '<label class="card-sub" style="display:block;margin-top:6px;">' + esc(label) + ' <input type="number" step="0.01" data-plan-scenario="' + esc(name) + '" data-plan-factor="' + esc(key) + '" value="' + esc(state.planning.scenarios[name][key]) + '" aria-label="' + esc(scenarioLabels[name] + ' ' + label) + '"></label>').join('') + '</div>').join('');
+  }
+
+  function renderPlanningFunding(model) {
+    document.getElementById('planningFundingKpis').innerHTML = [
+      planningKpi('Investissements initiaux', fmtMoney(model.initialInvestment), 'Équipements + stocks + autres'),
+      planningKpi('BFR année 1', fmtMoney(model.years[0].bfr), 'Clients + stock - fournisseurs, stock initial inclus'),
+      planningKpi('Ressources levées', fmtMoney(model.financingTotal), state.planning.financing.length + ' ressource(s)'),
+      planningKpi('Besoin de financement', fmtMoney(model.fundingGap), model.fundingGap > 0 ? 'Reste à financer' : 'Capacité disponible', model.fundingGap > 0 ? 'neg' : 'pos')
+    ].join('');
+    const financing = state.planning.financing;
+    document.getElementById('planningFinancingList').innerHTML = financing.length ? financing.map(row => '<div class="management-row"><div><strong>' + esc(row.name) + '</strong><div class="card-sub">' + esc(row.type) + ' · ' + fmtMoney(row.amount) + (row.type === 'Emprunt' ? ' · ' + fmtNum(row.interestRate, 2) + ' % · ' + fmtNum(row.termYears, 0) + ' an(s), différé ' + fmtNum(row.graceYears, 0) : '') + '</div></div><button type="button" class="btn btn-danger btn-icon" data-delete-plan-financing="' + esc(row.id) + '" aria-label="Supprimer">✕</button></div>').join('') : '<div class="empty-state">Aucune ressource de financement enregistrée.</div>';
+    document.getElementById('planningBfrTable').innerHTML = planningTable(['Année', 'Clients', 'Stock', 'Fournisseurs', 'BFR', 'Variation'], model.years.map(row => '<tr><td><strong>Année ' + row.year + '</strong></td><td class="num">' + fmtMoney(row.receivables) + '</td><td class="num">' + fmtMoney(row.inventory) + '</td><td class="num">' + fmtMoney(row.payables) + '</td><td class="num"><strong>' + fmtMoney(row.bfr) + '</strong></td><td class="num ' + (row.deltaBfr > 0 ? 'neg' : 'pos') + '">' + fmtMoney(row.deltaBfr) + '</td></tr>'));
+  }
+
+  function renderPlanningForecast(model) {
+    document.getElementById('planningForecastKpis').innerHTML = [
+      planningKpi('Chiffre d’affaires année 1', fmtMoney(model.years[0].revenue), fmtNum(model.years[0].salesVolume, 2) + ' unité(s)'),
+      planningKpi('Résultat net année 1', fmtMoney(model.years[0].netResult), 'Après amortissement, intérêts et impôt', model.years[0].netResult >= 0 ? 'pos' : 'neg'),
+      planningKpi('VAN sur cinq ans', fmtMoney(model.npv), 'Flux libres actualisés'),
+      planningKpi('Seuil de rentabilité', model.breakEven.units === null ? '—' : fmtNum(model.breakEven.units, 2) + ' u.', model.breakEven.revenue === null ? 'Marge unitaire insuffisante' : fmtMoney(model.breakEven.revenue) + ' de CA')
+    ].join('');
+    document.getElementById('planningAnnualTable').innerHTML = planningTable(['Année', 'Production', 'Ventes', 'Chiffre d’affaires', 'Résultat net', 'Flux net', 'Trésorerie'], model.years.map(row => '<tr><td><strong>Année ' + row.year + '</strong></td><td class="num">' + fmtNum(row.productionVolume, 2) + '</td><td class="num">' + fmtNum(row.salesVolume, 2) + '</td><td class="num">' + fmtMoney(row.revenue) + '</td><td class="num ' + (row.netResult >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(row.netResult) + '</td><td class="num ' + (row.netCashFlow >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(row.netCashFlow) + '</td><td class="num ' + (row.cashBalance >= 0 ? 'pos' : 'neg') + '"><strong>' + fmtMoney(row.cashBalance) + '</strong></td></tr>'));
+    document.getElementById('planningIncomeTable').innerHTML = planningTable(planningYearHeaders('Compte de résultat'), [
+      planningLineRow('Chiffre d’affaires', model, 'revenue'),
+      planningLineRow('Coûts variables', model, 'variableCost', -1),
+      planningLineRow('Charges fixes', model, 'fixedCosts', -1),
+      planningLineRow('EBITDA', model, 'ebitda', 1, true),
+      planningLineRow('Amortissements', model, 'depreciation', -1),
+      planningLineRow('Résultat d’exploitation', model, 'operatingResult', 1, true),
+      planningLineRow('Intérêts d’emprunt', model, 'interest', -1),
+      planningLineRow('Impôt', model, 'tax', -1),
+      planningLineRow('Résultat net', model, 'netResult', 1, true)
+    ]);
+    document.getElementById('planningCashTable').innerHTML = planningTable(planningYearHeaders('Flux de trésorerie'), [
+      planningLineRow('Résultat net', model, 'netResult'),
+      planningLineRow('Amortissements réintégrés', model, 'depreciation'),
+      planningLineRow('Variation du BFR', model, 'deltaBfr', -1),
+      planningLineRow('Investissements', model, 'investmentOutflow', -1),
+      planningLineRow('Ressources financées', model, 'financingInflow'),
+      planningLineRow('Remboursements en capital', model, 'loanPrincipal', -1),
+      planningLineRow('Flux net de trésorerie', model, 'netCashFlow', 1, true),
+      planningLineRow('Trésorerie de clôture', model, 'cashBalance', 1, true)
+    ]);
+    document.getElementById('planningBalanceTable').innerHTML = planningTable(planningYearHeaders('Bilan prévisionnel'), [
+      planningLineRow('Trésorerie', model, 'cashBalance'),
+      planningLineRow('Clients', model, 'receivables'),
+      planningLineRow('Stocks', model, 'inventory'),
+      planningLineRow('Immobilisations nettes', model, 'fixedAssetsNet'),
+      planningLineRow('Total actif', model, 'assets', 1, true),
+      planningLineRow('Fournisseurs', model, 'payables'),
+      planningLineRow('Emprunts restants', model, 'loanOutstanding'),
+      planningLineRow('Total passif', model, 'liabilities'),
+      planningLineRow('Capitaux propres', model, 'equity'),
+      planningLineRow('Contrôle d’équilibre', model, 'balanceCheck')
+    ]);
+  }
+
+  function renderPlanningScenarios() {
+    const labels = { pessimiste: 'Pessimiste', central: 'Central', optimiste: 'Optimiste' };
+    document.getElementById('planningScenarioCards').innerHTML = computePlanningScenarios().map(model => '<div class="card"><div class="card-header"><div><h2 class="card-title">' + esc(labels[model.scenario]) + '</h2><p class="card-sub">Scénario ' + esc(model.scenario) + '</p></div>' + (model.scenario === state.planning.selectedScenario ? '<span class="badge badge-green">Actif</span>' : '') + '</div><p class="card-sub">CA cumulé : <strong>' + fmtMoney(model.years.reduce((sum, row) => sum + row.revenue, 0)) + '</strong></p><p class="card-sub">Résultat net cumulé : <strong class="' + (model.years.reduce((sum, row) => sum + row.netResult, 0) >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(model.years.reduce((sum, row) => sum + row.netResult, 0)) + '</strong></p><p class="card-sub">VAN : <strong>' + fmtMoney(model.npv) + '</strong></p><button type="button" class="btn btn-soft btn-sm" data-select-plan-scenario="' + esc(model.scenario) + '">Choisir ce scénario</button></div>').join('');
+    const sensitivity = computePlanningSensitivity();
+    const costDeltas = sensitivity[0].values.map(value => value.costDelta);
+    const headers = ['Volumes / Coûts variables', ...costDeltas.map(delta => (delta > 0 ? '+' : '') + delta + ' %')];
+    const rows = sensitivity.map(row => '<tr><td><strong>' + (row.salesDelta > 0 ? '+' : '') + row.salesDelta + ' % volumes</strong></td>' + row.values.map(value => '<td class="num ' + (value.netResult >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(value.netResult) + '</td>').join('') + '</tr>');
+    document.getElementById('planningSensitivityTable').innerHTML = planningTable(headers, rows);
+    const breakEven = computePlanningModel(state.planning.selectedScenario).breakEven;
+    document.getElementById('planningBreakEven').innerHTML = breakEven.units === null ? '<div class="empty-state">La marge sur coût variable est insuffisante pour atteindre un seuil de rentabilité.</div>' : '<div class="grid-2"><div class="kpi-card"><div class="kpi-label">Marge sur coût variable</div><div class="kpi-value">' + fmtMoney(breakEven.contributionPerUnit) + ' / unité</div></div><div class="kpi-card"><div class="kpi-label">Charges fixes + amortissement</div><div class="kpi-value">' + fmtMoney(breakEven.fixedCosts) + '</div></div><div class="kpi-card"><div class="kpi-label">Seuil en unités</div><div class="kpi-value pos">' + fmtNum(breakEven.units, 2) + '</div></div><div class="kpi-card"><div class="kpi-label">Seuil en chiffre d’affaires</div><div class="kpi-value pos">' + fmtMoney(breakEven.revenue) + '</div></div></div>';
+  }
+
+  function renderPlanning() {
+    const model = computePlanningModel(state.planning.selectedScenario);
+    planningSet('planSelectedScenario', state.planning.selectedScenario);
+    renderPlanningScenarioFactors();
+    renderPlanningFunding(model);
+    renderPlanningForecast(model);
+    renderPlanningScenarios();
+  }
+
   function renderBusinessPlan() {
     const bp = state.businessPlan;
     const eqTotal = bp.equipements.reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.unitPrice) || 0), 0);
@@ -4495,6 +4965,7 @@
     renderGroupe();
     renderPortfolio();
     renderBusinessPlan();
+    renderPlanning();
     renderCaisse();
     renderCommercial();
   }
@@ -5814,6 +6285,87 @@
     if (portfolioModalProjectId) editPortfolioProject(portfolioModalProjectId);
   });
 
+  document.getElementById('planningAssumptionsForm').addEventListener('submit', event => {
+    event.preventDefault();
+    Object.entries(PLANNING_ASSUMPTION_FIELDS).forEach(([id, key]) => {
+      state.planning.assumptions[key] = key === 'depreciationYears' ? Math.max(1, Math.round(planningNumber(id))) : planningNumber(id);
+    });
+    state.planning.selectedScenario = planningField('planSelectedScenario');
+    saveState(); renderAll();
+    showToast('Hypothèses de planification enregistrées', 'success');
+  });
+  document.getElementById('btnResetPlanningAssumptions').addEventListener('click', resetPlanningAssumptionsForm);
+  document.getElementById('planSelectedScenario').addEventListener('change', event => {
+    state.planning.selectedScenario = event.target.value;
+    saveState(); renderPlanning();
+  });
+  document.getElementById('planningScenarioFactors').addEventListener('change', event => {
+    const input = event.target.closest('[data-plan-scenario][data-plan-factor]');
+    if (!input) return;
+    const scenario = input.getAttribute('data-plan-scenario');
+    const factor = input.getAttribute('data-plan-factor');
+    if (!state.planning.scenarios[scenario]) return;
+    state.planning.scenarios[scenario][factor] = planningValue(input.value);
+    saveState(); renderPlanning();
+  });
+
+  document.getElementById('planningFinancingForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = planningField('planFinancingName').trim();
+    if (!name) return;
+    state.planning.financing.push({
+      id: uid('fin'),
+      name,
+      type: planningField('planFinancingType') || 'Apport en capital',
+      amount: Math.max(0, planningNumber('planFinancingAmount')),
+      interestRate: Math.max(0, planningNumber('planFinancingRate')),
+      termYears: Math.max(1, Math.round(planningNumber('planFinancingTerm') || 1)),
+      graceYears: Math.max(0, Math.round(planningNumber('planFinancingGrace') || 0))
+    });
+    event.target.reset();
+    planningSet('planFinancingType', 'Apport en capital');
+    planningSet('planFinancingRate', 0);
+    planningSet('planFinancingTerm', 5);
+    planningSet('planFinancingGrace', 0);
+    saveState(); renderAll();
+    showToast('Ressource de financement ajoutée', 'success');
+  });
+
+  document.addEventListener('click', event => {
+    const deleteFinancing = event.target.closest('[data-delete-plan-financing]');
+    if (deleteFinancing) {
+      const id = deleteFinancing.getAttribute('data-delete-plan-financing');
+      askConfirm('Supprimer cette ressource de financement ?', 'Les prévisions seront recalculées.', () => {
+        state.planning.financing = state.planning.financing.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Ressource supprimée', 'danger');
+      });
+      return;
+    }
+    const selectScenario = event.target.closest('[data-select-plan-scenario]');
+    if (selectScenario) {
+      state.planning.selectedScenario = selectScenario.getAttribute('data-select-plan-scenario');
+      saveState(); renderAll();
+      showToast('Scénario de travail modifié', 'success');
+    }
+  });
+
+  document.getElementById('btnSyncPlanningProjections').addEventListener('click', () => {
+    const model = computePlanningModel(state.planning.selectedScenario);
+    state.projections.productionAnnual = model.years.map(row => row.productionVolume);
+    state.projections.salesMonthly = model.years.map(row => Array(12).fill(planningRound(row.revenue / 12)));
+    state.projections.expensesMonthly = model.years.map(row => Array(12).fill(planningRound((row.variableCost + row.fixedCosts + row.depreciation + row.interest + row.tax) / 12)));
+    saveState(); renderAll();
+    showToast('Projections manuelles synchronisées avec le modèle', 'success');
+  });
+  document.getElementById('btnExportPlanningCsv').addEventListener('click', () => {
+    const model = computePlanningModel(state.planning.selectedScenario);
+    const lines = [['Année', 'Production', 'Ventes', 'Chiffre affaires', 'Coûts variables', 'Charges fixes', 'Amortissements', 'Intérêts', 'Impôt', 'Résultat net', 'BFR', 'Flux net', 'Trésorerie'].map(csvCell).join(';')];
+    model.years.forEach(row => lines.push([row.year, row.productionVolume, row.salesVolume, row.revenue, row.variableCost, row.fixedCosts, row.depreciation, row.interest, row.tax, row.netResult, row.bfr, row.netCashFlow, row.cashBalance].map(csvCell).join(';')));
+    downloadText('business_plan_5_ans.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('Business Plan exporté en CSV', 'success');
+  });
+  document.getElementById('btnPrintPlanning').addEventListener('click', () => window.print());
+
   // Export / Import / Print / Reset
   document.getElementById('btnExportJson').addEventListener('click', () => {
     downloadText('business_sauvegarde.json', JSON.stringify(state, null, 2), 'application/json');
@@ -5940,6 +6492,7 @@
   const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
+  resetPlanningAssumptionsForm();
   resetProjForm();
   commercialResetCategoryForm();
   commercialResetProductForm();
