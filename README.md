@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome pour suivre une activité financière hors ligne : marché, groupes et projets, business plan, caisse, stock et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : marché, groupes et projets, business plan, caisse, stock et projections sur cinq ans.
 
 ## Utilisation
 
@@ -33,6 +33,16 @@ La page d'accueil est `index.html`. Le fichier `.nojekyll` indique à GitHub Pag
 
 Après chaque mise à jour de `main`, vérifier que l'URL GitHub Pages du dépôt affiche l'application et non la documentation.
 
+## Installation sur téléphone
+
+L'application est une PWA avec un manifeste, des icônes SVG et maskable, des PNG 192/512 px et un service worker. Les fichiers sont dans `manifest.webmanifest`, `sw.js` et `icons/`.
+
+- Android / Chrome ou Edge : ouvrir l'URL HTTPS du site, puis menu ⋮ > Installer l'application ou Ajouter à l'écran d'accueil.
+- iPhone / Safari : ouvrir l'URL HTTPS du site, puis Partager > Sur l'écran d'accueil.
+- Le bouton **Installer** lance le prompt lorsque le navigateur le propose ; sinon, il affiche ces instructions.
+
+Après la première visite en ligne, l'application peut être ouverte hors ligne. Le service worker nécessite HTTPS ou localhost ; il ne s'active pas en ouvrant `index.html` via `file://`.
+
 ## Limite d'hébergement
 
-Le fichier fonctionne localement hors ligne. Si la page est hébergée sur un serveur, sa disponibilité hors ligne ou son installation comme application dépend également du cache du navigateur et d'un service worker, qui ne sont pas inclus dans ce dépôt.
+Le mode hors ligne et l'installation nécessitent une première visite via HTTPS (ou localhost). Les données restent locales et ne sont pas synchronisées entre appareils.
