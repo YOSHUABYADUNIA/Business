@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome et installable pour suivre une activité financière hors ligne : marché, groupes et projets, business plan, caisse, stock, pilotage financier et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : marché, module commercial, groupes et projets, business plan, caisse, stock, pilotage financier et projections sur cinq ans.
 
 ## Utilisation
 
@@ -46,13 +46,31 @@ Les graphiques couvrent l’évolution du chiffre d’affaires, les charges et l
 
 Les anciennes opérations sans catégorie restent visibles dans le journal avec le badge **À catégoriser**. Elles sont incluses dans la trésorerie, mais ne sont pas inventées comme ventes ou charges. Les clients, fournisseurs, créances, dettes et budgets peuvent être saisis dans **Comptabilité > Données de pilotage**.
 
+## Module commercial
+
+Le menu **Commercial** regroupe les sept espaces suivants :
+
+- **Catalogue et prix** : catégories, produits et services, fournisseurs associés, prix d’achat et de vente, disponibilité et historique des prix. Une entrée d’historique est créée à la mise en catalogue et à chaque changement de prix.
+- **Clients et fournisseurs** : répertoire partagé avec la comptabilité, avec coordonnées et modification des fiches.
+- **Ventes et remises** : enregistrement des ventes, promotions globales ou par produit, remises en pourcentage ou en montant, paiement partiel et journal des ventes.
+- **Commandes** : préparation des commandes, modification, conversion en vente et suivi de leur statut.
+- **Livraisons** : liaison avec une commande ou une vente, adresse, statut et confirmation de livraison.
+- **Factures et reçus** : génération automatique avec la vente, possibilité de générer ultérieurement une facture, aperçu imprimable et suivi du paiement.
+- **Analyses** : chiffre d’affaires net, coût des ventes, marge brute, taux de marge, remises, analyse par produit et analyse mensuelle selon le filtre de période.
+
+La marge brute est calculée ainsi : **total net après remise - quantité × coût d’achat unitaire**. Le taux de marge est la marge divisée par le total net. Les montants, coûts et marges sont conservés comme instantanés au moment de la vente afin de ne pas être modifiés rétroactivement par une évolution du catalogue.
+
+Une vente à crédit reste comptée dans le chiffre d’affaires commercial, mais ne crée pas d’encaissement en caisse. L’option **Créer l’encaissement en caisse** enregistre uniquement le montant réellement payé. La suppression d’une vente demande confirmation et retire aussi sa facture et son encaissement lié.
+
+Les ventes commerciales peuvent être exportées en CSV depuis le journal des ventes. Tous les documents et le catalogue sont inclus dans les sauvegardes JSON locales.
+
 ## Données et sauvegardes
 
 - Les données sont enregistrées dans le `localStorage` du navigateur utilisé.
 - Exporter régulièrement une sauvegarde JSON avec **Exporter JSON** et la conserver en lieu sûr.
 - **Importer JSON** demande une confirmation avant de remplacer les données actuelles.
 - La réinitialisation efface les données métier, mais conserve les taux de change actuels.
-- Les exports CSV du marché, du journal de caisse et de la clôture sont disponibles dans leurs sections respectives.
+- Les exports CSV du marché, des ventes commerciales, du journal de caisse et de la clôture sont disponibles dans leurs sections respectives.
 
 Le stockage local est propre au navigateur et à l'appareil. Il peut être effacé avec les données de navigation : une sauvegarde JSON externe est donc indispensable. L'application ne synchronise pas les données entre appareils et ne les chiffre pas.
 
