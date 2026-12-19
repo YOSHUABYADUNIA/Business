@@ -543,6 +543,7 @@
   .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .pos { color: var(--success); font-weight: 700; }
   .neg { color: var(--danger); font-weight: 700; }
+  .warn { color: var(--warning-text); font-weight: 700; }
 
   /* Badges */
   .badge {
@@ -921,6 +922,10 @@
   .notification-item { width: 100%; text-align: left; border: 0; background: transparent; color: var(--text); padding: 8px 0; cursor: pointer; }
   .notification-item + .notification-item { border-top: 1px solid var(--border); }
   .quick-actions { display: flex; gap: var(--space-sm); flex-wrap: wrap; margin: var(--space-lg) 0; }
+  .management-list { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
+  .management-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); padding: var(--space-sm) 0; border-bottom: 1px solid var(--border); }
+  .management-row:last-child { border-bottom: 0; }
+  .management-row small { color: var(--text-soft); }
   @media (max-width: 1080px) { .filter-bar { grid-template-columns: repeat(2, minmax(140px, 1fr)); } }
   @media (max-width: 600px) { .filter-bar { grid-template-columns: 1fr; } .notifications-panel { right: -40px; } }
 
@@ -1109,17 +1114,19 @@
           <button type="button" class="btn btn-soft btn-sm" data-quick-action="cash">+ Opération de caisse</button>
         </div>
         <div class="grid-4 mt-16" id="dashboardKpis"></div>
+        <div id="managementVisualizations" class="mt-16"></div>
 
         <div class="grid-2 mt-16">
           <div class="card">
             <div class="card-header">
               <div>
-                <h2 class="card-title">Projections sur 5 ans</h2>
-                <p class="card-sub">Comparaison annuelle : Ventes, Charges et Profits</p>
+                <h2 class="card-title">Projections sur 5 ans · estimées</h2>
+                <p class="card-sub">Projection non comptabilisée, distincte des indicateurs de réalisé</p>
               </div>
               <button type="button" class="btn btn-soft btn-sm" data-goto="caisse" data-subtab="projections">Ouvrir</button>
             </div>
             <div class="chart-box" id="dashboardChart"></div>
+            <p class="card-sub mt-8" id="dashboardChartNote"></p>
             <div class="chart-legend">
               <span><span class="legend-dot legend-sales"></span>Ventes</span>
               <span><span class="legend-dot legend-expenses"></span>Charges</span>
@@ -1320,6 +1327,14 @@
               <div class="form-group">
                 <label for="projSector">Secteur *</label>
                 <input type="text" id="projSector" placeholder="Ex : Agroalimentaire" required>
+              </div>
+              <div class="form-group">
+                <label for="projStatus">Statut *</label>
+                <select id="projStatus" required>
+                  <option value="Actif">Actif</option>
+                  <option value="En pause">En pause</option>
+                  <option value="Terminé">Terminé</option>
+                </select>
               </div>
               <div class="form-group full">
                 <label for="projMarket">Analyse du marché</label>
@@ -1546,6 +1561,7 @@
           <button type="button" class="subtab-btn" data-caisse-tab="stock">Stocks et approvisionnements</button>
           <button type="button" class="subtab-btn" data-caisse-tab="projections">Rapports et analyses</button>
           <button type="button" class="subtab-btn" data-caisse-tab="cloture">Clôture et budgets</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="pilotage">Données de pilotage</button>
         </div>
 
         <!-- Caisse: Journal -->
@@ -1568,6 +1584,26 @@
               <div class="form-group">
                 <label for="cNature">Nature de l'opération *</label>
                 <input type="text" id="cNature" placeholder="Ex : Vente journalière" required>
+              </div>
+              <div class="form-group">
+                <label for="cCategory">Catégorie *</label>
+                <select id="cCategory" data-options="categories" data-placeholder="Choisir une catégorie" required></select>
+              </div>
+              <div class="form-group">
+                <label for="cProject">Projet</label>
+                <select id="cProject" data-options="projects" data-placeholder="Projet (optionnel)"></select>
+              </div>
+              <div class="form-group">
+                <label for="cActivity">Activité</label>
+                <input type="text" id="cActivity" placeholder="Ex : Vente de maïs">
+              </div>
+              <div class="form-group">
+                <label for="cClient">Client</label>
+                <select id="cClient" data-options="clients" data-placeholder="Client (optionnel)"></select>
+              </div>
+              <div class="form-group">
+                <label for="cSupplier">Fournisseur</label>
+                <select id="cSupplier" data-options="suppliers" data-placeholder="Fournisseur (optionnel)"></select>
               </div>
               <div class="form-group">
                 <label for="cIn">Entrée</label>
@@ -1595,6 +1631,7 @@
                     <th>Date</th>
                     <th>N°</th>
                     <th>Nature de l'opération</th>
+                    <th>Catégorie / activité</th>
                     <th class="num">Entrée</th>
                     <th class="num">Sortie</th>
                     <th class="num">Solde</th>
@@ -1753,6 +1790,68 @@
             </div>
           </div>
         </div>
+
+        <div class="subpanel" id="ctab-pilotage">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Clients</h2></div>
+              <form class="form-grid management-form" data-entity="client">
+                <div class="form-group full"><label>Nom du client *</label><input name="name" aria-label="Nom du client" required></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter le client</button></div>
+              </form>
+              <div class="management-list" data-management-list="clients"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Fournisseurs</h2></div>
+              <form class="form-grid management-form" data-entity="supplier">
+                <div class="form-group full"><label>Nom du fournisseur *</label><input name="name" aria-label="Nom du fournisseur" required></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter le fournisseur</button></div>
+              </form>
+              <div class="management-list" data-management-list="suppliers"></div>
+            </div>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Créances clients</h2></div>
+              <form class="form-grid management-form" data-entity="receivable">
+                <div class="form-group"><label>Client *</label><select name="clientId" data-options="clients" data-placeholder="Client *" aria-label="Client de la créance" required></select></div>
+                <div class="form-group"><label>Projet</label><select name="projectId" data-options="projects" data-placeholder="Projet (optionnel)" aria-label="Projet de la créance"></select></div>
+                <div class="form-group"><label>Date *</label><input type="date" name="date" aria-label="Date de la créance" required></div>
+                <div class="form-group"><label>Échéance *</label><input type="date" name="dueDate" aria-label="Échéance de la créance" required></div>
+                <div class="form-group"><label>Montant *</label><input type="number" name="amount" min="0" step="any" aria-label="Montant de la créance" required></div>
+                <div class="form-group"><label>Déjà reçu</label><input type="number" name="paid" min="0" step="any" value="0" aria-label="Montant déjà reçu"></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter la créance</button></div>
+              </form>
+              <div class="management-list" data-management-list="receivables"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><h2 class="card-title">Dettes fournisseurs</h2></div>
+              <form class="form-grid management-form" data-entity="payable">
+                <div class="form-group"><label>Fournisseur *</label><select name="supplierId" data-options="suppliers" data-placeholder="Fournisseur *" aria-label="Fournisseur de la dette" required></select></div>
+                <div class="form-group"><label>Projet</label><select name="projectId" data-options="projects" data-placeholder="Projet (optionnel)" aria-label="Projet de la dette"></select></div>
+                <div class="form-group"><label>Date *</label><input type="date" name="date" aria-label="Date de la dette" required></div>
+                <div class="form-group"><label>Échéance *</label><input type="date" name="dueDate" aria-label="Échéance de la dette" required></div>
+                <div class="form-group"><label>Montant *</label><input type="number" name="amount" min="0" step="any" aria-label="Montant de la dette" required></div>
+                <div class="form-group"><label>Déjà payé</label><input type="number" name="paid" min="0" step="any" value="0" aria-label="Montant déjà payé"></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter la dette</button></div>
+              </form>
+              <div class="management-list" data-management-list="payables"></div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header"><h2 class="card-title">Budgets par catégorie</h2></div>
+            <form class="form-grid management-form" data-entity="budget">
+              <div class="form-group"><label>Catégorie *</label><select name="category" data-options="categories" data-placeholder="Catégorie *" aria-label="Catégorie du budget" required></select></div>
+              <div class="form-group"><label>Projet</label><select name="projectId" data-options="projects" data-placeholder="Projet (optionnel)" aria-label="Projet du budget"></select></div>
+              <div class="form-group"><label>Mois *</label><input type="month" name="period" aria-label="Mois du budget" required></div>
+              <div class="form-group"><label>Montant budgétaire *</label><input type="number" name="amount" min="0" step="any" aria-label="Montant budgétaire" required></div>
+              <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter le budget</button></div>
+            </form>
+            <div class="management-list" data-management-list="budgets"></div>
+          </div>
+        </div>
       </section>
     </main>
   </div>
@@ -1877,6 +1976,8 @@
 
   const STORAGE_KEY = 'business_pwa_data_v2';
   const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
+  const CATEGORIES = ['Ventes', 'Achats', 'Salaires', 'Loyer', 'Transport', 'Équipement', 'Contributions', 'Autres'];
+  const OPERATING_EXPENSE_CATEGORIES = ['Achats', 'Salaires', 'Loyer', 'Transport', 'Autres'];
   const THEME_KEY = 'business_theme';
   const themeMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
 
@@ -1939,6 +2040,11 @@
       },
       caisse: [],
       stock: [],
+      clients: [],
+      suppliers: [],
+      receivables: [],
+      payables: [],
+      budgets: [],
       projections: {
         productionAnnual: [0, 0, 0, 0, 0],
         salesMonthly: makeZeroMatrix(),
@@ -2007,6 +2113,11 @@
       },
       caisse: records(input.caisse),
       stock: records(input.stock),
+      clients: records(input.clients),
+      suppliers: records(input.suppliers),
+      receivables: records(input.receivables),
+      payables: records(input.payables),
+      budgets: records(input.budgets),
       projections: {
         productionAnnual: Array.from({ length: 5 }, (_, index) => Math.max(0, finiteNumber(productionAnnual[index], 0))),
         salesMonthly: normalizeMatrix(projections.salesMonthly),
@@ -2258,7 +2369,7 @@
   const SUBTAB_LABELS = {
     group: { membres: 'Membres et contributions', projets: 'Projets et activités' },
     bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations' },
-    caisse: { journal: 'Comptabilité', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets' }
+    caisse: { journal: 'Comptabilité', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets', pilotage: 'Données de pilotage' }
   };
 
   function renderBreadcrumbs() {
@@ -2353,6 +2464,77 @@
     document.getElementById('filterPeriod').value = uiFilters.period;
   }
 
+  function allProjects() {
+    return state.groups.flatMap(group => group.projects.map(project => ({
+      ...project,
+      groupName: group.name,
+      label: project.name + ' (' + group.name + ')'
+    })));
+  }
+
+  function fillSelectOptions(select, items, placeholder, labelKey) {
+    const current = select.value;
+    select.innerHTML = `<option value="">${esc(placeholder)}</option>` + items.map(item => `<option value="${esc(item.id)}">${esc(item[labelKey] || item.name || item.label || '')}</option>`).join('');
+    if (items.some(item => String(item.id) === current)) select.value = current;
+  }
+
+  function renderManagementOptions() {
+    document.querySelectorAll('[data-options]').forEach(select => {
+      const type = select.getAttribute('data-options');
+      const placeholder = select.getAttribute('data-placeholder') || 'Sélectionner...';
+      if (type === 'categories') {
+        const current = select.value;
+        select.innerHTML = `<option value="">${esc(placeholder)}</option>` + CATEGORIES.map(category => `<option value="${esc(category)}">${esc(category)}</option>`).join('');
+        if (CATEGORIES.includes(current)) select.value = current;
+      } else {
+        const items = type === 'projects' ? allProjects() : state[type] || [];
+        fillSelectOptions(select, items, placeholder, type === 'projects' ? 'label' : 'name');
+      }
+    });
+  }
+
+  function outstanding(row) {
+    return Math.max(0, (Number(row.amount) || 0) - (Number(row.paid) || 0));
+  }
+
+  function monthKey(value) {
+    if (!value) return '';
+    const date = new Date(value + 'T00:00:00');
+    if (Number.isNaN(date.getTime())) return '';
+    return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+  }
+
+  function budgetActual(budget) {
+    const isRevenue = budget.category === 'Ventes';
+    return state.caisse
+      .filter(row => row.category === budget.category && monthKey(row.date) === budget.period && (!budget.projectId || row.projectId === budget.projectId))
+      .reduce((sum, row) => sum + (isRevenue ? (Number(row.entry) || 0) : (Number(row.exit) || 0)), 0);
+  }
+
+  function managementRowLabel(key, row) {
+    if (key === 'clients' || key === 'suppliers') return row.name || 'Sans nom';
+    if (key === 'receivables') {
+      const client = state.clients.find(item => item.id === row.clientId);
+      return (client ? client.name : 'Client') + ' · ' + fmtMoney(outstanding(row)) + ' · échéance ' + (row.dueDate || '—');
+    }
+    if (key === 'payables') {
+      const supplier = state.suppliers.find(item => item.id === row.supplierId);
+      return (supplier ? supplier.name : 'Fournisseur') + ' · ' + fmtMoney(outstanding(row)) + ' · échéance ' + (row.dueDate || '—');
+    }
+    if (key === 'budgets') return row.category + ' · ' + row.period + ' · budget ' + fmtMoney(row.amount) + ' · réalisé ' + fmtMoney(budgetActual(row));
+    return row.name || row.id || '';
+  }
+
+  function renderManagementLists() {
+    document.querySelectorAll('[data-management-list]').forEach(list => {
+      const key = list.getAttribute('data-management-list');
+      const rows = state[key] || [];
+      list.innerHTML = rows.length
+        ? rows.map(row => `<div class="management-row"><div><strong>${esc(managementRowLabel(key, row))}</strong></div><button type="button" class="btn btn-danger btn-icon" data-delete-management="${esc(key)}" data-id="${esc(row.id)}" aria-label="Supprimer">✕</button></div>`).join('')
+        : '<div class="empty-state">Aucune donnée enregistrée.</div>';
+    });
+  }
+
   function getNotifications() {
     const notes = [];
     const balance = filteredCash().reduce((sum, r) => sum + (Number(r.entry) || 0) - (Number(r.exit) || 0), 0);
@@ -2443,6 +2625,186 @@
     showToast('Résultat ouvert : ' + item.label, 'success');
   }
 
+  function isSale(row) {
+    return row.category === 'Ventes' && (Number(row.entry) || 0) > 0;
+  }
+
+  function isOperatingExpense(row) {
+    return OPERATING_EXPENSE_CATEGORIES.includes(row.category) && (Number(row.exit) || 0) > 0;
+  }
+
+  function isInvestment(row) {
+    return row.category === 'Équipement' && (Number(row.exit) || 0) > 0;
+  }
+
+  function isUnclassified(row) {
+    return !row.category && ((Number(row.entry) || 0) !== 0 || (Number(row.exit) || 0) !== 0);
+  }
+
+  function computeManagementData() {
+    const cash = filteredCash();
+    const stockRows = filteredStock();
+    const projects = allProjects();
+    const revenue = cash.filter(isSale).reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
+    const operatingExpenses = cash.filter(isOperatingExpense).reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
+    const totalExpenses = cash
+      .filter(row => row.category && (Number(row.exit) || 0) > 0)
+      .reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
+    const investmentRows = cash.filter(isInvestment);
+    const investments = investmentRows.reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
+    const bpCapital = state.businessPlan.equipements.reduce((sum, row) => sum + (Number(row.qty) || 0) * (Number(row.unitPrice) || 0), 0)
+      + state.businessPlan.produits.reduce((sum, row) => sum + (Number(row.qty) || 0) * (Number(row.unitPrice) || 0), 0);
+    const stockValue = stockRows.reduce((sum, row) => {
+      const finalQty = (Number(row.initial) || 0) + (Number(row.bought) || 0) - (Number(row.sold) || 0);
+      return sum + Math.max(0, finalQty) * (Number(row.buyUnit) || 0);
+    }, 0);
+    const netResult = revenue - operatingExpenses;
+    const receivablesOutstanding = state.receivables.reduce((sum, row) => sum + outstanding(row), 0);
+    const payablesOutstanding = state.payables.reduce((sum, row) => sum + outstanding(row), 0);
+    const today = todayInputValue();
+    const isOverdue = row => outstanding(row) > 0 && row.dueDate && row.dueDate < today;
+    return {
+      cash,
+      revenue,
+      totalExpenses,
+      operatingExpenses,
+      netResult,
+      cashBalance: cash.reduce((sum, row) => sum + (Number(row.entry) || 0) - (Number(row.exit) || 0), 0),
+      capitalInvested: investmentRows.length ? investments : bpCapital,
+      capitalIsReal: investmentRows.length > 0,
+      receivables: state.receivables,
+      payables: state.payables,
+      receivablesOutstanding,
+      payablesOutstanding,
+      receivablesOverdue: state.receivables.filter(isOverdue).length,
+      payablesOverdue: state.payables.filter(isOverdue).length,
+      stockValue,
+      stockRows,
+      projects,
+      activeProjects: projects.filter(project => !project.status || project.status === 'Actif').length,
+      margin: revenue > 0 ? (netResult / revenue) * 100 : null,
+      unclassified: cash.filter(isUnclassified).length
+    };
+  }
+
+  function compactNumber(value) {
+    const absolute = Math.abs(value);
+    if (absolute >= 1e6) return (value / 1e6).toFixed(1) + 'M';
+    if (absolute >= 1e3) return (value / 1e3).toFixed(0) + 'k';
+    return fmtNum(value, 0);
+  }
+
+  function recentMonths(count) {
+    const now = new Date();
+    return Array.from({ length: count }, (_, index) => {
+      const date = new Date(now.getFullYear(), now.getMonth() - (count - 1 - index), 1);
+      return {
+        key: date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0'),
+        label: MONTHS[date.getMonth()] + ' ' + String(date.getFullYear()).slice(-2)
+      };
+    });
+  }
+
+  function managementBarChart(labels, series, title) {
+    if (!labels.length) return '<div class="empty-state">Aucune donnée réalisée pour cette période.</div>';
+    const values = series.flatMap(item => item.values);
+    const maxValue = Math.max(1, ...values.map(value => Math.max(0, Number(value) || 0)));
+    const minValue = Math.min(0, ...values.map(value => Number(value) || 0));
+    const span = maxValue - minValue || 1;
+    const W = 600, H = 230, padL = 52, padR = 12, padT = 16, padB = 38;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const zeroY = padT + (maxValue / span) * plotH;
+    const groupW = plotW / labels.length;
+    const barW = Math.max(2, Math.min(20, (groupW - 12) / series.length));
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
+    for (let index = 0; index <= 4; index++) {
+      const y = padT + (plotH / 4) * index;
+      const value = maxValue - (span / 4) * index;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" style="stroke:var(--border)" stroke-width="1"/>`;
+      svg += `<text x="${padL - 7}" y="${y + 4}" text-anchor="end" font-size="10" style="fill:var(--text-soft)">${esc(compactNumber(value))}</text>`;
+    }
+    svg += `<line x1="${padL}" y1="${zeroY}" x2="${W - padR}" y2="${zeroY}" style="stroke:var(--border-strong)" stroke-width="1.2"/>`;
+    labels.forEach((label, labelIndex) => {
+      const center = padL + groupW * labelIndex + groupW / 2;
+      const totalWidth = barW * series.length + 4 * (series.length - 1);
+      series.forEach((item, seriesIndex) => {
+        const value = Number(item.values[labelIndex]) || 0;
+        const height = (Math.abs(value) / span) * plotH;
+        const x = center - totalWidth / 2 + seriesIndex * (barW + 4);
+        const y = value >= 0 ? zeroY - height : zeroY;
+        svg += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(1, height)}" rx="3" style="fill:${item.color}"><title>${esc(item.name + ' · ' + label + ' : ' + fmtNum(value, 0))}</title></rect>`;
+      });
+      svg += `<text x="${center}" y="${H - 12}" text-anchor="middle" font-size="10" style="fill:var(--text)">${esc(label)}</text>`;
+    });
+    return svg + '</svg>';
+  }
+
+  function performanceTable(rows, label) {
+    if (!rows.length) return '<div class="empty-state">Aucune activité réalisée pour le moment.</div>';
+    return `<div class="table-wrap"><table><thead><tr><th>${esc(label)}</th><th class="num">CA</th><th class="num">Charges</th><th class="num">Résultat</th><th class="num">Marge</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${esc(row.name)}</strong></td><td class="num">${fmtMoney(row.revenue)}</td><td class="num">${fmtMoney(row.expenses)}</td><td class="num ${row.result >= 0 ? 'pos' : 'neg'}">${fmtMoney(row.result)}</td><td class="num">${row.margin === null ? '—' : fmtNum(row.margin, 1) + ' %'}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+
+  function managementCard(title, subtitle, badge, badgeClass, content) {
+    return `<div class="card"><div class="card-header"><div><h2 class="card-title">${esc(title)}</h2><p class="card-sub">${esc(subtitle)}</p></div><span class="badge ${badgeClass}">${esc(badge)}</span></div>${content}</div>`;
+  }
+
+  function renderManagementVisualizations(data) {
+    const cash = data.cash;
+    const months = recentMonths(6);
+    const monthly = (predicate, key) => months.map(month => cash
+      .filter(row => monthKey(row.date) === month.key && predicate(row))
+      .reduce((sum, row) => sum + (Number(row[key]) || 0), 0));
+    const revenueValues = monthly(isSale, 'entry');
+    const expenseValues = monthly(isOperatingExpense, 'exit');
+    const netValues = revenueValues.map((value, index) => value - expenseValues[index]);
+    const entryValues = monthly(() => true, 'entry');
+    const exitValues = monthly(() => true, 'exit');
+    const cashNetValues = entryValues.map((value, index) => value - exitValues[index]);
+    const categoryTotals = {};
+    cash.filter(row => (Number(row.exit) || 0) > 0).forEach(row => {
+      const category = row.category || 'Non catégorisé';
+      categoryTotals[category] = (categoryTotals[category] || 0) + (Number(row.exit) || 0);
+    });
+    const categoryLabels = Object.keys(categoryTotals);
+    const budgets = state.budgets;
+    const projectRows = allProjects().map(project => {
+      const rows = cash.filter(row => row.projectId === project.id);
+      const revenue = rows.filter(isSale).reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
+      const expenses = rows.filter(isOperatingExpense).reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
+      return { name: project.name, revenue, expenses, result: revenue - expenses, margin: revenue > 0 ? ((revenue - expenses) / revenue) * 100 : null };
+    });
+    const unassignedRows = cash.filter(row => !row.projectId);
+    if (unassignedRows.length) {
+      const revenue = unassignedRows.filter(isSale).reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
+      const expenses = unassignedRows.filter(isOperatingExpense).reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
+      projectRows.push({ name: 'Non affecté', revenue, expenses, result: revenue - expenses, margin: revenue > 0 ? ((revenue - expenses) / revenue) * 100 : null });
+    }
+    const activityRows = [...new Set(cash.map(row => row.activity || 'Non affectée'))].map(activity => {
+      const rows = cash.filter(row => (row.activity || 'Non affectée') === activity);
+      const revenue = rows.filter(isSale).reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
+      const expenses = rows.filter(isOperatingExpense).reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
+      return { name: activity, revenue, expenses, result: revenue - expenses, margin: revenue > 0 ? ((revenue - expenses) / revenue) * 100 : null };
+    });
+    let html = '';
+    if (data.unclassified) {
+      html += `<div class="alert alert-warning mb-16"><div><strong>${data.unclassified} mouvement(s) sans catégorie.</strong><div class="card-sub">Ils restent dans la trésorerie, mais ne sont pas comptés comme ventes ou charges d'exploitation.</div></div><button type="button" class="btn btn-secondary btn-sm" data-goto="caisse" data-subtab="journal">Catégoriser</button></div>`;
+    }
+    html += `<div class="grid-2">`;
+    html += managementCard('Évolution du chiffre d’affaires', 'Ventes catégorisées · réalisé', 'Comptabilisé', 'badge-green', `<div class="chart-box">${managementBarChart(months.map(month => month.label), [{ name: 'Chiffre d’affaires', values: revenueValues, color: 'var(--chart-sales)' }], 'Évolution du chiffre d’affaires')}</div>`);
+    html += managementCard('Charges et résultat net', 'Charges d’exploitation et résultat · réalisé', 'Comptabilisé', 'badge-green', `<div class="chart-box">${managementBarChart(months.map(month => month.label), [{ name: 'Charges', values: expenseValues, color: 'var(--chart-expenses)' }, { name: 'Résultat net', values: netValues, color: 'var(--chart-profit)' }], 'Charges et résultat net')}</div>`);
+    html += managementCard('Répartition des dépenses', 'Sorties de caisse par catégorie', 'Réalisé', 'badge-blue', `<div class="chart-box">${managementBarChart(categoryLabels, [{ name: 'Dépenses', values: categoryLabels.map(category => categoryTotals[category]), color: 'var(--chart-expenses)' }], 'Répartition des dépenses')}</div>`);
+    html += managementCard('Budget / réalisé', 'Comparaison mensuelle par catégorie', 'Suivi', 'badge-blue', budgets.length
+      ? `<div class="chart-box">${managementBarChart(budgets.map(budget => budget.category + ' · ' + budget.period), [{ name: 'Budget', values: budgets.map(budget => Number(budget.amount) || 0), color: 'var(--chart-expenses)' }, { name: 'Réalisé', values: budgets.map(budgetActual), color: 'var(--chart-sales)' }], 'Budget et réalisé')}</div>`
+      : '<div class="empty-state">Ajoutez des budgets dans <button type="button" class="breadcrumb-link" data-goto="caisse" data-subtab="pilotage">Données de pilotage</button>.</div>');
+    html += '</div>';
+    html += `<div class="grid-2 mt-16">`;
+    html += managementCard('Flux de trésorerie', 'Entrées, sorties et flux net · réalisé', 'Comptabilisé', 'badge-green', `<div class="chart-box">${managementBarChart(months.map(month => month.label), [{ name: 'Entrées', values: entryValues, color: 'var(--chart-sales)' }, { name: 'Sorties', values: exitValues, color: 'var(--chart-expenses)' }, { name: 'Flux net', values: cashNetValues, color: 'var(--chart-profit)' }], 'Flux de trésorerie')}</div>`);
+    html += managementCard('Rentabilité par activité', 'Chiffre d’affaires, charges et marge par activité', 'Réalisé', 'badge-blue', performanceTable(activityRows, 'Activité'));
+    html += '</div>';
+    html += managementCard('Performance par projet', 'Réalisé par projet rattaché aux opérations', 'Suivi', 'badge-blue', performanceTable(projectRows, 'Projet'));
+    return html;
+  }
+
   function renderDashboard() {
     const { usdToBif, usdToCdf, cdfToBif } = getRates();
     document.getElementById('fxDateLabel').textContent = 'Référence : ' + state.rates.date + ' (modifiable hors ligne)';
@@ -2465,52 +2827,32 @@
     `;
     updateConverter();
 
-    // Cash balance
-    const cashRows = filteredCash();
-    const stockRows = filteredStock();
-    const totalIn = cashRows.reduce((s, r) => s + (Number(r.entry) || 0), 0);
-    const totalOut = cashRows.reduce((s, r) => s + (Number(r.exit) || 0), 0);
-    const balance = totalIn - totalOut;
-
-    // Stock value at purchase price
-    const stockValue = stockRows.reduce((s, r) => {
-      const total = (Number(r.initial) || 0) + (Number(r.bought) || 0);
-      const finalQty = total - (Number(r.sold) || 0);
-      return s + Math.max(0, finalQty) * (Number(r.buyUnit) || 0);
-    }, 0);
-
-    // BP total
-    const eqTotal = state.businessPlan.equipements.reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.unitPrice) || 0), 0);
-    const prTotal = state.businessPlan.produits.reduce((s, r) => s + (Number(r.qty) || 0) * (Number(r.unitPrice) || 0), 0);
-    const grp = getActiveGroup();
-    const grpMemberCount = grp ? grp.members.length : 0;
-    const grpLabel = grp ? esc(grp.name) : 'Aucun groupe créé';
-
-    document.getElementById('dashboardKpis').innerHTML = `
+    const managementData = computeManagementData();
+    const kpis = [
+      { label: 'Chiffre d’affaires', value: fmtMoney(managementData.revenue), foot: 'Comptabilisé · ventes catégorisées', tone: 'pos' },
+      { label: 'Dépenses totales', value: fmtMoney(managementData.totalExpenses), foot: 'Comptabilisé · sorties catégorisées', tone: 'neg' },
+      { label: 'Résultat net', value: fmtMoney(managementData.netResult), foot: 'CA - charges d’exploitation · hors investissements', tone: managementData.netResult >= 0 ? 'pos' : 'neg' },
+      { label: 'Trésorerie disponible', value: fmtMoney(managementData.cashBalance), foot: `Comptabilisé · ${managementData.cash.length} mouvement(s)`, tone: managementData.cashBalance >= 0 ? 'pos' : 'neg' },
+      { label: 'Capital investi', value: fmtMoney(managementData.capitalInvested), foot: managementData.capitalIsReal ? 'Comptabilisé · équipements payés' : 'Estimé · Business Plan, non comptabilisé', tone: '' },
+      { label: 'Créances clients', value: fmtMoney(managementData.receivablesOutstanding), foot: `Suivi · ${managementData.receivables.length} créance(s), ${managementData.receivablesOverdue} en retard`, tone: managementData.receivablesOutstanding > 0 ? 'warn' : '' },
+      { label: 'Dettes fournisseurs', value: fmtMoney(managementData.payablesOutstanding), foot: `Suivi · ${managementData.payables.length} dette(s), ${managementData.payablesOverdue} en retard`, tone: managementData.payablesOutstanding > 0 ? 'neg' : '' },
+      { label: 'Valeur du stock', value: fmtMoney(managementData.stockValue), foot: `Estimé · ${managementData.stockRows.length} fiche(s) au coût d’achat`, tone: '' },
+      { label: 'Projets actifs', value: fmtNum(managementData.activeProjects, 0), foot: `Suivi · ${managementData.projects.length} projet(s) au total`, tone: '' },
+      { label: 'Taux de rentabilité', value: managementData.margin === null ? '—' : fmtNum(managementData.margin, 1) + ' %', foot: 'Calculé · résultat net / chiffre d’affaires', tone: managementData.margin !== null && managementData.margin >= 0 ? 'pos' : 'neg' }
+    ];
+    document.getElementById('dashboardKpis').innerHTML = kpis.map(kpi => `
       <div class="kpi-card">
-        <div class="kpi-label">Solde de caisse</div>
-        <div class="kpi-value ${balance >= 0 ? 'pos' : 'neg'}">${fmtMoney(balance)}</div>
-        <div class="kpi-foot">${cashRows.length} opération(s) affichée(s)</div>
+        <div class="kpi-label">${esc(kpi.label)}</div>
+        <div class="kpi-value ${kpi.tone}">${kpi.value}</div>
+        <div class="kpi-foot">${esc(kpi.foot)}</div>
       </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Valeur du stock</div>
-        <div class="kpi-value">${fmtMoney(stockValue)}</div>
-        <div class="kpi-foot">${stockRows.length} fiche(s) affichée(s)</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Investissements BP</div>
-        <div class="kpi-value">${fmtMoney(eqTotal + prTotal)}</div>
-        <div class="kpi-foot">Équipements + Produits</div>
-      </div>
-      <div class="kpi-card">
-        <div class="kpi-label">Groupe actif</div>
-        <div class="kpi-value">${grpMemberCount} membre(s)</div>
-        <div class="kpi-foot">${grpLabel}</div>
-      </div>
-    `;
+    `).join('');
 
+    document.getElementById('managementVisualizations').innerHTML = renderManagementVisualizations(managementData);
+    document.getElementById('dashboardChartNote').textContent = 'Projection à 5 ans · estimations non comptabilisées, distinctes du réalisé ci-dessus.';
     renderBarChartSvg('dashboardChart');
 
+    const grp = getActiveGroup();
     const projSummary = computeProjectionSummary();
     const profit5 = projSummary.reduce((a, r) => a + r.profit, 0);
     document.getElementById('dashboardSummaryList').innerHTML = `
@@ -2527,7 +2869,7 @@
         <button type="button" class="btn btn-soft btn-sm" data-goto="plan">Ouvrir</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--primary-soft);">
-        <div><strong>Profit cumulé prévu (5 ans)</strong><div style="font-size:0.86rem;font-weight:700;color:var(--primary-text);">${fmtMoney(profit5)}</div></div>
+        <div><strong>Projection de profit (5 ans)</strong><div style="font-size:0.86rem;font-weight:700;color:var(--primary-text);">${fmtMoney(profit5)}</div><div style="font-size:0.75rem;color:var(--text-soft);">Estimations non comptabilisées</div></div>
         <button type="button" class="btn btn-primary btn-sm" data-goto="caisse" data-subtab="cloture">Clôture</button>
       </div>
     `;
@@ -2652,6 +2994,7 @@
             <div>
               <h3 style="margin:0;font-size:1rem;">${esc(p.name)}</h3>
               <span class="badge badge-teal" style="margin-top:4px;">${esc(p.sector)}</span>
+              <span class="badge ${p.status === 'Terminé' ? 'badge-slate' : (p.status === 'En pause' ? 'badge-amber' : 'badge-green')}" style="margin-top:4px;">${esc(p.status || 'Actif')}</span>
             </div>
             <div style="display:flex;gap:4px;" class="no-print">
               <button type="button" class="btn btn-secondary btn-icon" data-edit-proj="${esc(p.id)}" title="Modifier">✎</button>
@@ -2761,7 +3104,7 @@
     let running = 0, sumIn = 0, sumOut = 0;
     const ctb = document.getElementById('cashTableBody');
     if (!sortedCash.length) {
-      ctb.innerHTML = '<tr><td colspan="7" class="empty-state">Aucune opération de caisse enregistrée.</td></tr>';
+      ctb.innerHTML = '<tr><td colspan="8" class="empty-state">Aucune opération de caisse enregistrée.</td></tr>';
     } else {
       ctb.innerHTML = sortedCash.map(r => {
         const entry = Number(r.entry) || 0;
@@ -2773,6 +3116,7 @@
             <td>${esc(r.date)}</td>
             <td><span class="badge badge-slate">${esc(r.num)}</span></td>
             <td><strong>${esc(r.nature)}</strong></td>
+            <td><span class="badge ${r.category ? 'badge-green' : 'badge-amber'}">${esc(r.category || 'À catégoriser')}</span>${r.activity ? `<div class="card-sub">${esc(r.activity)}</div>` : ''}</td>
             <td class="num pos">${entry ? fmtMoney(entry) : '—'}</td>
             <td class="num neg">${exit ? fmtMoney(exit) : '—'}</td>
             <td class="num ${running >= 0 ? 'pos' : 'neg'}"><strong>${fmtMoney(running)}</strong></td>
@@ -2786,7 +3130,7 @@
     }
     document.getElementById('cashTableFoot').innerHTML = `
       <tr>
-        <td colspan="3">Totaux &amp; Solde actuel</td>
+        <td colspan="4">Totaux &amp; Solde actuel</td>
         <td class="num pos">${fmtMoney(sumIn)}</td>
         <td class="num neg">${fmtMoney(sumOut)}</td>
         <td class="num ${running >= 0 ? 'pos' : 'neg'}">${fmtMoney(running)}</td>
@@ -2941,6 +3285,8 @@
     document.getElementById('globalCurrency').value = state.displayCurrency || 'BIF';
     renderBreadcrumbs();
     renderFilters();
+    renderManagementOptions();
+    renderManagementLists();
     renderNotifications();
     renderDashboard();
     renderMarche();
@@ -2958,6 +3304,17 @@
     const gotoBtn = e.target.closest('[data-goto]');
     if (gotoBtn) {
       switchView(gotoBtn.getAttribute('data-goto'), gotoBtn.getAttribute('data-subtab'));
+      return;
+    }
+
+    const deleteManagement = e.target.closest('[data-delete-management]');
+    if (deleteManagement) {
+      const key = deleteManagement.getAttribute('data-delete-management');
+      const id = deleteManagement.getAttribute('data-id');
+      askConfirm('Supprimer cette donnée ?', 'La suppression sera définitive.', () => {
+        state[key] = state[key].filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Donnée supprimée', 'danger');
+      });
       return;
     }
 
@@ -3043,6 +3400,7 @@
       document.getElementById('projEditId').value = item.id;
       document.getElementById('projName').value = item.name;
       document.getElementById('projSector').value = item.sector;
+      document.getElementById('projStatus').value = item.status || 'Actif';
       document.getElementById('projMarket').value = item.marketAnalysis || '';
       document.getElementById('projMarketing').value = item.marketingStrategy || '';
       document.getElementById('projMission').value = item.missionVision || '';
@@ -3147,6 +3505,11 @@
       document.getElementById('cDate').value = item.date;
       document.getElementById('cNum').value = item.num;
       document.getElementById('cNature').value = item.nature;
+      document.getElementById('cCategory').value = item.category || '';
+      document.getElementById('cProject').value = item.projectId || '';
+      document.getElementById('cActivity').value = item.activity || '';
+      document.getElementById('cClient').value = item.clientId || '';
+      document.getElementById('cSupplier').value = item.supplierId || '';
       document.getElementById('cIn').value = item.entry;
       document.getElementById('cOut').value = item.exit;
       document.getElementById('cSubmitBtn').textContent = 'Mettre à jour';
@@ -3199,6 +3562,34 @@
     if (event.key === 'Escape') {
       document.querySelectorAll('.modal-backdrop.open').forEach(closeModal);
     }
+  });
+
+  document.querySelectorAll('.management-form').forEach(form => {
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const entity = form.getAttribute('data-entity');
+      const config = {
+        client: { key: 'clients', prefix: 'cl', label: 'Client' },
+        supplier: { key: 'suppliers', prefix: 'su', label: 'Fournisseur' },
+        receivable: { key: 'receivables', prefix: 'cr', label: 'Créance' },
+        payable: { key: 'payables', prefix: 'pa', label: 'Dette' },
+        budget: { key: 'budgets', prefix: 'bu', label: 'Budget' }
+      }[entity];
+      if (!config) return;
+      const data = Object.fromEntries(new FormData(form).entries());
+      if ((entity === 'receivable' || entity === 'payable') && Number(data.paid) > Number(data.amount)) {
+        showToast('Le montant déjà réglé ne peut pas dépasser le montant total.', 'warning');
+        return;
+      }
+      const rec = { id: uid(config.prefix), ...data };
+      if (entity === 'receivable' || entity === 'payable' || entity === 'budget') rec.amount = Number(rec.amount) || 0;
+      if (entity === 'receivable' || entity === 'payable') rec.paid = Number(rec.paid) || 0;
+      state[config.key].push(rec);
+      form.reset();
+      saveState();
+      renderAll();
+      showToast(config.label + ' enregistré', 'success');
+    });
   });
 
   const globalSearchInput = document.getElementById('globalSearch');
@@ -3483,6 +3874,7 @@
       id: editId || uid('p'),
       name: document.getElementById('projName').value.trim(),
       sector: document.getElementById('projSector').value.trim(),
+      status: document.getElementById('projStatus').value,
       marketAnalysis: document.getElementById('projMarket').value.trim(),
       marketingStrategy: document.getElementById('projMarketing').value.trim(),
       missionVision: document.getElementById('projMission').value.trim(),
@@ -3597,6 +3989,11 @@
       date: document.getElementById('cDate').value,
       num: document.getElementById('cNum').value.trim(),
       nature: document.getElementById('cNature').value.trim(),
+      category: document.getElementById('cCategory').value,
+      projectId: document.getElementById('cProject').value,
+      activity: document.getElementById('cActivity').value.trim(),
+      clientId: document.getElementById('cClient').value,
+      supplierId: document.getElementById('cSupplier').value,
       entry: Number(document.getElementById('cIn').value) || 0,
       exit: Number(document.getElementById('cOut').value) || 0
     };
