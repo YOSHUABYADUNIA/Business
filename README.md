@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, Business Plan complet, comptabilité OHADA/SYSCOHADA, caisse, banques, stock, pilotage financier et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, Business Plan complet, ressources et charges, comptabilité OHADA/SYSCOHADA, caisse, banques, stock, pilotage financier et projections sur cinq ans.
 
 ## Utilisation
 
@@ -21,8 +21,8 @@ Le bouton **Mode sombre / Mode clair** permet de changer de thème et mémorise 
 
 ## Navigation et expérience utilisateur
 
-- Navigation reformulée autour du tableau de bord, du portefeuille de projets, du marché et commerce, du module commercial, des groupes/projets, du business plan et de la trésorerie.
-- Recherche globale dans les produits, groupes, membres, projets, lignes du business plan, opérations et articles de stock.
+- Navigation reformulée autour du tableau de bord, du portefeuille de projets, du marché et commerce, du module commercial, des groupes/projets, du business plan, des ressources et charges et de la trésorerie.
+- Recherche globale dans les produits, groupes, membres, projets, lignes du business plan, collaborateurs, charges, équipements, opérations et articles de stock.
 - Filtres par période, groupe actif, membre et projet, avec réinitialisation.
 - Fil d’Ariane dynamique et actions rapides vers les formulaires fréquents.
 - Cloche de notifications basée sur les soldes négatifs, les stocks négatifs et les contributions en attente.
@@ -119,6 +119,20 @@ Le modèle utilise un amortissement linéaire des équipements et des autres imm
 Le bouton **Synchroniser les projections manuelles** transpose le scénario sélectionné dans les projections existantes de la caisse : production annuelle, ventes mensuelles et charges mensuelles (coûts variables, charges fixes, amortissements, intérêts et impôt). Les projections manuelles restent modifiables après synchronisation.
 
 L’export CSV du Business Plan et l’impression sont disponibles dans l’espace **Prévisions 5 ans**.
+
+## Ressources et charges
+
+Le menu **Ressources et charges** centralise les collaborateurs, les départements, les rémunérations, les charges opérationnelles et les équipements :
+
+- **Employés et départements** : fonctions, responsabilités, contrat, rémunération de base, coordonnées, statut et centre de coût par défaut. Les projets existants sont également disponibles comme centres de coûts.
+- **Rémunérations et primes** : salaires, primes et commissions avec collaborateur, référence ou bulletin, période, montant et statut de paiement.
+- **Charges et déplacements** : charges administratives, fonctionnement, déplacements, équipements et autres dépenses, avec fournisseur, collaborateur, pièce et centre de coût.
+- **Équipements** : registre opérationnel avec numéro de série, acquisition, affectation, coût, centre de coût et statut.
+- **Rapports par centre de coût** : salaires, primes, commissions et charges ventilés par période `AAAA-MM` et par département ou projet, avec distinction entre payé et en attente.
+
+La date de la pièce doit appartenir à la période d’imputation. La date de paiement est distincte. Chaque paiement réel crée un mouvement de trésorerie et une écriture OHADA liée, dans le compte de caisse ou bancaire choisi : compte **62** pour les rémunérations, **61** pour les charges et déplacements, et **21** pour les équipements. Les lignes payées et leurs mouvements de trésorerie sont verrouillés pour éviter une désynchronisation ; une période clôturée bloque les nouvelles imputations et paiements.
+
+Le registre des équipements ne comptabilise pas automatiquement son coût. Pour une acquisition réelle, enregistrez aussi une charge de nature **Équipement** et liez-la à l’équipement afin de conserver la traçabilité sans double comptage. Les suppressions de collaborateurs, départements, projets ou groupes sont bloquées lorsqu’ils sont encore utilisés par des charges ou des affectations.
 
 ## Comptabilité OHADA/SYSCOHADA — RD Congo
 
