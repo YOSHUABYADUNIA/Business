@@ -39,7 +39,7 @@ L'application est une PWA avec un manifeste, des icônes SVG et maskable, des PN
 
 - Android / Chrome ou Edge : ouvrir l'URL HTTPS du site, puis menu ⋮ > Installer l'application ou Ajouter à l'écran d'accueil.
 - iPhone / Safari : ouvrir l'URL HTTPS du site, puis Partager > Sur l'écran d'accueil.
-- Le bouton **Installer** lance le prompt lorsque le navigateur le propose ; sinon, il affiche ces instructions.
+- Le bouton **Installer** lance le prompt lorsque le navigateur le propose ; sinon, il ouvre une fenêtre avec ces instructions.
 
 Après la première visite en ligne, l'application peut être ouverte hors ligne. Le service worker nécessite HTTPS ou localhost ; il ne s'active pas en ouvrant `index.html` via `file://`.
 
