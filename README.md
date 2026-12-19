@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, Business Plan complet, caisse, stock, pilotage financier et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, Business Plan complet, comptabilité OHADA/SYSCOHADA, caisse, banques, stock, pilotage financier et projections sur cinq ans.
 
 ## Utilisation
 
@@ -104,13 +104,43 @@ Le bouton **Synchroniser les projections manuelles** transpose le scénario sél
 
 L’export CSV du Business Plan et l’impression sont disponibles dans l’espace **Prévisions 5 ans**.
 
+## Comptabilité OHADA/SYSCOHADA — RD Congo
+
+Le module **Comptabilité et trésorerie > Comptabilité OHADA** utilise une base de comptes inspirée du SYSCOHADA pour la RD Congo. Le plan est configurable : les comptes peuvent être ajoutés, renommés ou désactivés, mais la nature d’un compte déjà utilisé dans le journal ne peut pas être changée. Cette base est un outil de gestion et non une certification de conformité ; les règles définitives doivent être validées par un expert-comptable selon l’activité et l’exercice.
+
+### Règles comptables appliquées
+
+- toute écriture manuelle comporte au moins deux lignes et doit avoir **total débit = total crédit** ;
+- chaque ligne utilise un compte actif et un seul montant, au débit ou au crédit ;
+- le grand livre, la balance générale, le compte de résultat et le bilan sont calculés depuis les écritures, et non depuis une simple liste de recettes et de dépenses ;
+- les soldes d’ouverture des comptes de caisse et de banque sont comptabilisés contre le report à nouveau ou le capital, selon le cas ;
+- les factures clients et fournisseurs peuvent créer leurs écritures : débit clients/créditeur produits pour une créance, et débit charges/créditeur fournisseurs pour une dette ;
+- les règlements partiels créent un mouvement de trésorerie et soldent la créance ou la dette correspondante ; les relances sont seulement tracées localement et n’envoient aucun message externe ;
+- les immobilisations ont une acquisition comptabilisée, une durée d’utilisation, une valeur résiduelle et un amortissement linéaire mensuel. Le mois d’acquisition est inclus et l’amortissement est plafonné à la durée de vie ; la valeur nette est le coût moins les amortissements cumulés ;
+- la clôture d’une période comptabilise les amortissements puis transfère les produits et charges au compte **13 · Résultat de l’exercice**. La période est ensuite bloquée pour les nouvelles écritures ; il est recommandé de clôturer les périodes dans l’ordre chronologique.
+
+Les boutons **Comptabiliser la trésorerie**, **Comptabiliser les factures** et **Comptabiliser les acquisitions** traitent les anciennes données ou les saisies effectuées sans écriture liée. Les écritures automatiques sont identifiables dans le journal et ne doivent pas être saisies une seconde fois manuellement.
+
+### Trésorerie et banques
+
+- la caisse physique et chaque compte bancaire sont reliés à un compte du grand livre ;
+- les entrées et sorties peuvent créer leur écriture avec une contrepartie choisie ou déduite de la catégorie ;
+- un transfert entre deux comptes crée deux volets et une écriture débit/crédit entre les comptes de trésorerie ; il est exclu du consolidé pour éviter de gonfler les liquidités ;
+- le rapprochement bancaire compare le solde du relevé au solde comptable à la date du relevé. Un écart nul permet de marquer les mouvements comme rapprochés ; un écart reste signalé pour analyse ;
+- le tableau des flux de trésorerie distingue exploitation, investissement, financement et mouvements non classés. Les projections du Business Plan restent des estimations séparées.
+
+### Créances, dettes et états financiers
+
+Les factures à recevoir et à payer ont un numéro, une date, une échéance, un montant et des règlements partiels. La balance âgée classe les soldes non échus, les retards de 1–30, 31–60, 61–90 et plus de 90 jours. Les états financiers présentent le compte de résultat, le bilan avec contrôle de l’équation patrimoniale, les flux de trésorerie et la situation par projet ainsi que le consolidé.
+
 ## Données et sauvegardes
 
 - Les données sont enregistrées dans le `localStorage` du navigateur utilisé.
 - Exporter régulièrement une sauvegarde JSON avec **Exporter JSON** et la conserver en lieu sûr.
 - **Importer JSON** demande une confirmation avant de remplacer les données actuelles.
 - La réinitialisation efface les données métier, mais conserve les taux de change actuels.
-- Les exports CSV du marché, des ventes commerciales, du journal de caisse et de la clôture sont disponibles dans leurs sections respectives.
+- Les exports CSV du marché, des ventes commerciales, du journal de caisse, du journal comptable, des états financiers et de la clôture sont disponibles dans leurs sections respectives.
+- Lors de l'ouverture d'une sauvegarde créée avant le module OHADA, les anciennes opérations de caisse sont rattachées à la **Caisse principale**. Elles ne sont pas transformées rétroactivement en écritures : utilisez les boutons de comptabilisation après avoir vérifié leur contrepartie.
 
 Le stockage local est propre au navigateur et à l'appareil. Il peut être effacé avec les données de navigation : une sauvegarde JSON externe est donc indispensable. L'application ne synchronise pas les données entre appareils et ne les chiffre pas.
 

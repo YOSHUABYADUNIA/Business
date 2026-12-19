@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243A">
-<meta name="description" content="Application PWA hors ligne pour la gestion financière, le portefeuille de projets, le module commercial, les marchés, les groupes, le Business Plan complet et le registre de caisse.">
+<meta name="description" content="Application PWA hors ligne pour la gestion financière, la comptabilité OHADA/SYSCOHADA, la trésorerie, les banques, les projets, le commercial et le Business Plan.">
 <title>Business — Gestion Financière Hors Ligne</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1983,11 +1983,124 @@
       <!-- ==================== VIEW 5: REGISTRE DE CAISSE ==================== -->
       <section class="view" id="view-caisse">
         <div class="subtabs">
-          <button type="button" class="subtab-btn active" data-caisse-tab="journal">Comptabilité</button>
+          <button type="button" class="subtab-btn active" data-caisse-tab="general">Comptabilité OHADA</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="treasury">Trésorerie et banques</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="journal">Registre de caisse</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="pilotage">Créances, dettes et tiers</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="reports">États financiers</button>
           <button type="button" class="subtab-btn" data-caisse-tab="stock">Stocks et approvisionnements</button>
           <button type="button" class="subtab-btn" data-caisse-tab="projections">Rapports et analyses</button>
           <button type="button" class="subtab-btn" data-caisse-tab="cloture">Clôture et budgets</button>
-          <button type="button" class="subtab-btn" data-caisse-tab="pilotage">Données de pilotage</button>
+        </div>
+
+        <div class="subpanel" id="ctab-general">
+          <div class="alert alert-info mb-16"><div><strong>Référentiel OHADA/SYSCOHADA · RD Congo</strong><div class="card-sub">Plan comptable configurable, écritures en partie double, grand livre, balance, immobilisations et clôture périodique. Les écritures de clôture figent la période.</div></div></div>
+          <div class="grid-4 mb-16" id="accountingStats"></div>
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Journal des opérations</h2><p class="card-sub">Chaque écriture doit être équilibrée : total débit = total crédit</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" id="btnGenerateTreasuryEntries">Comptabiliser la trésorerie</button><button type="button" class="btn btn-secondary btn-sm" id="btnGenerateThirdPartyEntries">Comptabiliser les factures</button><button type="button" class="btn btn-secondary btn-sm" id="btnExportJournalCsv">Exporter CSV</button><button type="button" class="btn btn-primary btn-sm" id="btnNewJournalEntry">Nouvelle écriture</button></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>N°</th><th>Libellé</th><th>Projet / source</th><th class="num">Débit</th><th class="num">Crédit</th><th class="num no-print">Actions</th></tr></thead><tbody id="journalEntryBody"></tbody></table></div>
+          </div>
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Plan comptable configurable</h2><p class="card-sub">Base OHADA adaptable aux besoins de l’entreprise</p></div></div>
+              <form id="accountForm" class="form-grid management-form">
+                <input type="hidden" id="aEditId">
+                <div class="form-group"><label for="aNumber">Numéro *</label><input id="aNumber" required placeholder="Ex : 53"></div>
+                <div class="form-group"><label for="aName">Intitulé *</label><input id="aName" required placeholder="Ex : Disponibilités"></div>
+                <div class="form-group"><label for="aType">Nature *</label><select id="aType"><option value="asset">Actif</option><option value="liability">Passif</option><option value="equity">Capitaux propres</option><option value="revenue">Produit</option><option value="expense" selected>Charge</option></select></div>
+                <div class="form-group full" style="flex-direction:row;gap:8px;"><button type="submit" class="btn btn-primary" id="aSubmitBtn">Ajouter le compte</button><button type="button" class="btn btn-secondary" id="aCancelBtn" style="display:none;">Annuler</button></div>
+              </form>
+              <div class="table-wrap mt-16"><table><thead><tr><th>N°</th><th>Compte</th><th>Nature</th><th class="num no-print">Actions</th></tr></thead><tbody id="accountTableBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Grand livre</h2><p class="card-sub">Mouvements et solde d’un compte</p></div></div>
+              <div class="form-group"><label for="glAccount">Compte</label><select id="glAccount" data-options="accounts" data-placeholder="Choisir un compte"></select></div>
+              <div class="table-wrap mt-16"><table><thead><tr><th>Date</th><th>Écriture</th><th>Libellé</th><th class="num">Débit</th><th class="num">Crédit</th><th class="num">Solde</th></tr></thead><tbody id="glTableBody"></tbody></table></div>
+            </div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Balance générale</h2><p class="card-sub">Totaux débiteurs et créditeurs à la date choisie</p></div><div class="form-group" style="min-width:180px;"><label for="tbDate">Au</label><input type="date" id="tbDate"></div></div>
+            <div class="table-wrap"><table><thead><tr><th>N°</th><th>Compte</th><th>Nature</th><th class="num">Débit</th><th class="num">Crédit</th><th class="num">Solde</th></tr></thead><tbody id="trialBalanceBody"></tbody><tfoot id="trialBalanceFoot"></tfoot></table></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Immobilisations et amortissements</h2><p class="card-sub">Amortissement linéaire mensuel, valeur résiduelle déduite</p></div><button type="button" class="btn btn-secondary btn-sm" id="btnGenerateAssetEntries">Comptabiliser les acquisitions</button></div>
+            <form id="assetForm" class="form-grid management-form">
+              <input type="hidden" id="assetEditId">
+              <div class="form-group"><label for="assetName">Immobilisation *</label><input id="assetName" required></div>
+              <div class="form-group"><label for="assetAccountId">Compte d’immobilisation *</label><select id="assetAccountId" data-options="assetAccounts" data-placeholder="Choisir un compte" required></select></div>
+              <div class="form-group"><label for="assetAcquisitionDate">Date d’acquisition *</label><input type="date" id="assetAcquisitionDate" required></div>
+              <div class="form-group"><label for="assetProjectId">Projet</label><select id="assetProjectId" data-options="projects" data-placeholder="Projet (optionnel)"></select></div>
+              <div class="form-group"><label for="assetCost">Coût d’acquisition *</label><input type="number" id="assetCost" min="0" step="any" required></div>
+              <div class="form-group"><label for="assetLife">Durée d’utilisation (années) *</label><input type="number" id="assetLife" min="1" step="0.5" value="5" required></div>
+              <div class="form-group"><label for="assetResidual">Valeur résiduelle</label><input type="number" id="assetResidual" min="0" step="any" value="0"></div>
+              <div class="form-group"><label for="assetCounterAccountId">Contrepartie de l’acquisition</label><select id="assetCounterAccountId" data-options="glAccounts" data-placeholder="Fournisseur par défaut"></select></div>
+              <div class="form-group full"><label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" id="assetPosting" checked> Comptabiliser l’acquisition dans le journal</label></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;"><button type="submit" class="btn btn-primary" id="assetSubmitBtn">Ajouter l’immobilisation</button><button type="button" class="btn btn-secondary" id="assetCancelBtn" style="display:none;">Annuler</button></div>
+            </form>
+            <div class="table-wrap mt-16"><table><thead><tr><th>Immobilisation</th><th>Acquisition</th><th class="num">Coût</th><th class="num">Amort. cumulé</th><th class="num">Valeur nette</th><th class="num no-print">Actions</th></tr></thead><tbody id="assetTableBody"></tbody></table></div>
+            <div class="form-grid mt-16" id="depreciationForm">
+              <div class="form-group"><label for="depStart">Début de période</label><input type="date" id="depStart"></div>
+              <div class="form-group"><label for="depEnd">Fin de période</label><input type="date" id="depEnd"></div>
+              <div class="form-group" style="justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="btnDepreciation">Calculer et comptabiliser les amortissements</button></div>
+            </div>
+            <div class="table-wrap mt-16"><table><thead><tr><th>Période</th><th>Écriture</th><th class="num">Montant</th></tr></thead><tbody id="depreciationRunBody"></tbody></table></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Clôture périodique</h2><p class="card-sub">Amortissements, transfert du résultat aux capitaux propres et blocage de la période</p></div></div>
+            <div class="form-grid" id="closingForm">
+              <div class="form-group"><label for="closeStart">Début</label><input type="date" id="closeStart"></div>
+              <div class="form-group"><label for="closeEnd">Fin</label><input type="date" id="closeEnd"></div>
+              <div class="form-group" style="justify-content:flex-end;"><button type="button" class="btn btn-primary" id="btnClosePeriod">Clôturer la période</button></div>
+            </div>
+            <div class="table-wrap mt-16"><table><thead><tr><th>Période</th><th>Date de clôture</th><th>Écriture de résultat</th><th class="num">Résultat transféré</th></tr></thead><tbody id="closingTableBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="ctab-treasury">
+          <div class="grid-4 mb-16" id="treasuryStats"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Caisse et comptes bancaires</h2><p class="card-sub">Chaque compte est relié à un compte du grand livre</p></div></div>
+              <form id="treasuryAccountForm" class="form-grid management-form">
+                <input type="hidden" id="taEditId">
+                <div class="form-group"><label for="taName">Nom *</label><input id="taName" required></div>
+                <div class="form-group"><label for="taType">Type *</label><select id="taType"><option value="cash">Caisse physique</option><option value="bank">Compte bancaire</option></select></div>
+                <div class="form-group"><label for="taInstitution">Banque / institution</label><input id="taInstitution"></div>
+                <div class="form-group"><label for="taNumber">Numéro de compte</label><input id="taNumber"></div>
+                <div class="form-group"><label for="taOpeningBalance">Solde d’ouverture</label><input type="number" id="taOpeningBalance" step="any" value="0"></div>
+                <div class="form-group"><label for="taOpeningDate">Date d’ouverture</label><input type="date" id="taOpeningDate"></div>
+                <div class="form-group"><label for="taAccountId">Compte comptable *</label><select id="taAccountId" data-options="treasuryGlaAccounts" data-placeholder="Choisir un compte" required></select></div>
+                <div class="form-group full" style="flex-direction:row;gap:8px;"><button type="submit" class="btn btn-primary" id="taSubmitBtn">Ajouter le compte</button><button type="button" class="btn btn-secondary" id="taCancelBtn" style="display:none;">Annuler</button></div>
+              </form>
+              <div class="table-wrap mt-16"><table><thead><tr><th>Compte</th><th>Type</th><th>Grand livre</th><th class="num">Solde</th><th class="num no-print">Actions</th></tr></thead><tbody id="treasuryAccountTableBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Transfert entre comptes</h2><p class="card-sub">Les deux volets sont enregistrés sans augmenter la trésorerie consolidée</p></div></div>
+              <form id="transferForm" class="form-grid management-form">
+                <div class="form-group"><label for="transferDate">Date *</label><input type="date" id="transferDate" required></div>
+                <div class="form-group"><label for="transferSource">Compte source *</label><select id="transferSource" data-options="treasuryAccounts" data-placeholder="Source *" required></select></div>
+                <div class="form-group"><label for="transferDestination">Compte destination *</label><select id="transferDestination" data-options="treasuryAccounts" data-placeholder="Destination *" required></select></div>
+                <div class="form-group"><label for="transferAmount">Montant *</label><input type="number" id="transferAmount" min="0" step="any" required></div>
+                <div class="form-group full"><label for="transferLabel">Libellé</label><input id="transferLabel" placeholder="Transfert caisse / banque"></div>
+                <div class="form-group full"><label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" id="transferPosting" checked> Créer l’écriture comptable liée</label></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Enregistrer le transfert</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Rapprochement bancaire</h2><p class="card-sub">Comparer le solde bancaire au solde du grand livre à une date donnée</p></div></div>
+            <form id="reconciliationForm" class="form-grid management-form">
+              <div class="form-group"><label for="recAccount">Compte bancaire *</label><select id="recAccount" data-options="bankAccounts" data-placeholder="Compte bancaire *" required></select></div>
+              <div class="form-group"><label for="recDate">Date du relevé *</label><input type="date" id="recDate" required></div>
+              <div class="form-group"><label for="recStatementBalance">Solde selon le relevé *</label><input type="number" id="recStatementBalance" step="any" required></div>
+              <div class="form-group" style="justify-content:flex-end;"><button type="submit" class="btn btn-primary">Enregistrer le rapprochement</button></div>
+            </form>
+            <div class="table-wrap mt-16"><table><thead><tr><th>Compte</th><th>Date</th><th class="num">Relevé</th><th class="num">Livre</th><th class="num">Écart</th><th>Statut</th></tr></thead><tbody id="reconciliationTableBody"></tbody></table></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Historique des mouvements de trésorerie</h2><p class="card-sub">Entrées, sorties, transferts et statut de rapprochement</p></div><button type="button" class="btn btn-primary btn-sm" data-goto="caisse" data-subtab="journal">Saisir une entrée ou une sortie</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>Compte</th><th>N° / libellé</th><th class="num">Entrée</th><th class="num">Sortie</th><th>Comptabilisation</th><th class="num no-print">Actions</th></tr></thead><tbody id="treasuryMovementBody"></tbody></table></div>
+          </div>
         </div>
 
         <!-- Caisse: Journal -->
@@ -2020,6 +2133,14 @@
                 <select id="cProject" data-options="projects" data-placeholder="Projet (optionnel)"></select>
               </div>
               <div class="form-group">
+                <label for="cAccount">Compte de trésorerie *</label>
+                <select id="cAccount" data-options="treasuryAccounts" data-placeholder="Choisir un compte" required></select>
+              </div>
+              <div class="form-group">
+                <label for="cCounterAccount">Contrepartie comptable</label>
+                <select id="cCounterAccount" data-options="glAccounts" data-placeholder="Automatique selon la catégorie"></select>
+              </div>
+              <div class="form-group">
                 <label for="cActivity">Activité</label>
                 <input type="text" id="cActivity" placeholder="Ex : Vente de maïs">
               </div>
@@ -2038,6 +2159,10 @@
               <div class="form-group">
                 <label for="cOut">Sortie</label>
                 <input type="number" id="cOut" min="0" step="any" value="0">
+              </div>
+              <div class="form-group full">
+                <label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" id="cCreateEntry" checked> Créer ou mettre à jour l’écriture comptable liée</label>
+                <label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" id="cReconciled"> Mouvement déjà rapproché (comptes bancaires)</label>
               </div>
               <div class="form-group" style="flex-direction:row;gap:8px;align-items:flex-end;">
                 <button type="submit" class="btn btn-primary" style="flex:1;" id="cSubmitBtn">Ajouter</button>
@@ -2069,6 +2194,17 @@
               </table>
             </div>
           </div>
+        </div>
+
+        <div class="subpanel" id="ctab-reports">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">États financiers OHADA</h2><p class="card-sub">Résultats calculés depuis les écritures ; trésorerie calculée depuis les mouvements réels</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" id="btnExportFinancialCsv">Exporter CSV</button><button type="button" class="btn btn-primary btn-sm" id="btnPrintFinancials">Imprimer</button></div></div>
+            <div class="form-grid">
+              <div class="form-group"><label for="reportStart">Début de période</label><input type="date" id="reportStart"></div>
+              <div class="form-group"><label for="reportEnd">Fin de période</label><input type="date" id="reportEnd"></div>
+            </div>
+          </div>
+          <div id="financialReports" class="mt-16"></div>
         </div>
 
         <!-- Caisse: Fiche de stock -->
@@ -2239,27 +2375,31 @@
 
           <div class="grid-2 mt-16">
             <div class="card">
-              <div class="card-header"><h2 class="card-title">Créances clients</h2></div>
+              <div class="card-header"><div><h2 class="card-title">Créances clients / factures à recevoir</h2><p class="card-sub">Échéances, règlements partiels, relances et balance âgée</p></div></div>
               <form class="form-grid management-form" data-entity="receivable">
+                <div class="form-group"><label>N° de facture</label><input name="number" aria-label="Numéro de facture client" placeholder="Automatique si vide"></div>
                 <div class="form-group"><label>Client *</label><select name="clientId" data-options="clients" data-placeholder="Client *" aria-label="Client de la créance" required></select></div>
                 <div class="form-group"><label>Projet</label><select name="projectId" data-options="projects" data-placeholder="Projet (optionnel)" aria-label="Projet de la créance"></select></div>
                 <div class="form-group"><label>Date *</label><input type="date" name="date" aria-label="Date de la créance" required></div>
                 <div class="form-group"><label>Échéance *</label><input type="date" name="dueDate" aria-label="Échéance de la créance" required></div>
                 <div class="form-group"><label>Montant *</label><input type="number" name="amount" min="0" step="any" aria-label="Montant de la créance" required></div>
                 <div class="form-group"><label>Déjà reçu</label><input type="number" name="paid" min="0" step="any" value="0" aria-label="Montant déjà reçu"></div>
+                <div class="form-group full"><label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" name="postEntry" checked> Créer l’écriture comptable de la facture</label></div>
                 <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter la créance</button></div>
               </form>
               <div class="management-list" data-management-list="receivables"></div>
             </div>
             <div class="card">
-              <div class="card-header"><h2 class="card-title">Dettes fournisseurs</h2></div>
+              <div class="card-header"><div><h2 class="card-title">Dettes fournisseurs / factures à payer</h2><p class="card-sub">Échéances, paiements partiels, relances et balance âgée</p></div></div>
               <form class="form-grid management-form" data-entity="payable">
+                <div class="form-group"><label>N° de facture</label><input name="number" aria-label="Numéro de facture fournisseur" placeholder="Automatique si vide"></div>
                 <div class="form-group"><label>Fournisseur *</label><select name="supplierId" data-options="suppliers" data-placeholder="Fournisseur *" aria-label="Fournisseur de la dette" required></select></div>
                 <div class="form-group"><label>Projet</label><select name="projectId" data-options="projects" data-placeholder="Projet (optionnel)" aria-label="Projet de la dette"></select></div>
                 <div class="form-group"><label>Date *</label><input type="date" name="date" aria-label="Date de la dette" required></div>
                 <div class="form-group"><label>Échéance *</label><input type="date" name="dueDate" aria-label="Échéance de la dette" required></div>
                 <div class="form-group"><label>Montant *</label><input type="number" name="amount" min="0" step="any" aria-label="Montant de la dette" required></div>
                 <div class="form-group"><label>Déjà payé</label><input type="number" name="paid" min="0" step="any" value="0" aria-label="Montant déjà payé"></div>
+                <div class="form-group full"><label style="flex-direction:row;align-items:center;gap:8px;"><input type="checkbox" name="postEntry" checked> Créer l’écriture comptable de la facture</label></div>
                 <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter la dette</button></div>
               </form>
               <div class="management-list" data-management-list="payables"></div>
@@ -2276,6 +2416,10 @@
               <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter le budget</button></div>
             </form>
             <div class="management-list" data-management-list="budgets"></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Balance âgée clients et fournisseurs</h2><p class="card-sub">Montants restant dus classés par retard à la date du jour</p></div></div>
+            <div id="agedBalances"></div>
           </div>
         </div>
       </section>
@@ -2430,6 +2574,27 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="accountingEntryModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accountingEntryModalTitle" style="max-width:900px;">
+    <div class="modal-header"><h3 class="modal-title" id="accountingEntryModalTitle">Nouvelle écriture comptable</h3><button type="button" class="btn btn-secondary btn-sm" id="btnCloseAccountingEntry" aria-label="Fermer">✕</button></div>
+    <form id="accountingEntryForm">
+      <input type="hidden" id="jeEditId">
+      <div class="form-grid">
+        <div class="form-group"><label for="jeDate">Date *</label><input type="date" id="jeDate" required></div>
+        <div class="form-group"><label for="jeNumber">Numéro</label><input id="jeNumber" placeholder="Automatique"></div>
+        <div class="form-group full"><label for="jeLabel">Libellé *</label><input id="jeLabel" required></div>
+        <div class="form-group"><label for="jeReference">Référence / pièce</label><input id="jeReference"></div>
+        <div class="form-group"><label for="jeProject">Projet</label><select id="jeProject" data-options="projects" data-placeholder="Projet (optionnel)"></select></div>
+      </div>
+      <div class="card-sub mt-16">Débit et crédit sur chaque ligne ; le total des deux colonnes doit être identique.</div>
+      <div id="journalLines" class="mt-12"></div>
+      <button type="button" class="btn btn-secondary btn-sm mt-12" id="btnAddJournalLine">+ Ajouter une ligne</button>
+      <div id="journalEntryError" class="alert alert-danger mt-12" hidden></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" id="btnCancelJournalEntry">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer l’écriture</button></div>
+    </form>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
 <script>
@@ -2438,7 +2603,7 @@
 
   const STORAGE_KEY = 'business_pwa_data_v2';
   const MONTHS = ['Janv.', 'Févr.', 'Mars', 'Avr.', 'Mai', 'Juin', 'Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'];
-  const CATEGORIES = ['Ventes', 'Achats', 'Salaires', 'Loyer', 'Transport', 'Équipement', 'Contributions', 'Autres'];
+  const CATEGORIES = ['Ventes', 'Achats', 'Salaires', 'Loyer', 'Transport', 'Équipement', 'Contributions', 'Règlement client', 'Règlement fournisseur', 'Autres'];
   const OPERATING_EXPENSE_CATEGORIES = ['Achats', 'Salaires', 'Loyer', 'Transport', 'Autres'];
   const THEME_KEY = 'business_theme';
   const themeMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(prefers-color-scheme: dark)') : null;
@@ -2542,6 +2707,110 @@
     };
   }
 
+  function defaultOhadaAccounts() {
+    return [
+      { id: 'acct_10', number: '10', name: 'Capital social', type: 'equity' },
+      { id: 'acct_11', number: '11', name: 'Réserves', type: 'equity' },
+      { id: 'acct_12', number: '12', name: 'Report à nouveau', type: 'equity' },
+      { id: 'acct_13', number: '13', name: 'Résultat de l’exercice', type: 'equity' },
+      { id: 'acct_20', number: '20', name: 'Immobilisations incorporelles', type: 'asset' },
+      { id: 'acct_21', number: '21', name: 'Immobilisations corporelles', type: 'asset' },
+      { id: 'acct_22', number: '22', name: 'Immobilisations financières', type: 'asset' },
+      { id: 'acct_28', number: '28', name: 'Amortissements des immobilisations', type: 'asset' },
+      { id: 'acct_31', number: '31', name: 'Stocks de marchandises', type: 'asset' },
+      { id: 'acct_40', number: '40', name: 'Fournisseurs et comptes rattachés', type: 'liability' },
+      { id: 'acct_41', number: '41', name: 'Clients et comptes rattachés', type: 'asset' },
+      { id: 'acct_45', number: '45', name: 'Personnel et organismes sociaux', type: 'liability' },
+      { id: 'acct_51', number: '51', name: 'Banques et établissements financiers', type: 'asset' },
+      { id: 'acct_52', number: '52', name: 'Caisse', type: 'asset' },
+      { id: 'acct_60', number: '60', name: 'Achats de marchandises', type: 'expense' },
+      { id: 'acct_61', number: '61', name: 'Services extérieurs et autres charges', type: 'expense' },
+      { id: 'acct_62', number: '62', name: 'Charges de personnel', type: 'expense' },
+      { id: 'acct_63', number: '63', name: 'Impôts, taxes et assimilés', type: 'expense' },
+      { id: 'acct_64', number: '64', name: 'Charges financières', type: 'expense' },
+      { id: 'acct_65', number: '65', name: 'Dotations aux amortissements', type: 'expense' },
+      { id: 'acct_70', number: '70', name: 'Ventes de marchandises', type: 'revenue' },
+      { id: 'acct_71', number: '71', name: 'Production vendue', type: 'revenue' },
+      { id: 'acct_72', number: '72', name: 'Revenus accessoires', type: 'revenue' },
+      { id: 'acct_75', number: '75', name: 'Produits financiers', type: 'revenue' },
+      { id: 'acct_79', number: '79', name: 'Autres produits', type: 'revenue' }
+    ];
+  }
+
+  function defaultAccountingState() {
+    return {
+      framework: 'OHADA/SYSCOHADA',
+      jurisdiction: 'RD Congo',
+      accounts: defaultOhadaAccounts(),
+      entries: [],
+      treasuryAccounts: [
+        { id: 'treasury_cash', name: 'Caisse principale', type: 'cash', institution: '', number: '', openingBalance: 0, accountId: 'acct_52', active: true }
+      ],
+      reconciliations: [],
+      fixedAssets: [],
+      depreciationRuns: [],
+      closings: []
+    };
+  }
+
+  function normalizeAccountingState(input) {
+    const base = defaultAccountingState();
+    const source = isRecord(input) ? input : {};
+    const sourceAccounts = Array.isArray(source.accounts) && records(source.accounts).length ? records(source.accounts) : base.accounts;
+    const sourceTreasury = Array.isArray(source.treasuryAccounts) && records(source.treasuryAccounts).length ? records(source.treasuryAccounts) : base.treasuryAccounts;
+    return {
+      framework: 'OHADA/SYSCOHADA',
+      jurisdiction: 'RD Congo',
+      accounts: sourceAccounts.map((account, index) => ({
+        ...account,
+        id: String(account.id || 'acct_restored_' + index),
+        number: String(account.number || ''),
+        name: String(account.name || 'Compte sans nom'),
+        type: ['asset', 'liability', 'equity', 'revenue', 'expense'].includes(account.type) ? account.type : 'expense',
+        active: account.active !== false
+      })),
+      entries: records(source.entries).map((entry, index) => ({
+        ...entry,
+        id: String(entry.id || 'entry_restored_' + index),
+        number: String(entry.number || ''),
+        date: String(entry.date || ''),
+        label: String(entry.label || ''),
+        lines: records(entry.lines).map(line => ({
+          ...line,
+          accountId: String(line.accountId || ''),
+          debit: Math.max(0, finiteNumber(line.debit, 0)),
+          credit: Math.max(0, finiteNumber(line.credit, 0))
+        }))
+      })),
+      treasuryAccounts: sourceTreasury.map((account, index) => ({
+        ...account,
+        id: String(account.id || 'treasury_restored_' + index),
+        name: String(account.name || 'Compte de trésorerie'),
+        type: account.type === 'bank' ? 'bank' : 'cash',
+        institution: String(account.institution || ''),
+        number: String(account.number || ''),
+        openingBalance: finiteNumber(account.openingBalance, 0),
+        openingDate: String(account.openingDate || ''),
+        openingEntryId: String(account.openingEntryId || ''),
+        accountId: String(account.accountId || 'acct_52'),
+        active: account.active !== false
+      })),
+      reconciliations: records(source.reconciliations),
+      fixedAssets: records(source.fixedAssets).map(asset => ({
+        ...asset,
+        id: String(asset.id || uid('asset')),
+        name: String(asset.name || 'Immobilisation'),
+        accountId: String(asset.accountId || 'acct_21'),
+        acquisitionDate: String(asset.acquisitionDate || ''),
+        cost: Math.max(0, finiteNumber(asset.cost, 0)),
+        usefulLifeYears: Math.max(1, finiteNumber(asset.usefulLifeYears, 5)),
+        residualValue: Math.max(0, finiteNumber(asset.residualValue, 0))
+      })),
+      depreciationRuns: records(source.depreciationRuns),
+      closings: records(source.closings)
+    };
+  }
+
   function defaultState() {
     return {
       displayCurrency: 'BIF',
@@ -2562,6 +2831,7 @@
         remuneration: []
       },
       planning: defaultPlanningState(),
+      accounting: defaultAccountingState(),
       caisse: [],
       stock: [],
       clients: [],
@@ -2612,6 +2882,7 @@
     const businessPlan = isRecord(input.businessPlan) ? input.businessPlan : {};
     const planning = isRecord(input.planning) ? input.planning : {};
     const commercial = isRecord(input.commercial) ? input.commercial : {};
+    const accounting = normalizeAccountingState(input.accounting);
     const projections = isRecord(input.projections) ? input.projections : {};
     const productionAnnual = Array.isArray(projections.productionAnnual) ? projections.productionAnnual : [];
     const groups = records(input.groups).map(group => ({
@@ -2639,7 +2910,8 @@
         remuneration: records(businessPlan.remuneration)
       },
       planning: normalizePlanningState(planning),
-      caisse: records(input.caisse),
+      accounting,
+      caisse: records(input.caisse).map(row => ({ ...row, accountId: row.accountId || 'treasury_cash' })),
       stock: records(input.stock),
       clients: records(input.clients),
       suppliers: records(input.suppliers),
@@ -2805,6 +3077,598 @@
     const raw = String(v == null ? '' : v);
     const safe = typeof v === 'string' && /^\s*[=+\-@]/.test(raw) ? "'" + raw : raw;
     return '"' + safe.replace(/"/g, '""') + '"';
+  }
+
+  function accountingRound(value) {
+    return Math.round((Number(value) || 0) * 100) / 100;
+  }
+
+  function accountingDateOffset(value, days) {
+    if (!value) return '';
+    const date = new Date(value + 'T00:00:00Z');
+    if (Number.isNaN(date.getTime())) return '';
+    date.setUTCDate(date.getUTCDate() + days);
+    return date.toISOString().slice(0, 10);
+  }
+
+  function accountingMonthEnd(value) {
+    if (!value) return '';
+    const date = new Date(value + 'T00:00:00Z');
+    if (Number.isNaN(date.getTime())) return '';
+    return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).toISOString().slice(0, 10);
+  }
+
+  function accountingAccount(id) {
+    return state.accounting.accounts.find(account => String(account.id) === String(id));
+  }
+
+  function accountingAccountLabel(id) {
+    const account = accountingAccount(id);
+    return account ? account.number + ' · ' + account.name : 'Compte inconnu';
+  }
+
+  function accountingTreasuryAccount(id) {
+    return state.accounting.treasuryAccounts.find(account => String(account.id) === String(id));
+  }
+
+  function accountingTreasuryLabel(id) {
+    const account = accountingTreasuryAccount(id);
+    return account ? account.name + (account.type === 'bank' && account.institution ? ' · ' + account.institution : '') : 'Compte inconnu';
+  }
+
+  function accountingEntryDebit(entry) {
+    return accountingRound(records(entry.lines).reduce((sum, line) => sum + Math.max(0, Number(line.debit) || 0), 0));
+  }
+
+  function accountingEntryCredit(entry) {
+    return accountingRound(records(entry.lines).reduce((sum, line) => sum + Math.max(0, Number(line.credit) || 0), 0));
+  }
+
+  function accountingEntryError(entry, checkClosure) {
+    if (!entry || !entry.date) return 'La date est obligatoire.';
+    if (checkClosure !== false && isAccountingDateClosed(entry.date)) return 'Cette date appartient à une période clôturée.';
+    if (!records(entry.lines).length || records(entry.lines).length < 2) return 'Ajoutez au moins deux lignes.';
+    const invalidLine = records(entry.lines).find(line => {
+      const debit = Math.max(0, Number(line.debit) || 0);
+      const credit = Math.max(0, Number(line.credit) || 0);
+      const account = accountingAccount(line.accountId);
+      return !account || account.active === false || (debit > 0 && credit > 0) || (debit <= 0 && credit <= 0);
+    });
+    if (invalidLine) return 'Chaque ligne doit avoir un compte actif et un seul montant, au débit ou au crédit.';
+    const debit = accountingEntryDebit(entry);
+    const credit = accountingEntryCredit(entry);
+    if (debit <= 0 || Math.abs(debit - credit) > 0.01) return 'L’écriture doit être équilibrée : débit = crédit.';
+    return '';
+  }
+
+  function accountingNextEntryNumber() {
+    const highest = state.accounting.entries.reduce((max, entry) => {
+      const match = String(entry.number || '').match(/(\d+)$/);
+      return match ? Math.max(max, Number(match[1]) || 0) : max;
+    }, 0);
+    return 'EC-' + String(highest + 1).padStart(4, '0');
+  }
+
+  function accountingMakeEntry(data) {
+    return {
+      id: uid('ec'),
+      number: data.number || accountingNextEntryNumber(),
+      date: data.date || todayInputValue(),
+      label: String(data.label || '').trim(),
+      reference: String(data.reference || '').trim(),
+      projectId: String(data.projectId || ''),
+      lines: records(data.lines).map(line => ({
+        accountId: String(line.accountId || ''),
+        debit: accountingRound(Math.max(0, Number(line.debit) || 0)),
+        credit: accountingRound(Math.max(0, Number(line.credit) || 0)),
+        assetId: String(line.assetId || '')
+      })),
+      sourceType: data.sourceType || 'manual',
+      sourceId: String(data.sourceId || ''),
+      createdAt: new Date().toISOString()
+    };
+  }
+
+  function isAccountingDateClosed(value) {
+    if (!value) return false;
+    return state.accounting.closings.some(closing => {
+      if (closing.start && closing.end) return value >= closing.start && value <= closing.end;
+      if (closing.period && /^\d{4}-\d{2}$/.test(closing.period)) return value.slice(0, 7) === closing.period;
+      if (closing.period && /^\d{4}$/.test(closing.period)) return value.slice(0, 4) === closing.period;
+      return false;
+    });
+  }
+
+  function accountingTreasuryBalance(accountId, throughDate) {
+    const account = accountingTreasuryAccount(accountId);
+    if (!account) return 0;
+    const movements = state.caisse.filter(row => String(row.accountId || 'treasury_cash') === String(accountId) && (!throughDate || !row.date || row.date <= throughDate));
+    const opening = !throughDate || !account.openingDate || account.openingDate <= throughDate ? Number(account.openingBalance) || 0 : 0;
+    return accountingRound(opening + movements.reduce((sum, row) => sum + (Number(row.entry) || 0) - (Number(row.exit) || 0), 0));
+  }
+
+  function accountingConsolidatedTreasury(throughDate) {
+    return accountingRound(state.accounting.treasuryAccounts.filter(account => account.active !== false).reduce((sum, account) => sum + accountingTreasuryBalance(account.id, throughDate), 0));
+  }
+
+  function accountingDefaultCounterAccount(row) {
+    if ((Number(row.entry) || 0) > 0) {
+      if (row.category === 'Ventes') return 'acct_70';
+      if (row.category === 'Contributions') return 'acct_10';
+      if (row.category === 'Règlement client') return 'acct_41';
+      return 'acct_79';
+    }
+    if (row.category === 'Achats') return 'acct_60';
+    if (row.category === 'Salaires') return 'acct_62';
+    if (row.category === 'Loyer' || row.category === 'Transport') return 'acct_61';
+    if (row.category === 'Équipement') return 'acct_21';
+    if (row.category === 'Règlement fournisseur') return 'acct_40';
+    return 'acct_61';
+  }
+
+  function accountingPostTreasury(row, counterAccountId) {
+    if (!row) throw new Error('Mouvement introuvable.');
+    if (row.transferGroupId) return accountingPostTransfer(row.transferGroupId);
+    const amount = accountingRound(Math.max(Number(row.entry) || 0, Number(row.exit) || 0));
+    if (amount <= 0) throw new Error('Le montant du mouvement doit être positif.');
+    if (isAccountingDateClosed(row.date)) throw new Error('La période de ce mouvement est clôturée.');
+    const treasury = accountingTreasuryAccount(row.accountId || 'treasury_cash');
+    if (!treasury || !accountingAccount(treasury.accountId)) throw new Error('Le compte de trésorerie est invalide.');
+    const counter = accountingAccount(counterAccountId || accountingDefaultCounterAccount(row));
+    if (!counter) throw new Error('Choisissez un compte de contrepartie valide.');
+    if (counter.id === treasury.accountId) throw new Error('Le compte de contrepartie doit être différent du compte de trésorerie.');
+    const existing = state.accounting.entries.find(entry => String(entry.id) === String(row.entryId || ''));
+    const lines = (Number(row.entry) || 0) > 0
+      ? [{ accountId: treasury.accountId, debit: amount, credit: 0 }, { accountId: counter.id, debit: 0, credit: amount }]
+      : [{ accountId: counter.id, debit: amount, credit: 0 }, { accountId: treasury.accountId, debit: 0, credit: amount }];
+    if (existing) {
+      const error = accountingEntryError({ ...existing, date: row.date, lines }, true);
+      if (error) throw new Error(error);
+      existing.date = row.date;
+      existing.label = row.nature || row.num || 'Mouvement de trésorerie';
+      existing.reference = row.num || '';
+      existing.projectId = row.projectId || '';
+      existing.lines = lines;
+      return existing;
+    }
+    const entry = accountingMakeEntry({
+      date: row.date,
+      label: row.nature || row.num || 'Mouvement de trésorerie',
+      reference: row.num || '',
+      projectId: row.projectId || '',
+      lines,
+      sourceType: 'treasury',
+      sourceId: row.id
+    });
+    const error = accountingEntryError(entry, true);
+    if (error) throw new Error(error);
+    state.accounting.entries.push(entry);
+    row.entryId = entry.id;
+    return entry;
+  }
+
+  function accountingPostTransfer(groupId) {
+    const rows = state.caisse.filter(row => row.transferGroupId === groupId);
+    const outgoing = rows.find(row => (Number(row.exit) || 0) > 0);
+    const incoming = rows.find(row => (Number(row.entry) || 0) > 0);
+    if (!outgoing || !incoming || accountingRound(outgoing.exit) !== accountingRound(incoming.entry)) throw new Error('Les deux volets du transfert sont invalides.');
+    if (isAccountingDateClosed(outgoing.date) || isAccountingDateClosed(incoming.date)) throw new Error('La période de ce transfert est clôturée.');
+    const source = accountingTreasuryAccount(outgoing.accountId);
+    const destination = accountingTreasuryAccount(incoming.accountId);
+    if (!source || !destination || !accountingAccount(source.accountId) || !accountingAccount(destination.accountId)) throw new Error('Les comptes du transfert sont invalides.');
+    const amount = accountingRound(outgoing.exit);
+    const existing = state.accounting.entries.find(entry => String(entry.id) === String(rows.find(row => row.entryId)?.entryId || ''));
+    const lines = [
+      { accountId: destination.accountId, debit: amount, credit: 0 },
+      { accountId: source.accountId, debit: 0, credit: amount }
+    ];
+    if (existing) {
+      const error = accountingEntryError({ ...existing, date: outgoing.date, lines }, true);
+      if (error) throw new Error(error);
+      existing.date = outgoing.date;
+      existing.label = outgoing.nature || 'Transfert de trésorerie';
+      existing.reference = outgoing.num || '';
+      existing.lines = lines;
+      rows.forEach(row => { row.entryId = existing.id; });
+      return existing;
+    }
+    const entry = accountingMakeEntry({
+      date: outgoing.date,
+      label: outgoing.nature || 'Transfert de trésorerie',
+      reference: outgoing.num || '',
+      lines,
+      sourceType: 'treasury-transfer',
+      sourceId: groupId
+    });
+    const error = accountingEntryError(entry, true);
+    if (error) throw new Error(error);
+    state.accounting.entries.push(entry);
+    rows.forEach(row => { row.entryId = entry.id; });
+    return entry;
+  }
+
+  function accountingPostOpeningBalance(account) {
+    if (!account) throw new Error('Compte de trésorerie introuvable.');
+    const amount = accountingRound(account.openingBalance || 0);
+    const existing = state.accounting.entries.find(entry => entry.id === account.openingEntryId || (entry.sourceType === 'opening' && entry.sourceId === account.id));
+    if (amount === 0) {
+      if (existing && !state.caisse.some(row => row.accountId === account.id)) {
+        state.accounting.entries = state.accounting.entries.filter(entry => entry.id !== existing.id);
+        account.openingEntryId = '';
+      }
+      return null;
+    }
+    const date = account.openingDate || todayInputValue();
+    if (isAccountingDateClosed(date)) throw new Error('La date d’ouverture appartient à une période clôturée.');
+    const treasury = accountingAccount(account.accountId);
+    const equity = accountingAccount('acct_12') || accountingAccount('acct_10');
+    if (!treasury || !equity) throw new Error('Les comptes d’ouverture sont invalides.');
+    const lines = amount > 0
+      ? [{ accountId: treasury.id, debit: amount, credit: 0 }, { accountId: equity.id, debit: 0, credit: amount }]
+      : [{ accountId: equity.id, debit: -amount, credit: 0 }, { accountId: treasury.id, debit: 0, credit: -amount }];
+    if (existing) {
+      const error = accountingEntryError({ ...existing, date, lines }, true);
+      if (error) throw new Error(error);
+      existing.date = date;
+      existing.label = 'Solde d’ouverture · ' + account.name;
+      existing.lines = lines;
+      account.openingEntryId = existing.id;
+      return existing;
+    }
+    const entry = accountingMakeEntry({ date, label: 'Solde d’ouverture · ' + account.name, lines, sourceType: 'opening', sourceId: account.id });
+    const error = accountingEntryError(entry, true);
+    if (error) throw new Error(error);
+    state.accounting.entries.push(entry);
+    account.openingEntryId = entry.id;
+    return entry;
+  }
+
+  function accountingPostThirdParty(row, key) {
+    if (!row || !['receivables', 'payables'].includes(key)) throw new Error('Facture introuvable.');
+    if (row.entryId) return state.accounting.entries.find(entry => entry.id === row.entryId);
+    const amount = accountingRound(row.amount || 0);
+    if (amount <= 0) throw new Error('Le montant de la facture doit être positif.');
+    if (isAccountingDateClosed(row.date)) throw new Error('La date de la facture appartient à une période clôturée.');
+    const isReceivable = key === 'receivables';
+    const thirdPartyAccount = accountingAccount(isReceivable ? 'acct_41' : 'acct_40');
+    const resultAccount = accountingAccount(row.counterAccountId || (isReceivable ? 'acct_70' : 'acct_60'));
+    if (!thirdPartyAccount || !resultAccount) throw new Error('Le compte comptable de la facture est invalide.');
+    const lines = isReceivable
+      ? [{ accountId: thirdPartyAccount.id, debit: amount, credit: 0 }, { accountId: resultAccount.id, debit: 0, credit: amount }]
+      : [{ accountId: resultAccount.id, debit: amount, credit: 0 }, { accountId: thirdPartyAccount.id, debit: 0, credit: amount }];
+    const entry = accountingMakeEntry({ date: row.date, label: (isReceivable ? 'Facture client ' : 'Facture fournisseur ') + (row.number || row.id), reference: row.number || '', projectId: row.projectId || '', lines, sourceType: isReceivable ? 'receivable' : 'payable', sourceId: row.id });
+    const error = accountingEntryError(entry, true);
+    if (error) throw new Error(error);
+    state.accounting.entries.push(entry);
+    row.entryId = entry.id;
+    return entry;
+  }
+
+  function accountingGenerateMissingThirdPartyEntries() {
+    let count = 0;
+    ['receivables', 'payables'].forEach(key => state[key].forEach(row => {
+      if (row.entryId) return;
+      try { accountingPostThirdParty(row, key); count += 1; } catch (error) {}
+    }));
+    return count;
+  }
+
+  function accountingCreateInitialPayment(row, key) {
+    const amount = accountingRound(row.paid || 0);
+    if (amount <= 0) return null;
+    const treasury = state.accounting.treasuryAccounts.find(account => account.active !== false);
+    if (!treasury) throw new Error('Créez d’abord un compte de trésorerie.');
+    const isReceivable = key === 'receivables';
+    const cash = { id: uid('c'), date: row.date, num: 'REG-' + String(state.caisse.length + 1).padStart(4, '0'), nature: (isReceivable ? 'Encaissement initial ' : 'Paiement initial ') + (row.number || row.id), category: isReceivable ? 'Règlement client' : 'Règlement fournisseur', projectId: row.projectId || '', clientId: isReceivable ? row.clientId : '', supplierId: isReceivable ? '' : row.supplierId, entry: isReceivable ? amount : 0, exit: isReceivable ? 0 : amount, accountId: treasury.id, counterAccountId: isReceivable ? 'acct_41' : 'acct_40', receivableId: isReceivable ? row.id : '', payableId: isReceivable ? '' : row.id };
+    state.caisse.push(cash);
+    try { accountingPostTreasury(cash, cash.counterAccountId); } catch (error) {
+      state.caisse = state.caisse.filter(item => item.id !== cash.id);
+      throw error;
+    }
+    return cash;
+  }
+
+  function accountingPostAssetAcquisition(asset) {
+    if (!asset) throw new Error('Immobilisation introuvable.');
+    const amount = accountingRound(asset.cost || 0);
+    if (amount <= 0) throw new Error('Le coût de l’immobilisation doit être positif.');
+    if (isAccountingDateClosed(asset.acquisitionDate)) throw new Error('La date d’acquisition appartient à une période clôturée.');
+    const assetAccount = accountingAccount(asset.accountId);
+    const counter = accountingAccount(asset.counterAccountId || 'acct_40');
+    if (!assetAccount || !counter) throw new Error('Les comptes de l’acquisition sont invalides.');
+    const lines = [{ accountId: assetAccount.id, debit: amount, credit: 0, assetId: asset.id }, { accountId: counter.id, debit: 0, credit: amount, assetId: asset.id }];
+    const existing = state.accounting.entries.find(entry => entry.id === asset.entryId);
+    if (existing) {
+      const error = accountingEntryError({ ...existing, date: asset.acquisitionDate, lines }, true);
+      if (error) throw new Error(error);
+      existing.date = asset.acquisitionDate;
+      existing.label = 'Acquisition · ' + asset.name;
+      existing.lines = lines;
+      return existing;
+    }
+    const entry = accountingMakeEntry({ date: asset.acquisitionDate, label: 'Acquisition · ' + asset.name, lines, sourceType: 'asset', sourceId: asset.id });
+    const error = accountingEntryError(entry, true);
+    if (error) throw new Error(error);
+    state.accounting.entries.push(entry);
+    asset.entryId = entry.id;
+    return entry;
+  }
+
+  function accountingGenerateMissingAssetEntries() {
+    let count = 0;
+    state.accounting.fixedAssets.forEach(asset => {
+      if (asset.entryId) return;
+      try { accountingPostAssetAcquisition(asset); count += 1; } catch (error) {}
+    });
+    return count;
+  }
+
+  function accountingDeleteThirdParty(key, id) {
+    const row = state[key].find(item => item.id === id);
+    if (!row) return;
+    if (isAccountingDateClosed(row.date)) throw new Error('Une facture d’une période clôturée ne peut pas être supprimée.');
+    const foreignKey = key === 'receivables' ? 'receivableId' : 'payableId';
+    if ((Number(row.paid) || 0) > 0 || state.caisse.some(cash => cash[foreignKey] === id)) throw new Error('Cette facture a des règlements liés ; elle ne peut pas être supprimée.');
+    if (row.entryId) state.accounting.entries = state.accounting.entries.filter(entry => entry.id !== row.entryId);
+    state[key] = state[key].filter(item => item.id !== id);
+  }
+
+  function accountingGenerateMissingTreasuryEntries() {
+    let count = 0;
+    const groups = new Set();
+    state.caisse.forEach(row => {
+      if (row.entryId || (row.transferGroupId && groups.has(row.transferGroupId))) return;
+      try {
+        accountingPostTreasury(row);
+        count += 1;
+        if (row.transferGroupId) groups.add(row.transferGroupId);
+      } catch (error) {}
+    });
+    return count;
+  }
+
+  function accountingDeleteTreasuryMovement(id) {
+    const row = state.caisse.find(item => item.id === id);
+    if (!row) return;
+    const ids = row.transferGroupId ? state.caisse.filter(item => item.transferGroupId === row.transferGroupId).map(item => item.id) : [id];
+    if (state.caisse.filter(item => ids.includes(item.id)).some(item => isAccountingDateClosed(item.date))) throw new Error('Un mouvement d’une période clôturée ne peut pas être supprimé.');
+    const entryIds = [...new Set(state.caisse.filter(item => ids.includes(item.id) && item.entryId).map(item => item.entryId))];
+    const deletedRows = state.caisse.filter(item => ids.includes(item.id));
+    deletedRows.forEach(deleted => {
+      const amount = accountingRound(Math.max(Number(deleted.entry) || 0, Number(deleted.exit) || 0));
+      if (deleted.receivableId) {
+        const receivable = state.receivables.find(item => item.id === deleted.receivableId);
+        if (receivable) receivable.paid = accountingRound(Math.max(0, (Number(receivable.paid) || 0) - amount));
+      }
+      if (deleted.payableId) {
+        const payable = state.payables.find(item => item.id === deleted.payableId);
+        if (payable) payable.paid = accountingRound(Math.max(0, (Number(payable.paid) || 0) - amount));
+      }
+    });
+    state.caisse = state.caisse.filter(item => !ids.includes(item.id));
+    entryIds.forEach(entryId => {
+      const stillLinked = state.caisse.some(item => item.entryId === entryId);
+      const linkedClosing = state.accounting.closings.some(closing => closing.entryId === entryId);
+      if (!stillLinked && !linkedClosing) state.accounting.entries = state.accounting.entries.filter(entry => entry.id !== entryId);
+    });
+  }
+
+  function accountingMonthsInclusive(start, end) {
+    if (!start || !end || end < start) return 0;
+    const first = new Date(start + 'T00:00:00Z');
+    const last = new Date(end + 'T00:00:00Z');
+    if (Number.isNaN(first.getTime()) || Number.isNaN(last.getTime())) return 0;
+    return Math.max(0, (last.getUTCFullYear() - first.getUTCFullYear()) * 12 + last.getUTCMonth() - first.getUTCMonth() + 1);
+  }
+
+  function accountingDepreciationCum(asset, throughDate) {
+    if (!asset.acquisitionDate || !throughDate || throughDate < asset.acquisitionDate) return 0;
+    const months = Math.min(Math.max(1, Number(asset.usefulLifeYears) || 1) * 12, accountingMonthsInclusive(asset.acquisitionDate, throughDate));
+    const depreciable = Math.max(0, (Number(asset.cost) || 0) - (Number(asset.residualValue) || 0));
+    return accountingRound(depreciable * months / (Math.max(1, Number(asset.usefulLifeYears) || 1) * 12));
+  }
+
+  function accountingDepreciationPeriod(asset, start, end) {
+    return accountingRound(accountingDepreciationCum(asset, end) - accountingDepreciationCum(asset, accountingDateOffset(start, -1)));
+  }
+
+  function accountingCreateDepreciationEntry(start, end) {
+    if (!start || !end || end < start) throw new Error('La période d’amortissement est invalide.');
+    if (isAccountingDateClosed(end)) throw new Error('La période est déjà clôturée.');
+    if (state.accounting.depreciationRuns.some(run => start <= run.end && end >= run.start)) throw new Error('Cette période chevauche un calcul d’amortissement existant.');
+    const lines = [];
+    state.accounting.fixedAssets.forEach(asset => {
+      const amount = accountingDepreciationPeriod(asset, start, end);
+      if (amount <= 0) return;
+      lines.push({ accountId: 'acct_65', debit: amount, credit: 0, assetId: asset.id });
+      lines.push({ accountId: 'acct_28', debit: 0, credit: amount, assetId: asset.id });
+    });
+    if (!lines.length) throw new Error('Aucun amortissement à enregistrer pour cette période.');
+    const run = { id: uid('dep'), start, end, createdAt: new Date().toISOString(), entryId: '' };
+    const entry = accountingMakeEntry({ date: end, label: 'Dotations aux amortissements · ' + start + ' au ' + end, lines, sourceType: 'depreciation', sourceId: run.id });
+    const error = accountingEntryError(entry, true);
+    if (error) throw new Error(error);
+    run.entryId = entry.id;
+    state.accounting.depreciationRuns.push(run);
+    state.accounting.entries.push(entry);
+    return entry;
+  }
+
+  function accountingPeriodResultLines(start, end) {
+    const totals = {};
+    state.accounting.entries.filter(entry => entry.date >= start && entry.date <= end && entry.sourceType !== 'closing').forEach(entry => {
+      records(entry.lines).forEach(line => {
+        const account = accountingAccount(line.accountId);
+        if (!account || !['revenue', 'expense'].includes(account.type)) return;
+        if (!totals[account.id]) totals[account.id] = { debit: 0, credit: 0 };
+        totals[account.id].debit += Number(line.debit) || 0;
+        totals[account.id].credit += Number(line.credit) || 0;
+      });
+    });
+    const lines = [];
+    let resultDebit = 0;
+    let resultCredit = 0;
+    Object.keys(totals).forEach(accountId => {
+      const account = accountingAccount(accountId);
+      const raw = accountingRound(totals[accountId].debit - totals[accountId].credit);
+      if (account.type === 'revenue') {
+        if (raw < 0) {
+          lines.push({ accountId, debit: -raw, credit: 0 });
+          resultCredit += -raw;
+        } else if (raw > 0) {
+          lines.push({ accountId, debit: 0, credit: raw });
+          resultDebit += raw;
+        }
+      } else if (raw > 0) {
+        lines.push({ accountId, debit: 0, credit: raw });
+        resultDebit += raw;
+      } else if (raw < 0) {
+        lines.push({ accountId, debit: -raw, credit: 0 });
+        resultCredit += -raw;
+      }
+    });
+    const result = accountingRound(resultCredit - resultDebit);
+    if (result > 0) lines.push({ accountId: 'acct_13', debit: 0, credit: result });
+    if (result < 0) lines.push({ accountId: 'acct_13', debit: -result, credit: 0 });
+    return { lines, result };
+  }
+
+  function accountingClosePeriod(start, end) {
+    if (!start || !end || end < start) throw new Error('La période de clôture est invalide.');
+    if (state.accounting.closings.some(closing => closing.start && closing.end && start <= closing.end && end >= closing.start)) throw new Error('Cette période chevauche une clôture existante.');
+    if (!accountingAccount('acct_13')) throw new Error('Le compte 13 · Résultat de l’exercice est requis.');
+    if (!state.accounting.depreciationRuns.some(run => run.start === start && run.end === end)) {
+      try { accountingCreateDepreciationEntry(start, end); } catch (error) {
+        if (!/Aucun amortissement/.test(error.message)) throw error;
+      }
+    }
+    const resultData = accountingPeriodResultLines(start, end);
+    let entry = null;
+    if (resultData.lines.length) {
+      entry = accountingMakeEntry({ date: end, label: 'Clôture de la période · ' + start + ' au ' + end, lines: resultData.lines, sourceType: 'closing', sourceId: '' });
+      const error = accountingEntryError(entry, true);
+      if (error) throw new Error(error);
+      state.accounting.entries.push(entry);
+    }
+    const closing = { id: uid('close'), start, end, period: end.slice(0, 7), closedAt: new Date().toISOString(), entryId: entry ? entry.id : '', result: resultData.result };
+    if (entry) entry.sourceId = closing.id;
+    state.accounting.closings.push(closing);
+    return closing;
+  }
+
+  function accountingEntryRows(start, end, includeClosing) {
+    return state.accounting.entries.filter(entry => (!start || entry.date >= start) && (!end || entry.date <= end) && (includeClosing || entry.sourceType !== 'closing'));
+  }
+
+  function accountingRawBalance(accountId, start, end, includeClosing) {
+    return accountingRound(accountingEntryRows(start, end, includeClosing).reduce((sum, entry) => sum + records(entry.lines).reduce((lineSum, line) => {
+      if (String(line.accountId) !== String(accountId)) return lineSum;
+      return lineSum + (Number(line.debit) || 0) - (Number(line.credit) || 0);
+    }, 0), 0));
+  }
+
+  function accountingTrialBalance(throughDate) {
+    const rows = state.accounting.accounts.map(account => {
+      const debit = accountingRound(accountingEntryRows(null, throughDate, true).reduce((sum, entry) => sum + records(entry.lines).reduce((lineSum, line) => lineSum + (String(line.accountId) === String(account.id) ? Number(line.debit) || 0 : 0), 0), 0));
+      const credit = accountingRound(accountingEntryRows(null, throughDate, true).reduce((sum, entry) => sum + records(entry.lines).reduce((lineSum, line) => lineSum + (String(line.accountId) === String(account.id) ? Number(line.credit) || 0 : 0), 0), 0));
+      return { ...account, debit, credit, balance: accountingRound(debit - credit) };
+    }).filter(row => row.active !== false || row.debit || row.credit);
+    return {
+      rows,
+      debit: accountingRound(rows.reduce((sum, row) => sum + row.debit, 0)),
+      credit: accountingRound(rows.reduce((sum, row) => sum + row.credit, 0))
+    };
+  }
+
+  function accountingIncomeStatement(start, end) {
+    const revenue = [];
+    const expenses = [];
+    state.accounting.accounts.filter(account => ['revenue', 'expense'].includes(account.type)).forEach(account => {
+      const debit = accountingRound(accountingEntryRows(start, end, false).reduce((sum, entry) => sum + records(entry.lines).reduce((lineSum, line) => lineSum + (String(line.accountId) === String(account.id) ? Number(line.debit) || 0 : 0), 0), 0));
+      const credit = accountingRound(accountingEntryRows(start, end, false).reduce((sum, entry) => sum + records(entry.lines).reduce((lineSum, line) => lineSum + (String(line.accountId) === String(account.id) ? Number(line.credit) || 0 : 0), 0), 0));
+      const amount = account.type === 'revenue' ? accountingRound(credit - debit) : accountingRound(debit - credit);
+      if (Math.abs(amount) < 0.005) return;
+      const row = { ...account, amount };
+      if (account.type === 'revenue') revenue.push(row); else expenses.push(row);
+    });
+    const revenueTotal = accountingRound(revenue.reduce((sum, row) => sum + row.amount, 0));
+    const expenseTotal = accountingRound(expenses.reduce((sum, row) => sum + row.amount, 0));
+    return { revenue, expenses, revenueTotal, expenseTotal, netResult: accountingRound(revenueTotal - expenseTotal) };
+  }
+
+  function accountingBalanceSheet(end) {
+    const assets = [];
+    const liabilities = [];
+    const equity = [];
+    let assetTotal = 0;
+    let liabilityTotal = 0;
+    let equityTotal = 0;
+    let revenueTotal = 0;
+    let expenseTotal = 0;
+    state.accounting.accounts.forEach(account => {
+      const raw = accountingRawBalance(account.id, null, end, true);
+      if (account.type === 'asset') {
+        assetTotal = accountingRound(assetTotal + raw);
+        if (Math.abs(raw) >= 0.005) assets.push({ ...account, amount: raw });
+      } else if (account.type === 'expense') {
+        expenseTotal = accountingRound(expenseTotal + raw);
+      } else if (account.type === 'revenue') {
+        revenueTotal = accountingRound(revenueTotal - raw);
+      } else if (account.type === 'liability') {
+        liabilityTotal = accountingRound(liabilityTotal - raw);
+        if (Math.abs(raw) >= 0.005) liabilities.push({ ...account, amount: -raw });
+      } else if (account.type === 'equity') {
+        equityTotal = accountingRound(equityTotal - raw);
+        if (Math.abs(raw) >= 0.005) equity.push({ ...account, amount: -raw });
+      }
+    });
+    const currentResult = accountingRound(revenueTotal - expenseTotal);
+    return {
+      assets, liabilities, equity,
+      assetTotal,
+      liabilityTotal,
+      equityTotal: accountingRound(equityTotal + currentResult),
+      currentResult,
+      balanceCheck: accountingRound(assetTotal - liabilityTotal - equityTotal - currentResult)
+    };
+  }
+
+  function accountingCashFlow(start, end) {
+    const rows = state.caisse.filter(row => !row.transferGroupId && (!start || !row.date || row.date >= start) && (!end || !row.date || row.date <= end));
+    const groups = { operating: [], investing: [], financing: [], unclassified: [] };
+    rows.forEach(row => {
+      const item = { ...row, amount: accountingRound((Number(row.entry) || 0) - (Number(row.exit) || 0)) };
+      if (row.category === 'Équipement') groups.investing.push(item);
+      else if (['Contributions', 'Emprunt', 'Capital'].includes(row.category)) groups.financing.push(item);
+      else if (!row.category) groups.unclassified.push(item);
+      else groups.operating.push(item);
+    });
+    const sum = items => accountingRound(items.reduce((total, row) => total + row.amount, 0));
+    const opening = start ? accountingConsolidatedTreasury(accountingDateOffset(start, -1)) : 0;
+    const operating = sum(groups.operating);
+    const investing = sum(groups.investing);
+    const financing = sum(groups.financing);
+    const unclassified = sum(groups.unclassified);
+    return { groups, opening, operating, investing, financing, unclassified, net: accountingRound(operating + investing + financing + unclassified), ending: accountingRound(opening + operating + investing + financing + unclassified) };
+  }
+
+  function accountingProjectPosition(projectId, end) {
+    const entries = accountingEntryRows(null, end, true).filter(entry => !projectId || String(entry.projectId || '') === String(projectId));
+    const rawFor = accountId => accountingRound(entries.reduce((sum, entry) => sum + records(entry.lines).reduce((lineSum, line) => lineSum + (String(line.accountId) === String(accountId) ? (Number(line.debit) || 0) - (Number(line.credit) || 0) : 0), 0), 0));
+    let assets = 0, liabilities = 0, equity = 0, revenue = 0, expenses = 0;
+    state.accounting.accounts.forEach(account => {
+      const raw = rawFor(account.id);
+      if (account.type === 'asset') assets += raw;
+      else if (account.type === 'expense') expenses += raw;
+      else if (account.type === 'revenue') revenue -= raw;
+      else if (account.type === 'liability') liabilities -= raw;
+      else if (account.type === 'equity') equity -= raw;
+    });
+    const cashRows = state.caisse.filter(row => !row.transferGroupId && (!end || !row.date || row.date <= end) && (!projectId || String(row.projectId || '') === String(projectId)));
+    const cash = accountingRound(cashRows.reduce((sum, row) => sum + (Number(row.entry) || 0) - (Number(row.exit) || 0), 0));
+    const receivables = accountingRound(state.receivables.filter(row => !projectId || String(row.projectId || '') === String(projectId)).reduce((sum, row) => sum + outstanding(row), 0));
+    const payables = accountingRound(state.payables.filter(row => !projectId || String(row.projectId || '') === String(projectId)).reduce((sum, row) => sum + outstanding(row), 0));
+    return { assets: accountingRound(assets), liabilities: accountingRound(liabilities), equity: accountingRound(equity), revenue: accountingRound(revenue), expenses: accountingRound(expenses), result: accountingRound(revenue - expenses), cash, receivables, payables };
   }
 
   function getActiveGroup() {
@@ -3090,14 +3954,14 @@
     commercial: { title: 'Module commercial', sub: 'Catalogue, clients, ventes, commandes, livraisons, factures et marges' },
     groupe: { title: 'Groupes, membres et projets', sub: 'Gestion des groupes, membres, rôles, contributions et fiches projets' },
     plan: { title: 'Business Plan et budgets', sub: 'Coûts d’investissement équipement, produit et structure de rémunération' },
-    caisse: { title: 'Comptabilité et trésorerie', sub: 'Comptabilité, stocks, rapports et clôture des projections' }
+    caisse: { title: 'Comptabilité et trésorerie', sub: 'OHADA/SYSCOHADA, partie double, banques, créances, dettes et états financiers' }
   };
-  const DEFAULT_SUBTABS = { commercial: 'catalogue', groupe: 'membres', plan: 'equipement', caisse: 'journal' };
+  const DEFAULT_SUBTABS = { commercial: 'catalogue', groupe: 'membres', plan: 'equipement', caisse: 'general' };
   const SUBTAB_LABELS = {
     commercial: { catalogue: 'Catalogue et prix', tiers: 'Clients et fournisseurs', sales: 'Ventes et remises', orders: 'Commandes', deliveries: 'Livraisons', invoices: 'Factures et reçus', analysis: 'Analyses commerciales' },
     group: { membres: 'Membres et contributions', projets: 'Projets et activités' },
     bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations', assumptions: 'Hypothèses', financing: 'Financement et BFR', forecast: 'Prévisions 5 ans', scenarios: 'Scénarios et sensibilité' },
-    caisse: { journal: 'Comptabilité', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets', pilotage: 'Données de pilotage' }
+    caisse: { general: 'Comptabilité OHADA', treasury: 'Trésorerie et banques', journal: 'Registre de caisse', pilotage: 'Créances, dettes et tiers', reports: 'États financiers', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets' }
   };
 
   function renderBreadcrumbs() {
@@ -3170,7 +4034,7 @@
   }
 
   function filteredCash() {
-    return state.caisse.filter(inSelectedPeriod);
+    return state.caisse.filter(row => !row.transferGroupId && inSelectedPeriod(row));
   }
 
   function filteredStock() {
@@ -3219,10 +4083,26 @@
         const current = select.value;
         select.innerHTML = `<option value="">${esc(placeholder)}</option>` + CATEGORIES.map(category => `<option value="${esc(category)}">${esc(category)}</option>`).join('');
         if (CATEGORIES.includes(current)) select.value = current;
-      } else {
-        const items = type === 'projects' ? allProjects() : state[type] || [];
-        fillSelectOptions(select, items, placeholder, type === 'projects' ? 'label' : 'name');
+        return;
       }
+      let items;
+      let labelKey = 'name';
+      if (type === 'projects') {
+        items = allProjects();
+        labelKey = 'label';
+      } else if (['accounts', 'glAccounts', 'assetAccounts', 'treasuryGlaAccounts'].includes(type)) {
+        items = state.accounting.accounts.filter(account => {
+          if (account.active === false) return false;
+          if (type === 'assetAccounts' || type === 'treasuryGlaAccounts') return account.type === 'asset';
+          return true;
+        }).map(account => ({ ...account, label: account.number + ' · ' + account.name }));
+        labelKey = 'label';
+      } else if (type === 'treasuryAccounts' || type === 'bankAccounts') {
+        items = state.accounting.treasuryAccounts.filter(account => account.active !== false && (type === 'treasuryAccounts' || account.type === 'bank'));
+      } else {
+        items = state[type] || [];
+      }
+      fillSelectOptions(select, items, placeholder, labelKey);
     });
   }
 
@@ -3240,19 +4120,19 @@
   function budgetActual(budget) {
     const isRevenue = budget.category === 'Ventes';
     return state.caisse
-      .filter(row => row.category === budget.category && monthKey(row.date) === budget.period && (!budget.projectId || row.projectId === budget.projectId))
+      .filter(row => !row.transferGroupId && row.category === budget.category && monthKey(row.date) === budget.period && (!budget.projectId || row.projectId === budget.projectId))
       .reduce((sum, row) => sum + (isRevenue ? (Number(row.entry) || 0) : (Number(row.exit) || 0)), 0);
   }
 
   function managementRowLabel(key, row) {
     if (key === 'clients' || key === 'suppliers') return row.name || 'Sans nom';
-    if (key === 'receivables') {
-      const client = state.clients.find(item => item.id === row.clientId);
-      return (client ? client.name : 'Client') + ' · ' + fmtMoney(outstanding(row)) + ' · échéance ' + (row.dueDate || '—');
-    }
-    if (key === 'payables') {
-      const supplier = state.suppliers.find(item => item.id === row.supplierId);
-      return (supplier ? supplier.name : 'Fournisseur') + ' · ' + fmtMoney(outstanding(row)) + ' · échéance ' + (row.dueDate || '—');
+    if (key === 'receivables' || key === 'payables') {
+      const isReceivable = key === 'receivables';
+      const party = isReceivable ? state.clients.find(item => item.id === row.clientId) : state.suppliers.find(item => item.id === row.supplierId);
+      const remaining = outstanding(row);
+      const days = row.dueDate && row.dueDate < todayInputValue() ? Math.max(0, Math.round((new Date(todayInputValue() + 'T00:00:00Z').getTime() - new Date(row.dueDate + 'T00:00:00Z').getTime()) / 86400000)) : 0;
+      const status = remaining <= 0 ? 'Soldé' : days > 0 ? 'En retard de ' + days + ' j' : 'À échéance ' + (row.dueDate || '—');
+      return (row.number ? row.number + ' · ' : '') + (party ? party.name : isReceivable ? 'Client' : 'Fournisseur') + ' · ' + fmtMoney(remaining) + ' · ' + status + (row.reminderCount ? ' · ' + row.reminderCount + ' relance(s)' : '');
     }
     if (key === 'budgets') return row.category + ' · ' + row.period + ' · budget ' + fmtMoney(row.amount) + ' · réalisé ' + fmtMoney(budgetActual(row));
     return row.name || row.id || '';
@@ -3263,14 +4143,18 @@
       const key = list.getAttribute('data-management-list');
       const rows = state[key] || [];
       list.innerHTML = rows.length
-        ? rows.map(row => `<div class="management-row"><div><strong>${esc(managementRowLabel(key, row))}</strong></div><button type="button" class="btn btn-danger btn-icon" data-delete-management="${esc(key)}" data-id="${esc(row.id)}" aria-label="Supprimer">✕</button></div>`).join('')
+        ? rows.map(row => {
+          const actions = key === 'receivables' || key === 'payables' ? `<button type="button" class="btn btn-secondary btn-sm" data-settle-management="${esc(key)}" data-id="${esc(row.id)}" ${outstanding(row) <= 0 ? 'disabled' : ''}>${key === 'receivables' ? 'Encaisser' : 'Payer'}</button><button type="button" class="btn btn-secondary btn-sm" data-remind-management="${esc(key)}" data-id="${esc(row.id)}" ${outstanding(row) <= 0 ? 'disabled' : ''}>Relancer</button>` : '';
+          return `<div class="management-row"><div><strong>${esc(managementRowLabel(key, row))}</strong></div><div style="display:flex;gap:5px;flex-wrap:wrap;">${actions}<button type="button" class="btn btn-danger btn-icon" data-delete-management="${esc(key)}" data-id="${esc(row.id)}" aria-label="Supprimer">✕</button></div></div>`;
+        }).join('')
         : '<div class="empty-state">Aucune donnée enregistrée.</div>';
     });
+    renderAgedBalances();
   }
 
   function getNotifications() {
     const notes = [];
-    const balance = filteredCash().reduce((sum, r) => sum + (Number(r.entry) || 0) - (Number(r.exit) || 0), 0);
+    const balance = accountingConsolidatedTreasury();
     if (balance < 0) notes.push({ type: 'danger', title: 'Solde de caisse négatif', message: fmtMoney(balance), view: 'caisse', subtab: 'journal' });
     filteredStock().forEach(r => {
       const finalQty = (Number(r.initial) || 0) + (Number(r.bought) || 0) - (Number(r.sold) || 0);
@@ -3408,7 +4292,7 @@
   function projectCashFlows(project, cash, capitalInvested, cashInvestment) {
     const investmentIds = new Set(cash.filter(isInvestment).map(row => row.id));
     const flows = cash
-      .filter(row => !investmentIds.has(row.id) && ((Number(row.entry) || 0) !== 0 || (Number(row.exit) || 0) !== 0))
+      .filter(row => !row.transferGroupId && !investmentIds.has(row.id) && ((Number(row.entry) || 0) !== 0 || (Number(row.exit) || 0) !== 0))
       .map(row => ({
         date: row.date || project.startDate || todayInputValue(),
         label: row.nature || row.num || 'Mouvement de caisse',
@@ -3447,7 +4331,7 @@
   }
 
   function computeProjectMetrics(project, cashScope, salesScope) {
-    const cash = cashScope || state.caisse.filter(row => String(row.projectId || '') === String(project.id));
+    const cash = cashScope || state.caisse.filter(row => !row.transferGroupId && String(row.projectId || '') === String(project.id));
     const allCommercialSales = commercialCollection('sales');
     const scopedSales = salesScope || allCommercialSales;
     const commercialSales = scopedSales.filter(sale => String(sale.projectId || '') === String(project.id));
@@ -3623,7 +4507,7 @@
     const revenue = cash.filter(isSale).reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
     const operatingExpenses = cash.filter(isOperatingExpense).reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
     const totalExpenses = cash
-      .filter(row => row.category && (Number(row.exit) || 0) > 0)
+      .filter(row => row.category && !['Règlement client', 'Règlement fournisseur', 'Transfert'].includes(row.category) && (Number(row.exit) || 0) > 0)
       .reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
     const investmentRows = cash.filter(isInvestment);
     const investments = investmentRows.reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
@@ -3644,7 +4528,7 @@
       totalExpenses,
       operatingExpenses,
       netResult,
-      cashBalance: cash.reduce((sum, row) => sum + (Number(row.entry) || 0) - (Number(row.exit) || 0), 0),
+      cashBalance: accountingConsolidatedTreasury(),
       capitalInvested: investmentRows.length ? investments : bpCapital,
       capitalIsReal: investmentRows.length > 0,
       receivables: state.receivables,
@@ -4286,14 +5170,14 @@
     const existing = state.caisse.find(row => row.commercialSaleId === sale.id || (sale.cashId && row.id === sale.cashId));
     const amountPaid = Math.max(0, Number(sale.amountPaid) || 0);
     if (amountPaid <= 0) {
-      if (existing) state.caisse = state.caisse.filter(row => row.id !== existing.id);
+      if (existing) accountingDeleteTreasuryMovement(existing.id);
       sale.cashId = '';
       return;
     }
     const data = {
       date: sale.date, num: sale.number, nature: 'Encaissement vente ' + sale.number,
       category: 'Ventes', projectId: sale.projectId || '', activity: sale.productName || commercialProductLabel(sale.productId),
-      clientId: sale.clientId, supplierId: '', entry: amountPaid, exit: 0, commercialSaleId: sale.id
+      clientId: sale.clientId, supplierId: '', entry: amountPaid, exit: 0, commercialSaleId: sale.id, accountId: 'treasury_cash'
     };
     if (existing) {
       Object.assign(existing, data);
@@ -4769,6 +5653,193 @@
     document.getElementById('rmTableFoot').innerHTML = `<tr><td colspan="5">Total rémunération (par période)</td><td class="num">${fmtMoney(rmTotal)}</td><td></td></tr>`;
   }
 
+  function accountingTypeLabel(type) {
+    return ({ asset: 'Actif', liability: 'Passif', equity: 'Capitaux propres', revenue: 'Produit', expense: 'Charge' })[type] || type;
+  }
+
+  function accountingSourceLabel(entry) {
+    return ({ manual: 'Manuel', treasury: 'Trésorerie', 'treasury-transfer': 'Transfert', depreciation: 'Amortissement', closing: 'Clôture' })[entry.sourceType] || entry.sourceType || 'Manuel';
+  }
+
+  function renderGeneralLedger() {
+    const select = document.getElementById('glAccount');
+    const accountId = select.value;
+    const body = document.getElementById('glTableBody');
+    if (!accountId) {
+      body.innerHTML = '<tr><td colspan="6" class="empty-state">Choisissez un compte.</td></tr>';
+      return;
+    }
+    let running = 0;
+    const rows = state.accounting.entries.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.number).localeCompare(String(b.number))).flatMap(entry => records(entry.lines).filter(line => String(line.accountId) === String(accountId)).map(line => ({ entry, line })));
+    body.innerHTML = rows.length ? rows.map(({ entry, line }) => {
+      running = accountingRound(running + (Number(line.debit) || 0) - (Number(line.credit) || 0));
+      return `<tr><td>${esc(entry.date)}</td><td><span class="badge badge-slate">${esc(entry.number)}</span></td><td><strong>${esc(entry.label)}</strong><div class="card-sub">${esc(entry.reference || '')}</div></td><td class="num pos">${line.debit ? fmtMoney(line.debit) : '—'}</td><td class="num neg">${line.credit ? fmtMoney(line.credit) : '—'}</td><td class="num ${running < 0 ? 'neg' : ''}">${fmtMoney(running)}</td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-state">Aucun mouvement pour ce compte.</td></tr>';
+  }
+
+  function renderAccounting() {
+    const entries = state.accounting.entries.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.number).localeCompare(String(b.number)));
+    const totalDebit = accountingRound(entries.reduce((sum, entry) => sum + accountingEntryDebit(entry), 0));
+    const totalCredit = accountingRound(entries.reduce((sum, entry) => sum + accountingEntryCredit(entry), 0));
+    document.getElementById('accountingStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Référentiel</div><div class="kpi-value" style="font-size:1rem;">OHADA</div><div class="kpi-foot">SYSCOHADA · RD Congo</div></div>
+      <div class="kpi-card"><div class="kpi-label">Écritures</div><div class="kpi-value">${entries.length}</div><div class="kpi-foot">journal en partie double</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total débits</div><div class="kpi-value">${fmtMoney(totalDebit)}</div><div class="kpi-foot">total crédits ${fmtMoney(totalCredit)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Contrôle d’équilibre</div><div class="kpi-value ${Math.abs(totalDebit - totalCredit) < 0.01 ? 'pos' : 'neg'}">${fmtMoney(totalDebit - totalCredit)}</div><div class="kpi-foot">${Math.abs(totalDebit - totalCredit) < 0.01 ? 'Équilibré' : 'À corriger'}</div></div>`;
+    document.getElementById('journalEntryBody').innerHTML = entries.length ? entries.map(entry => `<tr><td>${esc(entry.date)}</td><td><span class="badge badge-slate">${esc(entry.number)}</span></td><td><strong>${esc(entry.label || 'Sans libellé')}</strong><div class="card-sub">${esc(entry.reference || '')}</div></td><td>${esc(entry.projectId ? (allProjects().find(project => String(project.id) === String(entry.projectId))?.label || entry.projectId) : accountingSourceLabel(entry))}<div class="card-sub">${esc(accountingSourceLabel(entry))}</div></td><td class="num">${fmtMoney(accountingEntryDebit(entry))}</td><td class="num">${fmtMoney(accountingEntryCredit(entry))}</td><td class="num no-print">${entry.sourceType === 'manual' ? `<button type="button" class="btn btn-secondary btn-icon" data-edit-entry="${esc(entry.id)}" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-entry="${esc(entry.id)}" aria-label="Supprimer">✕</button>` : '<span class="badge badge-blue">Auto</span>'}</td></tr>`).join('') : '<tr><td colspan="7" class="empty-state">Aucune écriture. Créez une écriture manuelle ou comptabilisez la trésorerie.</td></tr>';
+    document.getElementById('accountTableBody').innerHTML = state.accounting.accounts.map(account => `<tr><td><span class="badge badge-slate">${esc(account.number)}</span></td><td><strong>${esc(account.name)}</strong>${account.active === false ? ' <span class="badge badge-amber">Inactif</span>' : ''}</td><td>${esc(accountingTypeLabel(account.type))}</td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-edit-account="${esc(account.id)}" aria-label="Modifier">✎</button><button type="button" class="btn btn-secondary btn-icon" data-toggle-account="${esc(account.id)}" aria-label="Activer ou désactiver">${account.active === false ? '✓' : '⊘'}</button></td></tr>`).join('');
+    const glSelect = document.getElementById('glAccount');
+    if (!glSelect.value && state.accounting.accounts.length) glSelect.value = state.accounting.accounts[0].id;
+    renderGeneralLedger();
+    const tbDate = document.getElementById('tbDate');
+    if (!tbDate.value) tbDate.value = todayInputValue();
+    const trial = accountingTrialBalance(tbDate.value);
+    document.getElementById('trialBalanceBody').innerHTML = trial.rows.map(row => `<tr><td><span class="badge badge-slate">${esc(row.number)}</span></td><td>${esc(row.name)}</td><td>${esc(accountingTypeLabel(row.type))}</td><td class="num">${fmtMoney(row.debit)}</td><td class="num">${fmtMoney(row.credit)}</td><td class="num ${row.balance < 0 ? 'neg' : ''}">${fmtMoney(row.balance)}${row.balance === 0 ? '' : row.balance > 0 ? ' D' : ' C'}</td></tr>`).join('');
+    document.getElementById('trialBalanceFoot').innerHTML = `<tr><td colspan="3"><strong>Totaux et contrôle</strong></td><td class="num"><strong>${fmtMoney(trial.debit)}</strong></td><td class="num"><strong>${fmtMoney(trial.credit)}</strong></td><td class="num ${Math.abs(trial.debit - trial.credit) < 0.01 ? 'pos' : 'neg'}"><strong>${fmtMoney(trial.debit - trial.credit)}</strong></td></tr>`;
+    const assetDate = document.getElementById('depEnd').value || todayInputValue();
+    document.getElementById('assetTableBody').innerHTML = state.accounting.fixedAssets.length ? state.accounting.fixedAssets.map(asset => {
+      const accumulated = accountingDepreciationCum(asset, assetDate);
+      const net = accountingRound(Math.max(0, (Number(asset.cost) || 0) - accumulated));
+      return `<tr><td><strong>${esc(asset.name)}</strong><div class="card-sub">${esc(accountingAccountLabel(asset.accountId))}</div></td><td>${esc(asset.acquisitionDate)}</td><td class="num">${fmtMoney(asset.cost)}</td><td class="num">${fmtMoney(accumulated)}</td><td class="num"><strong>${fmtMoney(net)}</strong></td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-edit-asset="${esc(asset.id)}" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-asset="${esc(asset.id)}" aria-label="Supprimer">✕</button></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-state">Aucune immobilisation enregistrée.</td></tr>';
+    document.getElementById('depreciationRunBody').innerHTML = state.accounting.depreciationRuns.length ? state.accounting.depreciationRuns.map(run => {
+      const entry = state.accounting.entries.find(item => item.id === run.entryId);
+      return `<tr><td>${esc(run.start)} → ${esc(run.end)}</td><td>${entry ? esc(entry.number) : '—'}</td><td class="num">${entry ? fmtMoney(accountingEntryDebit(entry)) : '—'}</td></tr>`;
+    }).join('') : '<tr><td colspan="3" class="empty-state">Aucun amortissement comptabilisé.</td></tr>';
+    document.getElementById('closingTableBody').innerHTML = state.accounting.closings.length ? state.accounting.closings.map(closing => `<tr><td><strong>${esc(closing.start)} → ${esc(closing.end)}</strong></td><td>${esc(closing.closedAt ? closing.closedAt.slice(0, 10) : '—')}</td><td>${esc(closing.entryId || 'Aucune écriture')}</td><td class="num ${closing.result < 0 ? 'neg' : 'pos'}">${fmtMoney(closing.result)}</td></tr>`).join('') : '<tr><td colspan="4" class="empty-state">Aucune période clôturée.</td></tr>';
+  }
+
+  function renderTreasury() {
+    const accounts = state.accounting.treasuryAccounts;
+    const cash = accountingRound(accounts.filter(account => account.type === 'cash').reduce((sum, account) => sum + accountingTreasuryBalance(account.id), 0));
+    const bank = accountingRound(accounts.filter(account => account.type === 'bank').reduce((sum, account) => sum + accountingTreasuryBalance(account.id), 0));
+    const unreconciled = state.caisse.filter(row => {
+      const account = accountingTreasuryAccount(row.accountId || 'treasury_cash');
+      return account && account.type === 'bank' && !row.reconciled && ((Number(row.entry) || 0) || (Number(row.exit) || 0));
+    }).length;
+    document.getElementById('treasuryStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Trésorerie consolidée</div><div class="kpi-value">${fmtMoney(accountingConsolidatedTreasury())}</div><div class="kpi-foot">hors transferts entre comptes</div></div>
+      <div class="kpi-card"><div class="kpi-label">Caisse physique</div><div class="kpi-value">${fmtMoney(cash)}</div><div class="kpi-foot">comptes de type caisse</div></div>
+      <div class="kpi-card"><div class="kpi-label">Banques</div><div class="kpi-value">${fmtMoney(bank)}</div><div class="kpi-foot">soldes comptables</div></div>
+      <div class="kpi-card"><div class="kpi-label">À rapprocher</div><div class="kpi-value ${unreconciled ? 'neg' : 'pos'}">${unreconciled}</div><div class="kpi-foot">mouvement(s) bancaire(s)</div></div>`;
+    document.getElementById('treasuryAccountTableBody').innerHTML = accounts.map(account => `<tr><td><strong>${esc(account.name)}</strong><div class="card-sub">${esc(account.institution || '')} ${esc(account.number || '')}</div></td><td><span class="badge ${account.type === 'bank' ? 'badge-blue' : 'badge-green'}">${account.type === 'bank' ? 'Banque' : 'Caisse'}</span></td><td>${esc(accountingAccountLabel(account.accountId))}</td><td class="num"><strong>${fmtMoney(accountingTreasuryBalance(account.id))}</strong></td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-edit-treasury-account="${esc(account.id)}" aria-label="Modifier">✎</button><button type="button" class="btn btn-secondary btn-icon" data-toggle-treasury-account="${esc(account.id)}" aria-label="Activer ou désactiver">${account.active === false ? '✓' : '⊘'}</button></td></tr>`).join('');
+    document.getElementById('reconciliationTableBody').innerHTML = state.accounting.reconciliations.length ? state.accounting.reconciliations.map(item => {
+      const difference = accountingRound((Number(item.statementBalance) || 0) - (Number(item.bookBalance) || 0));
+      return `<tr><td>${esc(accountingTreasuryLabel(item.accountId))}</td><td>${esc(item.date)}</td><td class="num">${fmtMoney(item.statementBalance)}</td><td class="num">${fmtMoney(item.bookBalance)}</td><td class="num ${Math.abs(difference) < 0.01 ? 'pos' : 'neg'}">${fmtMoney(difference)}</td><td><span class="badge ${Math.abs(difference) < 0.01 ? 'badge-green' : 'badge-red'}">${Math.abs(difference) < 0.01 ? 'Rapproché' : 'Écart à analyser'}</span></td></tr>`;
+    }).join('') : '<tr><td colspan="6" class="empty-state">Aucun rapprochement enregistré.</td></tr>';
+    const rows = state.caisse.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    document.getElementById('treasuryMovementBody').innerHTML = rows.length ? rows.map(row => {
+      const account = accountingTreasuryAccount(row.accountId || 'treasury_cash');
+      const isBank = account && account.type === 'bank';
+      return `<tr><td>${esc(row.date)}</td><td>${esc(accountingTreasuryLabel(row.accountId || 'treasury_cash'))}${row.transferGroupId ? '<div class="card-sub">Transfert</div>' : ''}</td><td><strong>${esc(row.num || '')}</strong> ${esc(row.nature || '')}</td><td class="num pos">${row.entry ? fmtMoney(row.entry) : '—'}</td><td class="num neg">${row.exit ? fmtMoney(row.exit) : '—'}</td><td>${row.entryId ? '<span class="badge badge-green">Comptabilisé</span>' : '<span class="badge badge-amber">À comptabiliser</span>'}</td><td class="num no-print">${!row.entryId ? `<button type="button" class="btn btn-secondary btn-sm" data-post-cash="${esc(row.id)}">Comptabiliser</button>` : ''}${isBank ? `<button type="button" class="btn btn-secondary btn-sm" data-reconcile-cash="${esc(row.id)}">${row.reconciled ? 'Annuler R' : 'Rapprocher'}</button>` : ''}${!row.transferGroupId && !row.receivableId && !row.payableId ? `<button type="button" class="btn btn-secondary btn-sm" data-treasury-edit="${esc(row.id)}">Modifier</button>` : ''}</td></tr>`;
+    }).join('') : '<tr><td colspan="7" class="empty-state">Aucun mouvement de trésorerie.</td></tr>';
+  }
+
+  function agingBucket(row) {
+    const remaining = outstanding(row);
+    if (remaining <= 0) return 'settled';
+    if (!row.dueDate || row.dueDate >= todayInputValue()) return 'current';
+    const days = Math.max(0, Math.round((new Date(todayInputValue() + 'T00:00:00Z').getTime() - new Date(row.dueDate + 'T00:00:00Z').getTime()) / 86400000));
+    if (days <= 30) return '1-30';
+    if (days <= 60) return '31-60';
+    if (days <= 90) return '61-90';
+    return '90plus';
+  }
+
+  function agingTable(rows, label) {
+    const definitions = [['current', 'Non échues'], ['1-30', 'Retard 1–30 j'], ['31-60', 'Retard 31–60 j'], ['61-90', 'Retard 61–90 j'], ['90plus', 'Retard > 90 j']];
+    const total = accountingRound(rows.reduce((sum, row) => sum + outstanding(row), 0));
+    return `<div class="table-wrap"><table><thead><tr><th>${esc(label)}</th><th class="num">Montant restant dû</th></tr></thead><tbody>${definitions.map(([key, name]) => `<tr><td>${name}</td><td class="num">${fmtMoney(rows.filter(row => agingBucket(row) === key).reduce((sum, row) => sum + outstanding(row), 0))}</td></tr>`).join('')}<tr><td><strong>Total</strong></td><td class="num"><strong>${fmtMoney(total)}</strong></td></tr></tbody></table></div>`;
+  }
+
+  function renderAgedBalances() {
+    const target = document.getElementById('agedBalances');
+    if (target) target.innerHTML = `<div class="grid-2">${agingTable(state.receivables, 'Créances clients')}${agingTable(state.payables, 'Dettes fournisseurs')}</div>`;
+  }
+
+  function reportCard(title, subtitle, content) {
+    return `<div class="card"><div class="card-header"><div><h2 class="card-title">${esc(title)}</h2><p class="card-sub">${esc(subtitle)}</p></div></div>${content}</div>`;
+  }
+
+  function renderFinancialReports() {
+    const startInput = document.getElementById('reportStart');
+    const endInput = document.getElementById('reportEnd');
+    const now = new Date();
+    if (!startInput.value) startInput.value = now.getFullYear() + '-01-01';
+    if (!endInput.value) endInput.value = todayInputValue();
+    const start = startInput.value;
+    const end = endInput.value;
+    const income = accountingIncomeStatement(start, end);
+    const balance = accountingBalanceSheet(end);
+    const flow = accountingCashFlow(start, end);
+    const incomeRows = [...income.revenue.map(row => ({ ...row, kind: 'Produit' })), ...income.expenses.map(row => ({ ...row, kind: 'Charge' }))];
+    const incomeTable = `<div class="table-wrap"><table><thead><tr><th>Nature</th><th>N° / compte</th><th class="num">Montant</th></tr></thead><tbody>${incomeRows.length ? incomeRows.map(row => `<tr><td><span class="badge ${row.kind === 'Produit' ? 'badge-green' : 'badge-amber'}">${row.kind}</span></td><td>${esc(row.number)} · ${esc(row.name)}</td><td class="num">${fmtMoney(row.amount)}</td></tr>`).join('') : '<tr><td colspan="3" class="empty-state">Aucun mouvement sur la période.</td></tr>'}<tr><td colspan="2"><strong>Total produits</strong></td><td class="num"><strong>${fmtMoney(income.revenueTotal)}</strong></td></tr><tr><td colspan="2"><strong>Total charges</strong></td><td class="num"><strong>${fmtMoney(income.expenseTotal)}</strong></td></tr><tr><td colspan="2"><strong>Résultat net</strong></td><td class="num ${income.netResult < 0 ? 'neg' : 'pos'}"><strong>${fmtMoney(income.netResult)}</strong></td></tr></tbody></table></div>`;
+    const balanceTable = `<div class="grid-2"><div class="table-wrap"><table><thead><tr><th>Actif</th><th class="num">Montant</th></tr></thead><tbody>${balance.assets.map(row => `<tr><td>${esc(row.number)} · ${esc(row.name)}</td><td class="num">${fmtMoney(row.amount)}</td></tr>`).join('')}<tr><td><strong>Total actif</strong></td><td class="num"><strong>${fmtMoney(balance.assetTotal)}</strong></td></tr></tbody></table></div><div class="table-wrap"><table><thead><tr><th>Passif et capitaux propres</th><th class="num">Montant</th></tr></thead><tbody>${balance.liabilities.map(row => `<tr><td>${esc(row.number)} · ${esc(row.name)}</td><td class="num">${fmtMoney(row.amount)}</td></tr>`).join('')}${balance.equity.map(row => `<tr><td>${esc(row.number)} · ${esc(row.name)}</td><td class="num">${fmtMoney(row.amount)}</td></tr>`).join('')}<tr><td>Résultat de la période non clôturée</td><td class="num">${fmtMoney(balance.currentResult)}</td></tr><tr><td><strong>Total passif et capitaux propres</strong></td><td class="num"><strong>${fmtMoney(accountingRound(balance.liabilityTotal + balance.equityTotal))}</strong></td></tr></tbody></table></div></div><div class="alert ${Math.abs(balance.balanceCheck) < 0.01 ? 'alert-success' : 'alert-danger'} mt-16"><div><strong>Contrôle de l’équation patrimoniale :</strong> ${fmtMoney(balance.balanceCheck)}</div></div>`;
+    const flowRows = [['Solde d’ouverture', flow.opening], ['Flux d’exploitation', flow.operating], ['Flux d’investissement', flow.investing], ['Flux de financement', flow.financing], ['Mouvements non classés', flow.unclassified], ['Variation nette de trésorerie', flow.net], ['Solde de clôture', flow.ending]];
+    const flowTable = `<div class="table-wrap"><table><thead><tr><th>Flux de trésorerie</th><th class="num">Montant</th></tr></thead><tbody>${flowRows.map(([label, value]) => `<tr><td>${label}</td><td class="num ${value < 0 ? 'neg' : ''}">${fmtMoney(value)}</td></tr>`).join('')}</tbody></table></div><p class="card-sub mt-12">Les transferts entre caisse et banques sont exclus du consolidé. Les projections du Business Plan ne sont pas intégrées.</p>`;
+    const projects = allProjects();
+    const projectRows = projects.map(project => ({ id: project.id, label: project.label, ...accountingProjectPosition(project.id, end) }));
+    projectRows.push({ id: '', label: 'Consolidé · tous projets et non affecté', ...accountingProjectPosition('', end) });
+    const projectTable = `<div class="table-wrap"><table><thead><tr><th>Périmètre</th><th class="num">Produits</th><th class="num">Charges</th><th class="num">Résultat</th><th class="num">Trésorerie liée</th><th class="num">Créances</th><th class="num">Dettes</th><th class="num">Actif comptable</th></tr></thead><tbody>${projectRows.map(row => `<tr><td><strong>${esc(row.label)}</strong></td><td class="num">${fmtMoney(row.revenue)}</td><td class="num">${fmtMoney(row.expenses)}</td><td class="num ${row.result < 0 ? 'neg' : 'pos'}">${fmtMoney(row.result)}</td><td class="num">${fmtMoney(row.cash)}</td><td class="num">${fmtMoney(row.receivables)}</td><td class="num">${fmtMoney(row.payables)}</td><td class="num">${fmtMoney(row.assets)}</td></tr>`).join('')}</tbody></table></div>`;
+    document.getElementById('financialReports').innerHTML = `<div class="grid-2">${reportCard('Compte de résultat', start + ' au ' + end, incomeTable)}${reportCard('Bilan', 'Situation au ' + end, balanceTable)}</div><div class="mt-16">${reportCard('Tableau des flux de trésorerie', start + ' au ' + end, flowTable)}</div><div class="mt-16">${reportCard('Situation financière par projet et consolidée', 'Lecture au ' + end + ' · les montants non affectés restent dans le consolidé', projectTable)}</div><div class="mt-16">${reportCard('Balance âgée', 'Créances et dettes à la date du jour', `<div class="grid-2">${agingTable(state.receivables, 'Clients')}${agingTable(state.payables, 'Fournisseurs')}</div>`)}</div>`;
+  }
+
+  function journalLineEditor(line) {
+    const accounts = state.accounting.accounts.filter(account => account.active !== false || String(account.id) === String(line.accountId || ''));
+    return `<div class="form-grid journal-line" data-journal-line style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;"><div class="form-group" style="grid-column:span 2;"><label>Compte *</label><select data-je-account required><option value="">Choisir un compte</option>${accounts.map(account => `<option value="${esc(account.id)}" ${String(account.id) === String(line.accountId || '') ? 'selected' : ''}>${esc(account.number)} · ${esc(account.name)}</option>`).join('')}</select></div><div class="form-group"><label>Débit</label><input type="number" min="0" step="any" data-je-debit value="${esc(line.debit || 0)}"></div><div class="form-group"><label>Crédit</label><input type="number" min="0" step="any" data-je-credit value="${esc(line.credit || 0)}"></div><div class="form-group" style="justify-content:flex-end;"><button type="button" class="btn btn-danger btn-sm" data-remove-journal-line aria-label="Retirer la ligne">Retirer</button></div></div>`;
+  }
+
+  function renderJournalLines(lines) {
+    document.getElementById('journalLines').innerHTML = lines.map(journalLineEditor).join('');
+  }
+
+  function openAccountingEntry(entry) {
+    document.getElementById('accountingEntryModalTitle').textContent = entry ? 'Modifier l’écriture ' + entry.number : 'Nouvelle écriture comptable';
+    document.getElementById('jeEditId').value = entry ? entry.id : '';
+    document.getElementById('jeDate').value = entry ? entry.date : todayInputValue();
+    document.getElementById('jeNumber').value = entry ? entry.number : '';
+    document.getElementById('jeLabel').value = entry ? entry.label : '';
+    document.getElementById('jeReference').value = entry ? entry.reference || '' : '';
+    document.getElementById('jeProject').value = entry ? entry.projectId || '' : '';
+    renderJournalLines(entry ? entry.lines : [{ accountId: '', debit: 0, credit: 0 }, { accountId: '', debit: 0, credit: 0 }]);
+    document.getElementById('journalEntryError').hidden = true;
+    document.getElementById('accountingEntryModal').classList.add('open');
+  }
+
+  function readJournalLines() {
+    return Array.from(document.querySelectorAll('[data-journal-line]')).map(line => ({
+      accountId: line.querySelector('[data-je-account]').value,
+      debit: Number(line.querySelector('[data-je-debit]').value) || 0,
+      credit: Number(line.querySelector('[data-je-credit]').value) || 0
+    }));
+  }
+
+  function editCashMovement(id) {
+    const item = state.caisse.find(row => row.id === id);
+    if (!item || item.transferGroupId || item.receivableId || item.payableId) {
+      showToast('Les transferts et règlements se gèrent depuis leurs écrans dédiés.', 'warning');
+      return;
+    }
+    switchView('caisse', 'journal');
+    document.getElementById('cEditId').value = item.id;
+    document.getElementById('cDate').value = item.date;
+    document.getElementById('cNum').value = item.num;
+    document.getElementById('cNature').value = item.nature;
+    document.getElementById('cCategory').value = item.category || '';
+    document.getElementById('cProject').value = item.projectId || '';
+    document.getElementById('cAccount').value = item.accountId || 'treasury_cash';
+    document.getElementById('cCounterAccount').value = item.counterAccountId || '';
+    document.getElementById('cActivity').value = item.activity || '';
+    document.getElementById('cClient').value = item.clientId || '';
+    document.getElementById('cSupplier').value = item.supplierId || '';
+    document.getElementById('cIn').value = item.entry;
+    document.getElementById('cOut').value = item.exit;
+    document.getElementById('cCreateEntry').checked = true;
+    document.getElementById('cReconciled').checked = Boolean(item.reconciled);
+    document.getElementById('cSubmitBtn').textContent = 'Mettre à jour';
+    document.getElementById('cCancelBtn').style.display = 'inline-flex';
+  }
+
   function renderCaisse() {
     // 1. Journal
     const sortedCash = [...filteredCash()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -4958,6 +6029,8 @@
     renderBreadcrumbs();
     renderFilters();
     renderManagementOptions();
+    const cashAccountSelect = document.getElementById('cAccount');
+    if (!cashAccountSelect.value && state.accounting.treasuryAccounts.length) cashAccountSelect.value = state.accounting.treasuryAccounts[0].id;
     renderManagementLists();
     renderNotifications();
     renderDashboard();
@@ -4967,6 +6040,10 @@
     renderBusinessPlan();
     renderPlanning();
     renderCaisse();
+    renderAccounting();
+    renderTreasury();
+    renderFinancialReports();
+    renderAgedBalances();
     renderCommercial();
   }
 
@@ -4987,7 +6064,10 @@
       const key = deleteManagement.getAttribute('data-delete-management');
       const id = deleteManagement.getAttribute('data-id');
       askConfirm('Supprimer cette donnée ?', 'La suppression sera définitive.', () => {
-        state[key] = state[key].filter(row => row.id !== id);
+        try {
+          if (key === 'receivables' || key === 'payables') accountingDeleteThirdParty(key, id);
+          else state[key] = state[key].filter(row => row.id !== id);
+        } catch (error) { showToast(error.message, 'danger'); return; }
         saveState(); renderAll(); showToast('Donnée supprimée', 'danger');
       });
       return;
@@ -5164,28 +6244,14 @@
     // Cash edit/delete
     const ec = e.target.closest('[data-edit-cash]');
     if (ec) {
-      const item = state.caisse.find(x => x.id === ec.getAttribute('data-edit-cash'));
-      if (!item) return;
-      document.getElementById('cEditId').value = item.id;
-      document.getElementById('cDate').value = item.date;
-      document.getElementById('cNum').value = item.num;
-      document.getElementById('cNature').value = item.nature;
-      document.getElementById('cCategory').value = item.category || '';
-      document.getElementById('cProject').value = item.projectId || '';
-      document.getElementById('cActivity').value = item.activity || '';
-      document.getElementById('cClient').value = item.clientId || '';
-      document.getElementById('cSupplier').value = item.supplierId || '';
-      document.getElementById('cIn').value = item.entry;
-      document.getElementById('cOut').value = item.exit;
-      document.getElementById('cSubmitBtn').textContent = 'Mettre à jour';
-      document.getElementById('cCancelBtn').style.display = 'inline-flex';
+      editCashMovement(ec.getAttribute('data-edit-cash'));
       return;
     }
     const dc = e.target.closest('[data-del-cash]');
     if (dc) {
       const id = dc.getAttribute('data-del-cash');
-      askConfirm('Supprimer cette opération ?', 'Le solde cumulatif sera recalculé automatiquement.', () => {
-        state.caisse = state.caisse.filter(x => x.id !== id);
+      askConfirm('Supprimer cette opération ?', 'Le solde sera recalculé et l’écriture liée sera retirée si elle n’est plus utilisée.', () => {
+        try { accountingDeleteTreasuryMovement(id); } catch (error) { showToast(error.message, 'danger'); return; }
         saveState(); renderAll(); showToast('Opération supprimée', 'danger');
       });
       return;
@@ -5248,7 +6314,24 @@
       }
       const rec = { id: uid(config.prefix), ...data };
       if (entity === 'receivable' || entity === 'payable' || entity === 'budget') rec.amount = Number(rec.amount) || 0;
-      if (entity === 'receivable' || entity === 'payable') rec.paid = Number(rec.paid) || 0;
+      if (entity === 'receivable' || entity === 'payable') {
+        rec.paid = Number(rec.paid) || 0;
+        rec.number = String(rec.number || '').trim() || (entity === 'receivable' ? 'CRE' : 'DET') + '-' + String(state[config.key].length + 1).padStart(4, '0');
+        rec.reminderCount = 0;
+        rec.lastReminderDate = '';
+      }
+      if ((entity === 'receivable' || entity === 'payable') && isAccountingDateClosed(rec.date)) { showToast('Cette date appartient à une période clôturée.', 'warning'); return; }
+      const shouldPost = (entity === 'receivable' || entity === 'payable') && (data.postEntry === 'on' || data.postEntry === true);
+      if (shouldPost) {
+        try {
+          accountingPostThirdParty(rec, config.key);
+          accountingCreateInitialPayment(rec, config.key);
+        } catch (error) {
+          if (rec.entryId) state.accounting.entries = state.accounting.entries.filter(entry => entry.id !== rec.entryId);
+          showToast(error.message, 'danger');
+          return;
+        }
+      }
       state[config.key].push(rec);
       form.reset();
       saveState();
@@ -5699,28 +6782,50 @@
     document.getElementById('cSubmitBtn').textContent = 'Ajouter';
     document.getElementById('cCancelBtn').style.display = 'none';
     document.getElementById('cDate').value = todayInputValue();
+    document.getElementById('cAccount').value = state.accounting.treasuryAccounts[0]?.id || '';
+    document.getElementById('cCounterAccount').value = '';
+    document.getElementById('cCreateEntry').checked = true;
+    document.getElementById('cReconciled').checked = false;
   });
   document.getElementById('cashForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const editId = document.getElementById('cEditId').value;
+    const previous = editId ? state.caisse.find(row => row.id === editId) : null;
+    const entry = Number(document.getElementById('cIn').value) || 0;
+    const exit = Number(document.getElementById('cOut').value) || 0;
+    if ((entry > 0 && exit > 0) || (entry <= 0 && exit <= 0)) {
+      showToast('Renseignez une entrée ou une sortie, mais pas les deux.', 'warning');
+      return;
+    }
     const rec = {
+      ...(previous || {}),
       id: editId || uid('c'),
       date: document.getElementById('cDate').value,
       num: document.getElementById('cNum').value.trim(),
       nature: document.getElementById('cNature').value.trim(),
       category: document.getElementById('cCategory').value,
       projectId: document.getElementById('cProject').value,
+      accountId: document.getElementById('cAccount').value,
       activity: document.getElementById('cActivity').value.trim(),
       clientId: document.getElementById('cClient').value,
       supplierId: document.getElementById('cSupplier').value,
-      entry: Number(document.getElementById('cIn').value) || 0,
-      exit: Number(document.getElementById('cOut').value) || 0
+      entry,
+      exit,
+      reconciled: document.getElementById('cReconciled').checked
     };
-    if (editId) {
-      const i = state.caisse.findIndex(x => x.id === editId);
-      if (i >= 0) state.caisse[i] = rec;
-    } else {
-      state.caisse.push(rec);
+    rec.counterAccountId = document.getElementById('cCounterAccount').value || accountingDefaultCounterAccount(rec);
+    if (isAccountingDateClosed(rec.date)) { showToast('Cette date appartient à une période clôturée.', 'warning'); return; }
+    if (previous) state.caisse[state.caisse.findIndex(row => row.id === editId)] = rec;
+    else state.caisse.push(rec);
+    if (document.getElementById('cCreateEntry').checked || rec.entryId) {
+      try {
+        accountingPostTreasury(rec, rec.counterAccountId);
+      } catch (error) {
+        if (previous) state.caisse[state.caisse.findIndex(row => row.id === editId)] = previous;
+        else state.caisse = state.caisse.filter(row => row.id !== rec.id);
+        showToast(error.message, 'danger');
+        return;
+      }
     }
     document.getElementById('cCancelBtn').click();
     saveState(); renderAll(); showToast('Opération enregistrée', 'success');
@@ -6243,7 +7348,11 @@
       askConfirm('Supprimer cette vente ?', 'Sa facture et son encaissement de caisse lié seront aussi supprimés.', () => {
         state.commercial.sales = state.commercial.sales.filter(row => row.id !== sale.id);
         state.commercial.invoices = state.commercial.invoices.filter(row => row.saleId !== sale.id);
-        state.caisse = state.caisse.filter(row => row.commercialSaleId !== sale.id && row.id !== sale.cashId);
+        const linkedCash = state.caisse.find(row => row.commercialSaleId === sale.id || row.id === sale.cashId);
+        try {
+          if (linkedCash) accountingDeleteTreasuryMovement(linkedCash.id);
+          else state.caisse = state.caisse.filter(row => row.commercialSaleId !== sale.id && row.id !== sale.cashId);
+        } catch (error) { showToast(error.message, 'danger'); return; }
         const order = commercialFind('orders', sale.orderId);
         if (order && order.status === 'Terminée') order.status = 'Confirmée';
         saveState(); renderAll(); showToast('Vente supprimée', 'danger');
@@ -6488,10 +7597,456 @@
     });
   }
 
+  document.getElementById('btnNewJournalEntry').addEventListener('click', () => openAccountingEntry(null));
+  document.getElementById('btnCloseAccountingEntry').addEventListener('click', () => closeModal(document.getElementById('accountingEntryModal')));
+  document.getElementById('btnCancelJournalEntry').addEventListener('click', () => closeModal(document.getElementById('accountingEntryModal')));
+  document.getElementById('btnAddJournalLine').addEventListener('click', () => {
+    document.getElementById('journalLines').insertAdjacentHTML('beforeend', journalLineEditor({ accountId: '', debit: 0, credit: 0 }));
+  });
+  document.getElementById('journalLines').addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-journal-line]');
+    if (!button) return;
+    if (document.querySelectorAll('[data-journal-line]').length <= 2) {
+      showToast('Une écriture doit conserver au moins deux lignes.', 'warning');
+      return;
+    }
+    button.closest('[data-journal-line]').remove();
+  });
+  document.getElementById('accountingEntryForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('jeEditId').value;
+    const previous = editId ? state.accounting.entries.find(entry => entry.id === editId) : null;
+    const entry = accountingMakeEntry({
+      number: previous ? previous.number : document.getElementById('jeNumber').value.trim(),
+      date: document.getElementById('jeDate').value,
+      label: document.getElementById('jeLabel').value,
+      reference: document.getElementById('jeReference').value,
+      projectId: document.getElementById('jeProject').value,
+      lines: readJournalLines(),
+      sourceType: previous ? previous.sourceType : 'manual',
+      sourceId: previous ? previous.sourceId : ''
+    });
+    if (previous) {
+      entry.id = previous.id;
+      entry.createdAt = previous.createdAt;
+    }
+    const error = accountingEntryError(entry, true) || (state.accounting.entries.some(item => item.number === entry.number && item.id !== entry.id) ? 'Ce numéro d’écriture est déjà utilisé.' : '');
+    const errorBox = document.getElementById('journalEntryError');
+    if (error) {
+      errorBox.textContent = error;
+      errorBox.hidden = false;
+      return;
+    }
+    errorBox.hidden = true;
+    if (previous) state.accounting.entries[state.accounting.entries.findIndex(item => item.id === editId)] = entry;
+    else state.accounting.entries.push(entry);
+    closeModal(document.getElementById('accountingEntryModal'));
+    saveState(); renderAll();
+    showToast(previous ? 'Écriture mise à jour' : 'Écriture enregistrée', 'success');
+  });
+
+  document.getElementById('accountForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('aEditId').value;
+    const previous = editId ? accountingAccount(editId) : null;
+    const number = document.getElementById('aNumber').value.trim();
+    const name = document.getElementById('aName').value.trim();
+    const type = document.getElementById('aType').value;
+    if (state.accounting.accounts.some(account => account.number === number && account.id !== editId)) {
+      showToast('Ce numéro de compte existe déjà.', 'warning');
+      return;
+    }
+    if (previous && previous.type !== type && state.accounting.entries.some(entry => records(entry.lines).some(line => line.accountId === previous.id))) {
+      showToast('La nature d’un compte utilisé dans le journal ne peut pas être modifiée.', 'warning');
+      return;
+    }
+    const record = { ...(previous || {}), id: editId || uid('acct'), number, name, type, active: previous ? previous.active : true };
+    if (previous) state.accounting.accounts[state.accounting.accounts.findIndex(account => account.id === editId)] = record;
+    else state.accounting.accounts.push(record);
+    document.getElementById('aCancelBtn').click();
+    saveState(); renderAll();
+    showToast(previous ? 'Compte mis à jour' : 'Compte ajouté', 'success');
+  });
+  document.getElementById('aCancelBtn').addEventListener('click', () => {
+    document.getElementById('accountForm').reset();
+    document.getElementById('aEditId').value = '';
+    document.getElementById('aSubmitBtn').textContent = 'Ajouter le compte';
+    document.getElementById('aCancelBtn').style.display = 'none';
+  });
+
+  document.getElementById('treasuryAccountForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('taEditId').value;
+    const previous = editId ? accountingTreasuryAccount(editId) : null;
+    const record = {
+      ...(previous || {}),
+      id: editId || uid('ta'),
+      name: document.getElementById('taName').value.trim(),
+      type: document.getElementById('taType').value,
+      institution: document.getElementById('taInstitution').value.trim(),
+      number: document.getElementById('taNumber').value.trim(),
+      openingBalance: Number(document.getElementById('taOpeningBalance').value) || 0,
+      openingDate: document.getElementById('taOpeningDate').value || todayInputValue(),
+      accountId: document.getElementById('taAccountId').value,
+      active: previous ? previous.active : true
+    };
+    if (!record.name || !record.accountId) return;
+    if (previous && previous.accountId !== record.accountId && state.caisse.some(row => row.accountId === previous.id)) {
+      showToast('Le compte comptable ne peut pas changer après des mouvements.', 'warning');
+      return;
+    }
+    if (previous && (previous.openingBalance !== record.openingBalance || previous.openingDate !== record.openingDate) && state.caisse.some(row => row.accountId === previous.id)) {
+      showToast('Le solde d’ouverture ne peut pas changer après des mouvements.', 'warning');
+      return;
+    }
+    if (previous) state.accounting.treasuryAccounts[state.accounting.treasuryAccounts.findIndex(account => account.id === editId)] = record;
+    else state.accounting.treasuryAccounts.push(record);
+    try { accountingPostOpeningBalance(record); } catch (error) {
+      if (previous) state.accounting.treasuryAccounts[state.accounting.treasuryAccounts.findIndex(account => account.id === editId)] = previous;
+      else state.accounting.treasuryAccounts = state.accounting.treasuryAccounts.filter(account => account.id !== record.id);
+      showToast(error.message, 'danger');
+      return;
+    }
+    document.getElementById('taCancelBtn').click();
+    saveState(); renderAll();
+    showToast(previous ? 'Compte de trésorerie mis à jour' : 'Compte de trésorerie ajouté', 'success');
+  });
+  document.getElementById('taCancelBtn').addEventListener('click', () => {
+    document.getElementById('treasuryAccountForm').reset();
+    document.getElementById('taEditId').value = '';
+    document.getElementById('taSubmitBtn').textContent = 'Ajouter le compte';
+    document.getElementById('taCancelBtn').style.display = 'none';
+    document.getElementById('taOpeningBalance').value = 0;
+    document.getElementById('taOpeningDate').value = todayInputValue();
+  });
+
+  document.getElementById('transferForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const date = document.getElementById('transferDate').value;
+    const sourceId = document.getElementById('transferSource').value;
+    const destinationId = document.getElementById('transferDestination').value;
+    const amount = accountingRound(Number(document.getElementById('transferAmount').value) || 0);
+    if (!date || !sourceId || !destinationId || sourceId === destinationId || amount <= 0) {
+      showToast('Choisissez deux comptes différents et un montant positif.', 'warning');
+      return;
+    }
+    if (isAccountingDateClosed(date)) { showToast('Cette date appartient à une période clôturée.', 'warning'); return; }
+    const groupId = uid('tr');
+    const number = 'TR-' + String(state.caisse.length + 1).padStart(4, '0');
+    const label = document.getElementById('transferLabel').value.trim() || 'Transfert de trésorerie';
+    const base = { date, num: number, nature: label, category: 'Transfert', projectId: '', transferGroupId: groupId };
+    const outgoing = { ...base, id: uid('ct'), accountId: sourceId, counterAccountId: destinationId, entry: 0, exit: amount };
+    const incoming = { ...base, id: uid('ct'), accountId: destinationId, counterAccountId: sourceId, entry: amount, exit: 0 };
+    state.caisse.push(outgoing, incoming);
+    if (document.getElementById('transferPosting').checked) {
+      try { accountingPostTransfer(groupId); } catch (error) {
+        state.caisse = state.caisse.filter(row => row.transferGroupId !== groupId);
+        showToast(error.message, 'danger');
+        return;
+      }
+    }
+    event.target.reset();
+    document.getElementById('transferDate').value = todayInputValue();
+    document.getElementById('transferPosting').checked = true;
+    saveState(); renderAll();
+    showToast('Transfert enregistré', 'success');
+  });
+
+  document.getElementById('reconciliationForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const accountId = document.getElementById('recAccount').value;
+    const account = accountingTreasuryAccount(accountId);
+    const date = document.getElementById('recDate').value;
+    const statementBalance = Number(document.getElementById('recStatementBalance').value) || 0;
+    if (!account || account.type !== 'bank' || !date) {
+      showToast('Choisissez un compte bancaire et une date de relevé.', 'warning');
+      return;
+    }
+    const bookBalance = accountingTreasuryBalance(accountId, date);
+    const item = { id: uid('rec'), accountId, date, statementBalance, bookBalance, createdAt: new Date().toISOString() };
+    state.accounting.reconciliations.push(item);
+    if (Math.abs(statementBalance - bookBalance) < 0.01) {
+      state.caisse.forEach(row => {
+        if ((row.accountId || 'treasury_cash') === accountId && (!row.date || row.date <= date)) row.reconciled = true;
+      });
+    }
+    event.target.reset();
+    document.getElementById('recDate').value = todayInputValue();
+    saveState(); renderAll();
+    showToast(Math.abs(statementBalance - bookBalance) < 0.01 ? 'Rapprochement équilibré' : 'Écart enregistré pour analyse', Math.abs(statementBalance - bookBalance) < 0.01 ? 'success' : 'warning');
+  });
+
+  document.getElementById('assetForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('assetEditId').value;
+    const previous = editId ? state.accounting.fixedAssets.find(asset => asset.id === editId) : null;
+    const cost = Math.max(0, Number(document.getElementById('assetCost').value) || 0);
+    const residual = Math.max(0, Number(document.getElementById('assetResidual').value) || 0);
+    const life = Math.max(1, Number(document.getElementById('assetLife').value) || 1);
+    if (cost <= 0 || residual > cost) {
+      showToast('Le coût doit être positif et la valeur résiduelle ne peut pas le dépasser.', 'warning');
+      return;
+    }
+    if (previous && state.accounting.entries.some(entry => records(entry.lines).some(line => line.assetId === previous.id))) {
+      showToast('Cette immobilisation a déjà des amortissements ; sa fiche ne peut plus être modifiée.', 'warning');
+      return;
+    }
+    const record = {
+      ...(previous || {}),
+      id: editId || uid('asset'),
+      name: document.getElementById('assetName').value.trim(),
+      accountId: document.getElementById('assetAccountId').value,
+      acquisitionDate: document.getElementById('assetAcquisitionDate').value,
+      projectId: document.getElementById('assetProjectId').value,
+      cost,
+      usefulLifeYears: life,
+      residualValue: residual,
+      counterAccountId: document.getElementById('assetCounterAccountId').value || 'acct_40'
+    };
+    if (!record.name || !record.accountId || !record.acquisitionDate) return;
+    if (isAccountingDateClosed(record.acquisitionDate)) { showToast('Cette date appartient à une période clôturée.', 'warning'); return; }
+    if (previous) state.accounting.fixedAssets[state.accounting.fixedAssets.findIndex(asset => asset.id === editId)] = record;
+    else state.accounting.fixedAssets.push(record);
+    if (document.getElementById('assetPosting').checked || record.entryId) {
+      try { accountingPostAssetAcquisition(record); } catch (error) {
+        if (previous) state.accounting.fixedAssets[state.accounting.fixedAssets.findIndex(asset => asset.id === editId)] = previous;
+        else state.accounting.fixedAssets = state.accounting.fixedAssets.filter(asset => asset.id !== record.id);
+        showToast(error.message, 'danger');
+        return;
+      }
+    }
+    document.getElementById('assetCancelBtn').click();
+    saveState(); renderAll();
+    showToast(previous ? 'Immobilisation mise à jour' : 'Immobilisation ajoutée', 'success');
+  });
+  document.getElementById('assetCancelBtn').addEventListener('click', () => {
+    document.getElementById('assetForm').reset();
+    document.getElementById('assetEditId').value = '';
+    document.getElementById('assetSubmitBtn').textContent = 'Ajouter l’immobilisation';
+    document.getElementById('assetCancelBtn').style.display = 'none';
+    document.getElementById('assetLife').value = 5;
+    document.getElementById('assetResidual').value = 0;
+    document.getElementById('assetAcquisitionDate').value = todayInputValue();
+    document.getElementById('assetCounterAccountId').value = '';
+    document.getElementById('assetPosting').checked = true;
+  });
+
+  document.getElementById('btnGenerateAssetEntries').addEventListener('click', () => {
+    const count = accountingGenerateMissingAssetEntries();
+    saveState(); renderAll();
+    showToast(count ? count + ' acquisition(s) comptabilisée(s).' : 'Aucune acquisition à comptabiliser.', count ? 'success' : 'warning');
+  });
+  document.getElementById('btnDepreciation').addEventListener('click', () => {
+    try {
+      const entry = accountingCreateDepreciationEntry(document.getElementById('depStart').value, document.getElementById('depEnd').value);
+      saveState(); renderAll();
+      showToast('Amortissements comptabilisés : ' + fmtMoney(accountingEntryDebit(entry)), 'success');
+    } catch (error) { showToast(error.message, 'danger'); }
+  });
+  document.getElementById('btnClosePeriod').addEventListener('click', () => {
+    askConfirm('Clôturer cette période ?', 'Les écritures de clôture seront créées et la période sera bloquée pour les nouvelles opérations.', () => {
+      try {
+        const closing = accountingClosePeriod(document.getElementById('closeStart').value, document.getElementById('closeEnd').value);
+        saveState(); renderAll();
+        showToast('Période clôturée · résultat transféré : ' + fmtMoney(closing.result), 'success');
+      } catch (error) { showToast(error.message, 'danger'); }
+    });
+  });
+  document.getElementById('btnGenerateThirdPartyEntries').addEventListener('click', () => {
+    const count = accountingGenerateMissingThirdPartyEntries();
+    saveState(); renderAll();
+    showToast(count ? count + ' écriture(s) de facture créée(s).' : 'Aucune nouvelle facture à comptabiliser.', count ? 'success' : 'warning');
+  });
+  document.getElementById('btnGenerateTreasuryEntries').addEventListener('click', () => {
+    const count = accountingGenerateMissingTreasuryEntries();
+    saveState(); renderAll();
+    showToast(count ? count + ' écriture(s) de trésorerie créée(s).' : 'Aucune nouvelle écriture à créer.', count ? 'success' : 'warning');
+  });
+
+  document.getElementById('glAccount').addEventListener('change', renderGeneralLedger);
+  document.getElementById('tbDate').addEventListener('change', renderAccounting);
+  document.getElementById('depEnd').addEventListener('change', renderAccounting);
+  document.getElementById('reportStart').addEventListener('change', renderFinancialReports);
+  document.getElementById('reportEnd').addEventListener('change', renderFinancialReports);
+  document.getElementById('btnPrintFinancials').addEventListener('click', () => window.print());
+  document.getElementById('btnExportJournalCsv').addEventListener('click', () => {
+    const lines = [['Date', 'Numéro', 'Libellé', 'Compte', 'Débit', 'Crédit', 'Source'].map(csvCell).join(';')];
+    accountingEntryRows(null, null, true).forEach(entry => records(entry.lines).forEach(line => lines.push([entry.date, entry.number, entry.label, accountingAccountLabel(line.accountId), line.debit, line.credit, accountingSourceLabel(entry)].map(csvCell).join(';'))));
+    downloadText('journal_comptable_ohada.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('Journal comptable exporté', 'success');
+  });
+  document.getElementById('btnExportFinancialCsv').addEventListener('click', () => {
+    const start = document.getElementById('reportStart').value;
+    const end = document.getElementById('reportEnd').value;
+    const income = accountingIncomeStatement(start, end);
+    const balance = accountingBalanceSheet(end);
+    const flow = accountingCashFlow(start, end);
+    const lines = [['État financier OHADA', start + ' au ' + end].map(csvCell).join(';'), ['Produits', income.revenueTotal, 'Charges', income.expenseTotal, 'Résultat net', income.netResult].map(csvCell).join(';'), ['Actif', balance.assetTotal, 'Passif et capitaux propres', accountingRound(balance.liabilityTotal + balance.equityTotal), 'Contrôle', balance.balanceCheck].map(csvCell).join(';'), ['Trésorerie ouverte', flow.opening, 'Variation nette', flow.net, 'Trésorerie de clôture', flow.ending].map(csvCell).join(';')];
+    downloadText('etats_financiers_ohada.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('États financiers exportés', 'success');
+  });
+
+  document.addEventListener('click', event => {
+    const editAccount = event.target.closest('[data-edit-account]');
+    if (editAccount) {
+      const account = accountingAccount(editAccount.getAttribute('data-edit-account'));
+      if (!account) return;
+      document.getElementById('aEditId').value = account.id;
+      document.getElementById('aNumber').value = account.number;
+      document.getElementById('aName').value = account.name;
+      document.getElementById('aType').value = account.type;
+      document.getElementById('aSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('aCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const toggleAccount = event.target.closest('[data-toggle-account]');
+    if (toggleAccount) {
+      const account = accountingAccount(toggleAccount.getAttribute('data-toggle-account'));
+      if (account) { account.active = account.active === false; saveState(); renderAll(); }
+      return;
+    }
+    const editEntry = event.target.closest('[data-edit-entry]');
+    if (editEntry) {
+      const entry = state.accounting.entries.find(item => item.id === editEntry.getAttribute('data-edit-entry'));
+      if (entry && entry.sourceType === 'manual' && !isAccountingDateClosed(entry.date)) openAccountingEntry(entry);
+      else if (entry && isAccountingDateClosed(entry.date)) showToast('Une écriture d’une période clôturée ne peut pas être modifiée.', 'warning');
+      return;
+    }
+    const deleteEntry = event.target.closest('[data-delete-entry]');
+    if (deleteEntry) {
+      const id = deleteEntry.getAttribute('data-delete-entry');
+      const entry = state.accounting.entries.find(item => item.id === id);
+      if (!entry || entry.sourceType !== 'manual') return;
+      if (isAccountingDateClosed(entry.date)) { showToast('Une écriture d’une période clôturée ne peut pas être supprimée.', 'warning'); return; }
+      askConfirm('Supprimer cette écriture ?', 'Cette action retirera le compte du grand livre et des états financiers.', () => {
+        state.accounting.entries = state.accounting.entries.filter(item => item.id !== id);
+        saveState(); renderAll(); showToast('Écriture supprimée', 'danger');
+      });
+      return;
+    }
+    const editTreasury = event.target.closest('[data-edit-treasury-account]');
+    if (editTreasury) {
+      const account = accountingTreasuryAccount(editTreasury.getAttribute('data-edit-treasury-account'));
+      if (!account) return;
+      document.getElementById('taEditId').value = account.id;
+      document.getElementById('taName').value = account.name;
+      document.getElementById('taType').value = account.type;
+      document.getElementById('taInstitution').value = account.institution || '';
+      document.getElementById('taNumber').value = account.number || '';
+      document.getElementById('taOpeningBalance').value = account.openingBalance || 0;
+      document.getElementById('taOpeningDate').value = account.openingDate || todayInputValue();
+      document.getElementById('taAccountId').value = account.accountId;
+      document.getElementById('taSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('taCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const toggleTreasury = event.target.closest('[data-toggle-treasury-account]');
+    if (toggleTreasury) {
+      const account = accountingTreasuryAccount(toggleTreasury.getAttribute('data-toggle-treasury-account'));
+      if (account) { account.active = account.active === false; saveState(); renderAll(); }
+      return;
+    }
+    const editAsset = event.target.closest('[data-edit-asset]');
+    if (editAsset) {
+      const asset = state.accounting.fixedAssets.find(item => item.id === editAsset.getAttribute('data-edit-asset'));
+      if (!asset) return;
+      document.getElementById('assetEditId').value = asset.id;
+      document.getElementById('assetName').value = asset.name;
+      document.getElementById('assetAccountId').value = asset.accountId;
+      document.getElementById('assetAcquisitionDate').value = asset.acquisitionDate;
+      document.getElementById('assetProjectId').value = asset.projectId || '';
+      document.getElementById('assetCost').value = asset.cost;
+      document.getElementById('assetLife').value = asset.usefulLifeYears;
+      document.getElementById('assetResidual').value = asset.residualValue || 0;
+      document.getElementById('assetCounterAccountId').value = asset.counterAccountId || 'acct_40';
+      document.getElementById('assetPosting').checked = Boolean(asset.entryId);
+      document.getElementById('assetSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('assetCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const deleteAsset = event.target.closest('[data-delete-asset]');
+    if (deleteAsset) {
+      const id = deleteAsset.getAttribute('data-delete-asset');
+      if (state.accounting.entries.some(entry => records(entry.lines).some(line => line.assetId === id))) {
+        showToast('Immobilisation conservée : des écritures d’amortissement lui sont liées.', 'warning');
+        return;
+      }
+      askConfirm('Supprimer cette immobilisation ?', 'La fiche sera retirée du registre.', () => {
+        state.accounting.fixedAssets = state.accounting.fixedAssets.filter(asset => asset.id !== id);
+        saveState(); renderAll(); showToast('Immobilisation supprimée', 'danger');
+      });
+      return;
+    }
+    const treasuryEdit = event.target.closest('[data-treasury-edit]');
+    if (treasuryEdit) { editCashMovement(treasuryEdit.getAttribute('data-treasury-edit')); return; }
+    const postCash = event.target.closest('[data-post-cash]');
+    if (postCash) {
+      const row = state.caisse.find(item => item.id === postCash.getAttribute('data-post-cash'));
+      if (!row) return;
+      try {
+        accountingPostTreasury(row, row.counterAccountId);
+        saveState(); renderAll(); showToast('Écriture de trésorerie créée', 'success');
+      } catch (error) { showToast(error.message, 'danger'); }
+      return;
+    }
+    const reconcileCash = event.target.closest('[data-reconcile-cash]');
+    if (reconcileCash) {
+      const row = state.caisse.find(item => item.id === reconcileCash.getAttribute('data-reconcile-cash'));
+      if (row) { row.reconciled = !row.reconciled; saveState(); renderAll(); }
+      return;
+    }
+    const settle = event.target.closest('[data-settle-management]');
+    if (settle) {
+      const key = settle.getAttribute('data-settle-management');
+      const row = state[key].find(item => item.id === settle.getAttribute('data-id'));
+      if (!row || outstanding(row) <= 0) return;
+      const isReceivable = key === 'receivables';
+      openInputModal(isReceivable ? 'Encaisser une créance' : 'Payer une dette', 'Montant du règlement partiel (reste ' + fmtMoney(outstanding(row)) + ')', String(outstanding(row)), value => {
+        const amount = accountingRound(Number(String(value).replace(/\s/g, '').replace(',', '.')) || 0);
+        if (amount <= 0 || amount > outstanding(row)) { showToast('Le règlement doit être positif et ne pas dépasser le solde.', 'warning'); return; }
+        const treasury = state.accounting.treasuryAccounts.find(account => account.active !== false);
+        if (!treasury) { showToast('Créez d’abord un compte de trésorerie.', 'warning'); return; }
+        const cash = { id: uid('c'), date: todayInputValue(), num: 'REG-' + String(state.caisse.length + 1).padStart(4, '0'), nature: (isReceivable ? 'Encaissement ' : 'Paiement ') + (row.number || ' facture'), category: isReceivable ? 'Règlement client' : 'Règlement fournisseur', projectId: row.projectId || '', clientId: isReceivable ? row.clientId : '', supplierId: isReceivable ? '' : row.supplierId, entry: isReceivable ? amount : 0, exit: isReceivable ? 0 : amount, accountId: treasury.id, counterAccountId: isReceivable ? 'acct_41' : 'acct_40', receivableId: isReceivable ? row.id : '', payableId: isReceivable ? '' : row.id };
+        state.caisse.push(cash);
+        try { accountingPostTreasury(cash, cash.counterAccountId); } catch (error) {
+          state.caisse = state.caisse.filter(item => item.id !== cash.id);
+          showToast(error.message, 'danger');
+          return;
+        }
+        row.paid = accountingRound((Number(row.paid) || 0) + amount);
+        saveState(); renderAll();
+        showToast('Règlement partiel enregistré et comptabilisé', 'success');
+      });
+      return;
+    }
+    const remind = event.target.closest('[data-remind-management]');
+    if (remind) {
+      const key = remind.getAttribute('data-remind-management');
+      const row = state[key].find(item => item.id === remind.getAttribute('data-id'));
+      if (!row || outstanding(row) <= 0) return;
+      row.reminderCount = (Number(row.reminderCount) || 0) + 1;
+      row.lastReminderDate = todayInputValue();
+      saveState(); renderAll();
+      showToast('Relance enregistrée localement. Aucun message externe n’a été envoyé.', 'success');
+    }
+  });
+
+  function setAccountingDefaults() {
+    const today = todayInputValue();
+    const monthStart = today.slice(0, 8) + '01';
+    const yearStart = today.slice(0, 4) + '-01-01';
+    const values = { tbDate: today, depStart: monthStart, depEnd: today, closeStart: monthStart, closeEnd: today, reportStart: yearStart, reportEnd: today, assetAcquisitionDate: today, transferDate: today, recDate: today, taOpeningDate: today };
+    Object.keys(values).forEach(id => {
+      const element = document.getElementById(id);
+      if (element && !element.value) element.value = values[id];
+    });
+  }
+
   // Init default dates & render
   const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
+  setAccountingDefaults();
   resetPlanningAssumptionsForm();
   resetProjForm();
   commercialResetCategoryForm();
