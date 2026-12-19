@@ -1,6 +1,6 @@
 # Business — Gestion Financière
 
-Application web autonome et installable pour suivre une activité financière hors ligne : marché, module commercial, groupes et projets, business plan, caisse, stock, pilotage financier et projections sur cinq ans.
+Application web autonome et installable pour suivre une activité financière hors ligne : portefeuille de projets, marché, module commercial, groupes, business plan, caisse, stock, pilotage financier et projections sur cinq ans.
 
 ## Utilisation
 
@@ -21,7 +21,7 @@ Le bouton **Mode sombre / Mode clair** permet de changer de thème et mémorise 
 
 ## Navigation et expérience utilisateur
 
-- Navigation reformulée autour du tableau de bord, du marché et commerce, des groupes/projets, du business plan et de la trésorerie.
+- Navigation reformulée autour du tableau de bord, du portefeuille de projets, du marché et commerce, du module commercial, des groupes/projets, du business plan et de la trésorerie.
 - Recherche globale dans les produits, groupes, membres, projets, lignes du business plan, opérations et articles de stock.
 - Filtres par période, groupe actif, membre et projet, avec réinitialisation.
 - Fil d’Ariane dynamique et actions rapides vers les formulaires fréquents.
@@ -63,6 +63,31 @@ La marge brute est calculée ainsi : **total net après remise - quantité × co
 Une vente à crédit reste comptée dans le chiffre d’affaires commercial, mais ne crée pas d’encaissement en caisse. L’option **Créer l’encaissement en caisse** enregistre uniquement le montant réellement payé. La suppression d’une vente demande confirmation et retire aussi sa facture et son encaissement lié.
 
 Les ventes commerciales peuvent être exportées en CSV depuis le journal des ventes. Tous les documents et le catalogue sont inclus dans les sauvegardes JSON locales.
+
+## Portefeuille de projets
+
+Le menu **Portefeuille** consolide les projets de tous les groupes. Chaque fiche projet contient maintenant une référence, une description, des objectifs, un responsable, un budget initial, un capital investi, des prévisions, un calendrier, un avancement physique, un niveau et une analyse de risques, un taux d’actualisation et un bilan de clôture.
+
+Les indicateurs sont calculés à partir des données réelles liées au projet :
+
+- les recettes combinent les ventes de caisse catégorisées **Ventes** et les ventes du module commercial rattachées au projet ;
+- un encaissement lié à une vente commerciale n’est pas compté une seconde fois dans les recettes ; il reste utilisé comme flux de caisse réel pour la récupération du capital et la VAN ;
+- les dépenses réalisées sont les sorties de caisse catégorisées rattachées au projet ; les anciennes opérations non catégorisées ne sont pas inventées comme dépenses ;
+- le capital investi correspond aux sorties **Équipement** de caisse. Si aucune sortie de ce type n’existe, le capital saisi dans la fiche est utilisé et identifié comme estimation ;
+- le budget consommé additionne les dépenses réalisées et, uniquement lorsque le capital vient de la fiche, le capital non encore passé en caisse, afin d’éviter tout double comptage.
+
+Les formules affichées sont :
+
+- **Écart budgétaire** = budget initial - budget consommé ;
+- **taux d’exécution budgétaire** = budget consommé / budget initial ;
+- **résultat et marge nette** = recettes - budget consommé, avec marge nette en pourcentage des recettes ;
+- **ROI** = résultat net / capital investi ;
+- **délai de récupération** = nombre de jours entre le début et le moment où les flux de caisse cumulés récupèrent le capital investi ;
+- **VAN** = somme actualisée des flux de caisse, avec le capital investi comme flux initial, lorsque des flux et un taux d’actualisation sont disponibles.
+
+La rentabilité prévisionnelle utilise les recettes et dépenses prévisionnelles de la fiche, avec un ROI prévisionnel basé sur le capital investi ; si les dépenses prévisionnelles sont à zéro, le budget initial sert de référence. Les prévisions restent clairement distinguées du réalisé. Le calendrier calcule aussi un avancement calendaire, tandis que l’avancement physique reste saisissable manuellement.
+
+Les ventes et commandes du module commercial peuvent être rattachées à un projet. Leur rattachement est repris dans les encaissements de caisse et dans les analyses du portefeuille.
 
 ## Données et sauvegardes
 
