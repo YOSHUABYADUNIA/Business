@@ -1599,6 +1599,22 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="installModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-header">
+      <h3 class="modal-title" id="installModalTitle">Installer Business</h3>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnCloseInstallModal" aria-label="Fermer">✕</button>
+    </div>
+    <p style="font-size:0.9rem;color:var(--text-muted);">Si le prompt natif ne s'ouvre pas, suivez ces étapes :</p>
+    <p style="font-size:0.9rem;color:var(--text-muted);"><strong>Android / Chrome ou Edge :</strong> menu ⋮ → Installer l'application ou Ajouter à l'écran d'accueil.</p>
+    <p style="font-size:0.9rem;color:var(--text-muted);"><strong>iPhone / Safari :</strong> Partager → Sur l'écran d'accueil.</p>
+    <p style="font-size:0.82rem;color:var(--text-soft);">La première installation nécessite une connexion Internet.</p>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" id="btnDoneInstallModal">Compris</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
 <script>
@@ -3154,6 +3170,14 @@
 
   let deferredInstallPrompt = null;
   const installButton = document.getElementById('btnInstall');
+  const installModal = document.getElementById('installModal');
+  const showInstallInstructions = () => installModal.classList.add('open');
+  ['btnCloseInstallModal', 'btnDoneInstallModal'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => installModal.classList.remove('open'));
+  });
+  installModal.addEventListener('click', event => {
+    if (event.target === installModal) installModal.classList.remove('open');
+  });
   if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) {
     installButton.style.display = 'none';
   }
@@ -3164,7 +3188,7 @@
   });
   installButton.addEventListener('click', async () => {
     if (!deferredInstallPrompt) {
-      showToast("Android : menu ⋮ > Installer l'application. iPhone : Partager > Sur l'écran d'accueil.", 'success');
+      showInstallInstructions();
       return;
     }
     const prompt = deferredInstallPrompt;
@@ -3173,12 +3197,13 @@
       const choice = await prompt.userChoice;
       if (choice.outcome === 'accepted') showToast('Installation demandée', 'success');
     } catch (error) {
-      showToast("L'installation n'a pas pu être lancée.", 'danger');
+      showInstallInstructions();
     }
   });
   window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
     installButton.style.display = 'none';
+    installModal.classList.remove('open');
     showToast('Application installée', 'success');
   });
 
