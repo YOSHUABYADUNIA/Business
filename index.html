@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243A">
-<meta name="description" content="Application PWA hors ligne pour la gestion financière, les marchés, les groupes, le business plan et le registre de caisse.">
+<meta name="description" content="Application PWA hors ligne pour la gestion financière, le module commercial, les marchés, les groupes, le business plan et le registre de caisse.">
 <title>Business — Gestion Financière Hors Ligne</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -954,6 +954,14 @@
     body, .app-shell, .main, .content { background: #fff !important; padding: 0 !important; margin: 0 !important; }
     .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
   }
+  @media print {
+    body.printing-commercial-invoice .app-shell,
+    body.printing-commercial-invoice .toast-wrap { display: none !important; }
+    body.printing-commercial-invoice #comInvoiceModal.open { display: block !important; position: static; padding: 0; background: #fff; }
+    body.printing-commercial-invoice #comInvoiceModal .modal { max-width: none; border: 0; box-shadow: none; }
+    body.printing-commercial-invoice #comInvoiceModal .modal-footer,
+    body.printing-commercial-invoice #comInvoiceModal .modal-header .btn { display: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -980,6 +988,10 @@
       <button type="button" class="nav-btn" data-view="marche">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
         Marché et commerce
+      </button>
+      <button type="button" class="nav-btn" data-view="commercial">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        Commercial
       </button>
       <button type="button" class="nav-btn" data-view="groupe">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -1112,6 +1124,8 @@
           <button type="button" class="btn btn-soft btn-sm" data-quick-action="member">+ Membre</button>
           <button type="button" class="btn btn-soft btn-sm" data-quick-action="project">+ Projet</button>
           <button type="button" class="btn btn-soft btn-sm" data-quick-action="cash">+ Opération de caisse</button>
+          <button type="button" class="btn btn-soft btn-sm" data-quick-action="commercial-sale">+ Vente</button>
+          <button type="button" class="btn btn-soft btn-sm" data-quick-action="commercial-product">+ Article</button>
         </div>
         <div class="grid-4 mt-16" id="dashboardKpis"></div>
         <div id="managementVisualizations" class="mt-16"></div>
@@ -1213,6 +1227,237 @@
               </thead>
               <tbody id="marcheTableBody"></tbody>
             </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW: MODULE COMMERCIAL ==================== -->
+      <section class="view" id="view-commercial">
+        <div class="grid-4 mb-16" id="commercialStats"></div>
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-commercial-tab="catalogue">Catalogue et prix</button>
+          <button type="button" class="subtab-btn" data-commercial-tab="tiers">Clients et fournisseurs</button>
+          <button type="button" class="subtab-btn" data-commercial-tab="sales">Ventes et remises</button>
+          <button type="button" class="subtab-btn" data-commercial-tab="orders">Commandes</button>
+          <button type="button" class="subtab-btn" data-commercial-tab="deliveries">Livraisons</button>
+          <button type="button" class="subtab-btn" data-commercial-tab="invoices">Factures et reçus</button>
+          <button type="button" class="subtab-btn" data-commercial-tab="analysis">Analyses</button>
+        </div>
+
+        <div class="subpanel active" id="comtab-catalogue">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title" id="comCategoryFormTitle">Catégories du catalogue</h2><p class="card-sub">Organisez les produits et services par famille</p></div></div>
+              <form id="comCategoryForm" class="form-grid">
+                <input type="hidden" id="comCategoryEditId">
+                <div class="form-group"><label for="comCategoryName">Nom de la catégorie *</label><input type="text" id="comCategoryName" required></div>
+                <div class="form-group full"><label for="comCategoryDescription">Description</label><input type="text" id="comCategoryDescription"></div>
+                <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="comCategoryCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comCategorySubmitBtn">Ajouter la catégorie</button></div>
+              </form>
+              <div class="management-list" id="comCategoryList"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Historique des prix</h2><p class="card-sub">Les prix sont versionnés à chaque création ou modification du catalogue</p></div></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Date</th><th>Produit / service</th><th class="num">Achat</th><th class="num">Vente</th><th>Motif</th></tr></thead>
+                  <tbody id="comPriceHistoryBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title" id="comProductFormTitle">Ajouter un produit ou service</h2><p class="card-sub">Les prix d’achat et de vente alimentent le calcul automatique des marges</p></div></div>
+            <form id="comProductForm" class="form-grid">
+              <input type="hidden" id="comProductEditId">
+              <div class="form-group"><label for="comProductName">Désignation *</label><input type="text" id="comProductName" required></div>
+              <div class="form-group"><label for="comProductKind">Type *</label><select id="comProductKind"><option value="Produit">Produit</option><option value="Service">Service</option></select></div>
+              <div class="form-group"><label for="comProductCategory">Catégorie</label><select id="comProductCategory" data-com-options="categories" data-placeholder="Sans catégorie"></select></div>
+              <div class="form-group"><label for="comProductUnit">Unité *</label><input type="text" id="comProductUnit" list="unitSuggestions" value="pièce" required></div>
+              <div class="form-group"><label for="comProductSupplier">Fournisseur</label><select id="comProductSupplier" data-com-options="suppliers" data-placeholder="Fournisseur (optionnel)"></select></div>
+              <div class="form-group"><label for="comProductPurchasePrice">Prix d’achat unitaire *</label><input type="number" id="comProductPurchasePrice" min="0" step="any" value="0" required></div>
+              <div class="form-group"><label for="comProductSalePrice">Prix de vente unitaire *</label><input type="number" id="comProductSalePrice" min="0" step="any" value="0" required></div>
+              <div class="form-group"><label for="comProductActive">Disponible à la vente</label><input type="checkbox" id="comProductActive" checked></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="comProductCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comProductSubmitBtn">Ajouter au catalogue</button></div>
+            </form>
+          </div>
+
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Catalogue des produits et services</h2><p class="card-sub">Marge brute indicative : (prix de vente - prix d’achat) / prix de vente</p></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Désignation</th><th>Type / catégorie</th><th>Fournisseur</th><th class="num">Achat</th><th class="num">Vente</th><th class="num">Marge</th><th>Statut</th><th class="num no-print">Actions</th></tr></thead>
+                <tbody id="comProductTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="comtab-tiers">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title" id="comPartyFormTitle">Ajouter un tiers</h2><p class="card-sub">Clients et fournisseurs sont partagés avec la comptabilité</p></div></div>
+              <form id="comPartyForm" class="form-grid">
+                <input type="hidden" id="comPartyEditId"><input type="hidden" id="comPartyEditType">
+                <div class="form-group"><label for="comPartyType">Type *</label><select id="comPartyType"><option value="client">Client</option><option value="supplier">Fournisseur</option></select></div>
+                <div class="form-group"><label for="comPartyName">Nom *</label><input type="text" id="comPartyName" required></div>
+                <div class="form-group"><label for="comPartyPhone">Téléphone</label><input type="text" id="comPartyPhone"></div>
+                <div class="form-group"><label for="comPartyEmail">E-mail</label><input type="text" id="comPartyEmail"></div>
+                <div class="form-group full"><label for="comPartyAddress">Adresse</label><input type="text" id="comPartyAddress"></div>
+                <div class="form-group full"><label for="comPartyNotes">Notes</label><textarea id="comPartyNotes"></textarea></div>
+                <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="comPartyCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comPartySubmitBtn">Ajouter le tiers</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Répertoire commercial</h2><p class="card-sub">Coordonnées des clients et fournisseurs</p></div></div>
+              <div class="management-list" id="comPartyList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="comtab-sales">
+          <div class="grid-4 mb-16" id="comSalesStats"></div>
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Enregistrer une vente</h2><p class="card-sub">La remise, le total, le coût et la marge sont calculés automatiquement</p></div></div>
+            <form id="comSaleForm" class="form-grid">
+              <div class="form-group"><label for="comSaleNumber">N° de vente *</label><input type="text" id="comSaleNumber" required></div>
+              <div class="form-group"><label for="comSaleDate">Date *</label><input type="date" id="comSaleDate" required></div>
+              <div class="form-group"><label for="comSaleClient">Client *</label><select id="comSaleClient" data-com-options="clients" data-placeholder="Choisir un client" required></select></div>
+              <div class="form-group"><label for="comSaleProduct">Produit ou service *</label><select id="comSaleProduct" data-com-options="products" data-placeholder="Choisir un article" required></select></div>
+              <div class="form-group"><label for="comSaleOrder">Commande liée</label><select id="comSaleOrder" data-com-options="orders" data-placeholder="Aucune commande"></select></div>
+              <div class="form-group"><label for="comSaleQuantity">Quantité *</label><input type="number" id="comSaleQuantity" min="0" step="any" value="1" required></div>
+              <div class="form-group"><label for="comSaleUnitPrice">Prix de vente unitaire *</label><input type="number" id="comSaleUnitPrice" min="0" step="any" value="0" required></div>
+              <div class="form-group"><label for="comSalePurchasePrice">Coût d’achat unitaire *</label><input type="number" id="comSalePurchasePrice" min="0" step="any" value="0" required></div>
+              <div class="form-group"><label for="comSalePromotion">Promotion</label><select id="comSalePromotion" data-com-options="promotions" data-placeholder="Aucune promotion"></select></div>
+              <div class="form-group"><label for="comSaleDiscountType">Remise manuelle</label><select id="comSaleDiscountType"><option value="none">Aucune</option><option value="percentage">Pourcentage</option><option value="amount">Montant</option></select></div>
+              <div class="form-group"><label for="comSaleDiscountValue">Valeur de la remise</label><input type="number" id="comSaleDiscountValue" min="0" step="any" value="0"></div>
+              <div class="form-group"><label for="comSalePaymentStatus">Paiement</label><select id="comSalePaymentStatus"><option value="Payée">Payée</option><option value="Partielle">Partielle</option><option value="Impayée">Impayée</option></select></div>
+              <div class="form-group"><label for="comSaleAmountPaid">Montant encaissé</label><input type="number" id="comSaleAmountPaid" min="0" step="any" value="0"></div>
+              <div class="form-group full"><label for="comSaleNotes">Notes</label><input type="text" id="comSaleNotes"></div>
+              <div class="form-group"><label for="comSaleCreateInvoice">Générer la facture et le reçu</label><input type="checkbox" id="comSaleCreateInvoice" checked></div>
+              <div class="form-group"><label for="comSaleCreateCash">Créer l’encaissement en caisse</label><input type="checkbox" id="comSaleCreateCash"></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="comSaleCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comSaleSubmitBtn">Enregistrer la vente</button></div>
+            </form>
+            <div class="grid-4 mt-16" id="comSalePreview">
+              <div class="kpi-card"><div class="kpi-label">Sous-total</div><div class="kpi-value" id="comSaleSubtotal">0 BIF</div></div>
+              <div class="kpi-card"><div class="kpi-label">Remise</div><div class="kpi-value neg" id="comSaleDiscount">0 BIF</div></div>
+              <div class="kpi-card"><div class="kpi-label">Total net</div><div class="kpi-value pos" id="comSaleTotal">0 BIF</div></div>
+              <div class="kpi-card"><div class="kpi-label">Marge brute</div><div class="kpi-value" id="comSaleMargin">0 BIF</div></div>
+            </div>
+            <p class="card-sub mt-8">L’encaissement en caisse utilise le montant réellement payé, pas le solde à recevoir.</p>
+          </div>
+
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title" id="comPromotionFormTitle">Remises et promotions</h2><p class="card-sub">Promotion globale ou limitée à un produit</p></div></div>
+              <form id="comPromotionForm" class="form-grid">
+                <input type="hidden" id="comPromotionEditId">
+                <div class="form-group"><label for="comPromotionName">Nom *</label><input type="text" id="comPromotionName" required></div>
+                <div class="form-group"><label for="comPromotionProduct">Produit concerné</label><select id="comPromotionProduct" data-com-options="products" data-placeholder="Tous les produits"></select></div>
+                <div class="form-group"><label for="comPromotionType">Type</label><select id="comPromotionType"><option value="percentage">Pourcentage</option><option value="amount">Montant fixe</option></select></div>
+                <div class="form-group"><label for="comPromotionValue">Valeur *</label><input type="number" id="comPromotionValue" min="0" step="any" value="0" required></div>
+                <div class="form-group"><label for="comPromotionStart">Début</label><input type="date" id="comPromotionStart"></div>
+                <div class="form-group"><label for="comPromotionEnd">Fin</label><input type="date" id="comPromotionEnd"></div>
+                <div class="form-group"><label for="comPromotionActive">Active</label><input type="checkbox" id="comPromotionActive" checked></div>
+                <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="comPromotionCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comPromotionSubmitBtn">Ajouter la promotion</button></div>
+              </form>
+              <div class="management-list" id="comPromotionList"></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Journal des ventes</h2><p class="card-sub">Les marges sont figées au moment de la vente</p></div><button type="button" class="btn btn-secondary btn-sm" id="btnExportCommercialCsv">Exporter CSV</button></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Date / N°</th><th>Client</th><th>Article</th><th class="num">Qté</th><th class="num">Total</th><th class="num">Marge</th><th>Paiement</th><th class="num no-print">Actions</th></tr></thead>
+                  <tbody id="comSaleTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="comtab-orders">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Créer une commande</h2><p class="card-sub">Préparez une vente à convertir plus tard</p></div></div>
+            <form id="comOrderForm" class="form-grid">
+              <input type="hidden" id="comOrderEditId">
+              <div class="form-group"><label for="comOrderNumber">N° de commande *</label><input type="text" id="comOrderNumber" required></div>
+              <div class="form-group"><label for="comOrderDate">Date *</label><input type="date" id="comOrderDate" required></div>
+              <div class="form-group"><label for="comOrderClient">Client *</label><select id="comOrderClient" data-com-options="clients" data-placeholder="Choisir un client" required></select></div>
+              <div class="form-group"><label for="comOrderProduct">Produit ou service *</label><select id="comOrderProduct" data-com-options="products" data-placeholder="Choisir un article" required></select></div>
+              <div class="form-group"><label for="comOrderQuantity">Quantité *</label><input type="number" id="comOrderQuantity" min="0" step="any" value="1" required></div>
+              <div class="form-group"><label for="comOrderUnitPrice">Prix unitaire *</label><input type="number" id="comOrderUnitPrice" min="0" step="any" value="0" required></div>
+              <div class="form-group"><label for="comOrderPurchasePrice">Coût d’achat unitaire</label><input type="number" id="comOrderPurchasePrice" min="0" step="any" value="0"></div>
+              <div class="form-group"><label for="comOrderDiscountType">Remise</label><select id="comOrderDiscountType"><option value="none">Aucune</option><option value="percentage">Pourcentage</option><option value="amount">Montant</option></select></div>
+              <div class="form-group"><label for="comOrderDiscountValue">Valeur</label><input type="number" id="comOrderDiscountValue" min="0" step="any" value="0"></div>
+              <div class="form-group"><label for="comOrderStatus">Statut</label><select id="comOrderStatus"><option value="Brouillon">Brouillon</option><option value="Confirmée">Confirmée</option><option value="Livrée">Livrée</option><option value="Terminée">Terminée</option><option value="Annulée">Annulée</option></select></div>
+              <div class="form-group"><label for="comOrderDeliveryDate">Date de livraison prévue</label><input type="date" id="comOrderDeliveryDate"></div>
+              <div class="form-group full"><label for="comOrderNotes">Notes</label><input type="text" id="comOrderNotes"></div>
+              <div class="form-group full" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><strong id="comOrderTotal">Total : 0 BIF</strong><div style="display:flex;gap:8px;"><button type="button" class="btn btn-secondary" id="comOrderCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comOrderSubmitBtn">Créer la commande</button></div></div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>N° / date</th><th>Client</th><th>Article</th><th class="num">Qté</th><th class="num">Total</th><th>Statut</th><th>Livraison prévue</th><th class="num no-print">Actions</th></tr></thead>
+                <tbody id="comOrderTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="comtab-deliveries">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Planifier une livraison</h2><p class="card-sub">Reliez la livraison à une commande ou à une vente</p></div></div>
+            <form id="comDeliveryForm" class="form-grid">
+              <div class="form-group"><label for="comDeliveryNumber">N° de livraison *</label><input type="text" id="comDeliveryNumber" required></div>
+              <div class="form-group"><label for="comDeliveryDate">Date *</label><input type="date" id="comDeliveryDate" required></div>
+              <div class="form-group"><label for="comDeliveryOrder">Commande</label><select id="comDeliveryOrder" data-com-options="orders" data-placeholder="Aucune commande"></select></div>
+              <div class="form-group"><label for="comDeliverySale">Vente</label><select id="comDeliverySale" data-com-options="sales" data-placeholder="Aucune vente"></select></div>
+              <div class="form-group"><label for="comDeliveryStatus">Statut</label><select id="comDeliveryStatus"><option value="Prévue">Prévue</option><option value="En cours">En cours</option><option value="Livrée">Livrée</option><option value="Annulée">Annulée</option></select></div>
+              <div class="form-group full"><label for="comDeliveryAddress">Adresse de livraison</label><input type="text" id="comDeliveryAddress"></div>
+              <div class="form-group full"><label for="comDeliveryNotes">Notes</label><input type="text" id="comDeliveryNotes"></div>
+              <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter la livraison</button></div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>N° / date</th><th>Commande / vente</th><th>Statut</th><th>Adresse</th><th>Notes</th><th class="num no-print">Actions</th></tr></thead>
+                <tbody id="comDeliveryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="comtab-invoices">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Factures et reçus</h2><p class="card-sub">Une facture est générée avec la vente lorsque l’option correspondante est cochée</p></div></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>N° / date</th><th>Client</th><th>Vente</th><th class="num">Total</th><th class="num">Encaissé</th><th>Statut</th><th class="num no-print">Actions</th></tr></thead>
+                <tbody id="comInvoiceTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="comtab-analysis">
+          <div class="alert alert-info mb-16"><div><strong>Période d’analyse :</strong><div class="card-sub">Utilisez le filtre Période en haut de la page. Les ventes à crédit restent comptées dans le chiffre d’affaires commercial.</div></div></div>
+          <div class="grid-4 mb-16" id="comAnalysisKpis"></div>
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Ventes et marges par période</h2><p class="card-sub">Chiffre d’affaires net et marge brute par mois</p></div></div>
+            <div class="chart-box" id="comAnalysisChart"></div>
+          </div>
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Analyse par produit</h2><p class="card-sub">Quantités, chiffre d’affaires et rentabilité</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>Produit / service</th><th class="num">Qté</th><th class="num">CA</th><th class="num">Marge</th><th class="num">Taux</th></tr></thead><tbody id="comAnalysisProductBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Analyse par période</h2><p class="card-sub">Détail mensuel des ventes</p></div></div>
+              <div class="table-wrap"><table><thead><tr><th>Mois</th><th class="num">Ventes</th><th class="num">CA</th><th class="num">Marge</th></tr></thead><tbody id="comAnalysisPeriodBody"></tbody></table></div>
+            </div>
           </div>
         </div>
       </section>
@@ -1867,6 +2112,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
     Marché
   </button>
+  <button type="button" data-view="commercial">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+    Commercial
+  </button>
   <button type="button" data-view="groupe">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
     Groupes
@@ -1968,6 +2217,20 @@
   </div>
 </div>
 
+<div class="modal-backdrop" id="comInvoiceModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="comInvoiceModalTitle">
+    <div class="modal-header">
+      <h3 class="modal-title" id="comInvoiceModalTitle">Facture / reçu</h3>
+      <button type="button" class="btn btn-secondary btn-sm" id="btnCloseComInvoice" aria-label="Fermer">✕</button>
+    </div>
+    <div id="comInvoiceContent"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" id="btnDoneComInvoice">Fermer</button>
+      <button type="button" class="btn btn-primary" id="btnPrintComInvoice">Imprimer</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
 <script>
@@ -2019,6 +2282,19 @@
     return Array.from({ length: 5 }, () => Array(12).fill(0));
   }
 
+  function defaultCommercialState() {
+    return {
+      categories: [],
+      products: [],
+      priceHistory: [],
+      promotions: [],
+      orders: [],
+      sales: [],
+      deliveries: [],
+      invoices: []
+    };
+  }
+
   function defaultState() {
     return {
       displayCurrency: 'BIF',
@@ -2045,6 +2321,7 @@
       receivables: [],
       payables: [],
       budgets: [],
+      commercial: defaultCommercialState(),
       projections: {
         productionAnnual: [0, 0, 0, 0, 0],
         salesMonthly: makeZeroMatrix(),
@@ -2085,6 +2362,7 @@
     if (!isRecord(input)) return base;
     const rates = isRecord(input.rates) ? input.rates : {};
     const businessPlan = isRecord(input.businessPlan) ? input.businessPlan : {};
+    const commercial = isRecord(input.commercial) ? input.commercial : {};
     const projections = isRecord(input.projections) ? input.projections : {};
     const productionAnnual = Array.isArray(projections.productionAnnual) ? projections.productionAnnual : [];
     const groups = records(input.groups).map(group => ({
@@ -2118,6 +2396,16 @@
       receivables: records(input.receivables),
       payables: records(input.payables),
       budgets: records(input.budgets),
+      commercial: {
+        categories: records(commercial.categories),
+        products: records(commercial.products),
+        priceHistory: records(commercial.priceHistory),
+        promotions: records(commercial.promotions),
+        orders: records(commercial.orders),
+        sales: records(commercial.sales),
+        deliveries: records(commercial.deliveries),
+        invoices: records(commercial.invoices)
+      },
       projections: {
         productionAnnual: Array.from({ length: 5 }, (_, index) => Math.max(0, finiteNumber(productionAnnual[index], 0))),
         salesMonthly: normalizeMatrix(projections.salesMonthly),
@@ -2361,12 +2649,14 @@
   const VIEW_META = {
     dashboard: { title: 'Tableau de bord', sub: 'Synthèse financière, taux de change USD / CDF / BIF et indicateurs clés' },
     marche: { title: 'Marché et commerce', sub: 'Suivi des prix de vente par produit, unité, lieu de marché et vendeur' },
+    commercial: { title: 'Module commercial', sub: 'Catalogue, clients, ventes, commandes, livraisons, factures et marges' },
     groupe: { title: 'Groupes, membres et projets', sub: 'Gestion des groupes, membres, rôles, contributions et fiches projets' },
     plan: { title: 'Business Plan et budgets', sub: 'Coûts d’investissement équipement, produit et structure de rémunération' },
     caisse: { title: 'Comptabilité et trésorerie', sub: 'Comptabilité, stocks, rapports et clôture des projections' }
   };
-  const DEFAULT_SUBTABS = { groupe: 'membres', plan: 'equipement', caisse: 'journal' };
+  const DEFAULT_SUBTABS = { commercial: 'catalogue', groupe: 'membres', plan: 'equipement', caisse: 'journal' };
   const SUBTAB_LABELS = {
+    commercial: { catalogue: 'Catalogue et prix', tiers: 'Clients et fournisseurs', sales: 'Ventes et remises', orders: 'Commandes', deliveries: 'Livraisons', invoices: 'Factures et reçus', analysis: 'Analyses commerciales' },
     group: { membres: 'Membres et contributions', projets: 'Projets et activités' },
     bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations' },
     caisse: { journal: 'Comptabilité', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets', pilotage: 'Données de pilotage' }
@@ -2376,7 +2666,7 @@
     const el = document.getElementById('breadcrumbs');
     if (!el) return;
     const meta = VIEW_META[currentView] || VIEW_META.dashboard;
-    const scope = currentView === 'groupe' ? 'group' : currentView === 'plan' ? 'bp' : currentView === 'caisse' ? 'caisse' : null;
+    const scope = currentView === 'commercial' ? 'commercial' : currentView === 'groupe' ? 'group' : currentView === 'plan' ? 'bp' : currentView === 'caisse' ? 'caisse' : null;
     const currentLabel = scope && SUBTAB_LABELS[scope] ? SUBTAB_LABELS[scope][currentSubtab] : '';
     el.innerHTML = `<button type="button" class="breadcrumb-link" data-goto="${currentView}">${esc(meta.title)}</button>${currentLabel ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(currentLabel)}</span>` : ''}`;
   }
@@ -2389,6 +2679,7 @@
     document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === currentView));
     document.getElementById('topbarTitle').textContent = meta.title;
     document.getElementById('topbarSub').textContent = meta.sub;
+    if (currentView === 'commercial' && currentSubtab) activateSubtab('commercial', currentSubtab);
     if (currentView === 'groupe' && currentSubtab) activateSubtab('group', currentSubtab);
     if (currentView === 'plan' && currentSubtab) activateSubtab('bp', currentSubtab);
     if (currentView === 'caisse' && currentSubtab) activateSubtab('caisse', currentSubtab);
@@ -2397,7 +2688,11 @@
   }
 
   function activateSubtab(scope, tabName) {
-    if (scope === 'group') {
+    if (scope === 'commercial') {
+      document.querySelectorAll('[data-commercial-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-commercial-tab') === tabName));
+      document.querySelectorAll('#view-commercial .subpanel').forEach(p => p.classList.toggle('active', p.id === 'comtab-' + tabName));
+      if (currentView === 'commercial') currentSubtab = tabName;
+    } else if (scope === 'group') {
       document.querySelectorAll('[data-group-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-group-tab') === tabName));
       document.querySelectorAll('#view-groupe .subpanel').forEach(p => p.classList.toggle('active', p.id === 'gtab-' + tabName));
       if (currentView === 'groupe') currentSubtab = tabName;
@@ -2599,6 +2894,15 @@
     });
     state.caisse.forEach(r => {
       if (matches(r.nature, r.num, r.date)) add(r.nature || r.num || 'Opération', 'Caisse · ' + (r.date || ''), 'caisse', 'journal');
+    });
+    commercialCollection('products').forEach(product => {
+      if (matches(product.name, product.kind, commercialCategoryLabel(product.categoryId))) add(product.name, 'Commercial · catalogue', 'commercial', 'catalogue');
+    });
+    commercialCollection('sales').forEach(sale => {
+      if (matches(sale.number, sale.clientName, sale.productName)) add(sale.number || 'Vente', 'Commercial · vente · ' + (sale.date || ''), 'commercial', 'sales');
+    });
+    commercialCollection('orders').forEach(order => {
+      if (matches(order.number, order.clientName, order.productName)) add(order.number || 'Commande', 'Commercial · commande · ' + (order.date || ''), 'commercial', 'orders');
     });
     state.stock.forEach(r => {
       if (matches(r.item, r.date)) add(r.item || 'Article', 'Stock · ' + (r.date || ''), 'caisse', 'stock');
@@ -2805,6 +3109,535 @@
     return html;
   }
 
+  function commercialRound(value) {
+    return Math.round((Number(value) || 0) * 100) / 100;
+  }
+
+  function commercialCollection(name) {
+    return state.commercial && Array.isArray(state.commercial[name]) ? state.commercial[name] : [];
+  }
+
+  function commercialFind(collection, id) {
+    return commercialCollection(collection).find(row => String(row.id) === String(id));
+  }
+
+  function commercialProductLabel(id) {
+    const product = commercialFind('products', id);
+    return product ? product.name : 'Article supprimé';
+  }
+
+  function commercialPartyLabel(type, id) {
+    const key = type === 'supplier' ? 'suppliers' : 'clients';
+    const party = (state[key] || []).find(row => String(row.id) === String(id));
+    return party ? party.name : 'Tiers supprimé';
+  }
+
+  function commercialCategoryLabel(id) {
+    const category = commercialFind('categories', id);
+    return category ? category.name : 'Sans catégorie';
+  }
+
+  function commercialSupplierLabel(id) {
+    const supplier = (state.suppliers || []).find(row => String(row.id) === String(id));
+    return supplier ? supplier.name : '—';
+  }
+
+  function commercialNextNumber(prefix, collection) {
+    const year = new Date().getFullYear();
+    const rows = commercialCollection(collection);
+    let index = rows.length + 1;
+    let number = '';
+    do {
+      number = prefix + '-' + year + '-' + String(index).padStart(3, '0');
+      index += 1;
+    } while (rows.some(row => row.number === number));
+    return number;
+  }
+
+  function commercialDiscount(subtotal, type, value) {
+    const base = Math.max(0, commercialRound(subtotal));
+    const numericValue = Math.max(0, Number(value) || 0);
+    const amount = type === 'percentage' ? base * numericValue / 100 : type === 'amount' ? numericValue : 0;
+    return commercialRound(Math.min(base, Math.max(0, amount)));
+  }
+
+  function commercialTotals(input) {
+    const quantity = Math.max(0, Number(input.quantity) || 0);
+    const unitPrice = Math.max(0, Number(input.unitPrice) || 0);
+    const purchasePrice = Math.max(0, Number(input.purchasePrice) || 0);
+    const subtotal = commercialRound(quantity * unitPrice);
+    const discountAmount = commercialDiscount(subtotal, input.discountType, input.discountValue);
+    const total = commercialRound(subtotal - discountAmount);
+    const cost = commercialRound(quantity * purchasePrice);
+    const margin = commercialRound(total - cost);
+    const marginRate = total > 0 ? commercialRound((margin / total) * 100) : null;
+    return { quantity, subtotal, discountAmount, total, cost, margin, marginRate };
+  }
+
+  function commercialField(id) {
+    const element = document.getElementById(id);
+    return element ? element.value : '';
+  }
+
+  function commercialNumberField(id) {
+    return Number(commercialField(id)) || 0;
+  }
+
+  function commercialChecked(id) {
+    const element = document.getElementById(id);
+    return Boolean(element && element.checked);
+  }
+
+  function commercialSetField(id, value) {
+    const element = document.getElementById(id);
+    if (!element) return;
+    const normalized = value == null ? '' : value;
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(element.tagName)) {
+      element.value = normalized;
+    } else {
+      element.value = normalized;
+      element.textContent = normalized;
+    }
+  }
+
+  function commercialPromotionError(promotion, productId, date) {
+    if (!promotion) return 'Promotion introuvable.';
+    if (promotion.active === false) return 'Cette promotion est inactive.';
+    if (promotion.productId && String(promotion.productId) !== String(productId)) return 'Cette promotion ne concerne pas le produit sélectionné.';
+    if (promotion.startDate && date && promotion.startDate > date) return 'Cette promotion n’est pas encore valide à cette date.';
+    if (promotion.endDate && date && promotion.endDate < date) return 'Cette promotion est expirée à cette date.';
+    return '';
+  }
+
+  function commercialSaleDraft() {
+    const productId = commercialField('comSaleProduct');
+    const date = commercialField('comSaleDate');
+    const promotion = commercialFind('promotions', commercialField('comSalePromotion'));
+    let discountType = commercialField('comSaleDiscountType') || 'none';
+    let discountValue = commercialNumberField('comSaleDiscountValue');
+    let promotionId = '';
+    if (promotion && !commercialPromotionError(promotion, productId, date)) {
+      discountType = promotion.type;
+      discountValue = Number(promotion.value) || 0;
+      promotionId = promotion.id;
+    }
+    const input = {
+      quantity: commercialNumberField('comSaleQuantity'),
+      unitPrice: commercialNumberField('comSaleUnitPrice'),
+      purchasePrice: commercialNumberField('comSalePurchasePrice'),
+      discountType,
+      discountValue
+    };
+    return {
+      number: commercialField('comSaleNumber').trim(),
+      date,
+      clientId: commercialField('comSaleClient'),
+      productId,
+      orderId: commercialField('comSaleOrder'),
+      promotionId,
+      paymentStatus: commercialField('comSalePaymentStatus') || 'Payée',
+      amountPaid: commercialNumberField('comSaleAmountPaid'),
+      notes: commercialField('comSaleNotes').trim(),
+      createInvoice: commercialChecked('comSaleCreateInvoice'),
+      createCash: commercialChecked('comSaleCreateCash'),
+      ...commercialTotals(input)
+    };
+  }
+
+  function commercialUpdateSalePreview() {
+    const draft = commercialSaleDraft();
+    commercialSetField('comSaleSubtotal', fmtMoney(draft.subtotal));
+    commercialSetField('comSaleDiscount', fmtMoney(draft.discountAmount));
+    commercialSetField('comSaleTotal', fmtMoney(draft.total));
+    commercialSetField('comSaleMargin', fmtMoney(draft.margin) + (draft.marginRate === null ? '' : ' · ' + fmtNum(draft.marginRate, 1) + ' %'));
+    const marginElement = document.getElementById('comSaleMargin');
+    if (marginElement) marginElement.className = 'kpi-value ' + (draft.margin >= 0 ? 'pos' : 'neg');
+  }
+
+  function commercialUpdateOrderPreview() {
+    const totals = commercialTotals({
+      quantity: commercialNumberField('comOrderQuantity'),
+      unitPrice: commercialNumberField('comOrderUnitPrice'),
+      purchasePrice: commercialNumberField('comOrderPurchasePrice'),
+      discountType: commercialField('comOrderDiscountType'),
+      discountValue: commercialNumberField('comOrderDiscountValue')
+    });
+    commercialSetField('comOrderTotal', 'Total : ' + fmtMoney(totals.total) + ' · marge estimée : ' + fmtMoney(totals.margin));
+  }
+
+  function commercialFillSaleProduct() {
+    const product = commercialFind('products', commercialField('comSaleProduct'));
+    if (!product) return;
+    commercialSetField('comSaleUnitPrice', Number(product.salePrice) || 0);
+    commercialSetField('comSalePurchasePrice', Number(product.purchasePrice) || 0);
+    commercialUpdateSalePreview();
+  }
+
+  function commercialFillOrderProduct() {
+    const product = commercialFind('products', commercialField('comOrderProduct'));
+    if (!product) return;
+    commercialSetField('comOrderUnitPrice', Number(product.salePrice) || 0);
+    commercialSetField('comOrderPurchasePrice', Number(product.purchasePrice) || 0);
+    commercialUpdateOrderPreview();
+  }
+
+  function commercialApplyPromotion() {
+    const promotion = commercialFind('promotions', commercialField('comSalePromotion'));
+    if (promotion) {
+      commercialSetField('comSaleDiscountType', promotion.type || 'none');
+      commercialSetField('comSaleDiscountValue', Number(promotion.value) || 0);
+    }
+    commercialUpdateSalePreview();
+  }
+
+  function commercialResetProductForm() {
+    const form = document.getElementById('comProductForm');
+    if (form) form.reset();
+    commercialSetField('comProductEditId', '');
+    commercialSetField('comProductKind', 'Produit');
+    commercialSetField('comProductUnit', 'pièce');
+    commercialSetField('comProductPurchasePrice', 0);
+    commercialSetField('comProductSalePrice', 0);
+    const active = document.getElementById('comProductActive');
+    if (active) active.checked = true;
+    commercialSetField('comProductFormTitle', 'Ajouter un produit ou service');
+    commercialSetField('comProductSubmitBtn', 'Ajouter au catalogue');
+    const cancel = document.getElementById('comProductCancelBtn');
+    if (cancel) cancel.style.display = 'none';
+  }
+
+  function commercialResetCategoryForm() {
+    const form = document.getElementById('comCategoryForm');
+    if (form) form.reset();
+    commercialSetField('comCategoryEditId', '');
+    commercialSetField('comCategoryFormTitle', 'Catégories du catalogue');
+    commercialSetField('comCategorySubmitBtn', 'Ajouter la catégorie');
+    const cancel = document.getElementById('comCategoryCancelBtn');
+    if (cancel) cancel.style.display = 'none';
+  }
+
+  function commercialResetPartyForm() {
+    const form = document.getElementById('comPartyForm');
+    if (form) form.reset();
+    commercialSetField('comPartyEditId', '');
+    commercialSetField('comPartyEditType', '');
+    commercialSetField('comPartyType', 'client');
+    commercialSetField('comPartyFormTitle', 'Ajouter un tiers');
+    commercialSetField('comPartySubmitBtn', 'Ajouter le tiers');
+    const cancel = document.getElementById('comPartyCancelBtn');
+    if (cancel) cancel.style.display = 'none';
+  }
+
+  function commercialResetPromotionForm() {
+    const form = document.getElementById('comPromotionForm');
+    if (form) form.reset();
+    commercialSetField('comPromotionEditId', '');
+    commercialSetField('comPromotionFormTitle', 'Remises et promotions');
+    commercialSetField('comPromotionSubmitBtn', 'Ajouter la promotion');
+    const active = document.getElementById('comPromotionActive');
+    if (active) active.checked = true;
+    const cancel = document.getElementById('comPromotionCancelBtn');
+    if (cancel) cancel.style.display = 'none';
+  }
+
+  function commercialResetSaleForm() {
+    const form = document.getElementById('comSaleForm');
+    if (form) form.reset();
+    commercialSetField('comSaleNumber', commercialNextNumber('VTE', 'sales'));
+    commercialSetField('comSaleDate', todayInputValue());
+    ['comSaleClient', 'comSaleProduct', 'comSaleOrder', 'comSalePromotion'].forEach(id => commercialSetField(id, ''));
+    commercialSetField('comSaleQuantity', 1);
+    commercialSetField('comSaleUnitPrice', 0);
+    commercialSetField('comSalePurchasePrice', 0);
+    commercialSetField('comSaleDiscountType', 'none');
+    commercialSetField('comSaleDiscountValue', 0);
+    commercialSetField('comSalePaymentStatus', 'Payée');
+    commercialSetField('comSaleAmountPaid', 0);
+    commercialSetField('comSaleNotes', '');
+    const invoice = document.getElementById('comSaleCreateInvoice');
+    if (invoice) invoice.checked = true;
+    const cash = document.getElementById('comSaleCreateCash');
+    if (cash) cash.checked = false;
+    commercialUpdateSalePreview();
+  }
+
+  function commercialResetOrderForm() {
+    const form = document.getElementById('comOrderForm');
+    if (form) form.reset();
+    commercialSetField('comOrderEditId', '');
+    commercialSetField('comOrderNumber', commercialNextNumber('CMD', 'orders'));
+    commercialSetField('comOrderDate', todayInputValue());
+    ['comOrderClient', 'comOrderProduct'].forEach(id => commercialSetField(id, ''));
+    commercialSetField('comOrderQuantity', 1);
+    commercialSetField('comOrderUnitPrice', 0);
+    commercialSetField('comOrderPurchasePrice', 0);
+    commercialSetField('comOrderDiscountType', 'none');
+    commercialSetField('comOrderDiscountValue', 0);
+    commercialSetField('comOrderStatus', 'Brouillon');
+    commercialSetField('comOrderDeliveryDate', '');
+    commercialSetField('comOrderNotes', '');
+    commercialSetField('comOrderSubmitBtn', 'Créer la commande');
+    const cancel = document.getElementById('comOrderCancelBtn');
+    if (cancel) cancel.style.display = 'none';
+    commercialUpdateOrderPreview();
+  }
+
+  function commercialResetDeliveryForm() {
+    const form = document.getElementById('comDeliveryForm');
+    if (form) form.reset();
+    commercialSetField('comDeliveryNumber', commercialNextNumber('LIV', 'deliveries'));
+    commercialSetField('comDeliveryDate', todayInputValue());
+    commercialSetField('comDeliveryStatus', 'Prévue');
+  }
+
+  function commercialOptionLabel(type, item) {
+    if (type === 'products') return item.name + ' · ' + (item.kind || 'Produit') + (item.active === false ? ' (inactif)' : '');
+    if (type === 'orders' || type === 'sales') {
+      const party = item.clientName || commercialPartyLabel('client', item.clientId);
+      return (item.number || item.id) + ' · ' + party;
+    }
+    if (type === 'promotions') return item.name + ' · ' + (item.type === 'percentage' ? fmtNum(item.value, 1) + ' %' : fmtMoney(item.value));
+    return item.name || item.id || '';
+  }
+
+  function renderCommercialOptions() {
+    const items = {
+      categories: commercialCollection('categories'),
+      products: commercialCollection('products'),
+      clients: state.clients || [],
+      suppliers: state.suppliers || [],
+      promotions: commercialCollection('promotions'),
+      orders: commercialCollection('orders'),
+      sales: commercialCollection('sales')
+    };
+    document.querySelectorAll('[data-com-options]').forEach(select => {
+      const type = select.getAttribute('data-com-options');
+      const current = select.value;
+      const placeholder = select.getAttribute('data-placeholder') || 'Sélectionner...';
+      const rows = items[type] || [];
+      select.innerHTML = '<option value="">' + esc(placeholder) + '</option>' + rows.map(item => '<option value="' + esc(item.id) + '">' + esc(commercialOptionLabel(type, item)) + '</option>').join('');
+      if (rows.some(item => String(item.id) === String(current))) select.value = current;
+    });
+  }
+
+  function commercialKpi(label, value, foot) {
+    return '<div class="kpi-card"><div class="kpi-label">' + esc(label) + '</div><div class="kpi-value">' + value + '</div><div class="kpi-foot">' + esc(foot) + '</div></div>';
+  }
+
+  function computeCommercialData() {
+    const sales = commercialCollection('sales').filter(inSelectedPeriod);
+    const productMap = new Map();
+    const periodMap = new Map();
+    let revenue = 0;
+    let cost = 0;
+    let margin = 0;
+    let discountAmount = 0;
+    sales.forEach(sale => {
+      const saleRevenue = Number(sale.total) || 0;
+      const saleCost = Number(sale.cost) || 0;
+      const saleMargin = sale.margin == null ? saleRevenue - saleCost : Number(sale.margin) || 0;
+      const productName = sale.productName || commercialProductLabel(sale.productId);
+      const productKey = sale.productId || productName;
+      if (!productMap.has(productKey)) productMap.set(productKey, { name: productName, quantity: 0, count: 0, revenue: 0, cost: 0, margin: 0 });
+      const product = productMap.get(productKey);
+      product.quantity += Number(sale.quantity) || 0;
+      product.count += 1;
+      product.revenue += saleRevenue;
+      product.cost += saleCost;
+      product.margin += saleMargin;
+      const period = monthKey(sale.date) || 'Sans date';
+      if (!periodMap.has(period)) periodMap.set(period, { period, count: 0, revenue: 0, cost: 0, margin: 0 });
+      const periodRow = periodMap.get(period);
+      periodRow.count += 1;
+      periodRow.revenue += saleRevenue;
+      periodRow.cost += saleCost;
+      periodRow.margin += saleMargin;
+      revenue += saleRevenue;
+      cost += saleCost;
+      margin += saleMargin;
+      discountAmount += Number(sale.discountAmount) || 0;
+    });
+    const products = [...productMap.values()].map(row => ({
+      ...row,
+      revenue: commercialRound(row.revenue),
+      cost: commercialRound(row.cost),
+      margin: commercialRound(row.margin),
+      marginRate: row.revenue > 0 ? commercialRound((row.margin / row.revenue) * 100) : null
+    })).sort((a, b) => b.revenue - a.revenue);
+    const periods = [...periodMap.values()].map(row => ({
+      ...row,
+      revenue: commercialRound(row.revenue),
+      cost: commercialRound(row.cost),
+      margin: commercialRound(row.margin)
+    })).sort((a, b) => a.period.localeCompare(b.period));
+    revenue = commercialRound(revenue);
+    cost = commercialRound(cost);
+    margin = commercialRound(margin);
+    return {
+      sales,
+      revenue,
+      cost,
+      margin,
+      marginRate: revenue > 0 ? commercialRound((margin / revenue) * 100) : null,
+      discountAmount: commercialRound(discountAmount),
+      products,
+      periods
+    };
+  }
+
+  function renderCommercialStats() {
+    const products = commercialCollection('products');
+    const orders = commercialCollection('orders').filter(order => ['Brouillon', 'Confirmée'].includes(order.status));
+    const invoices = commercialCollection('invoices').filter(invoice => invoice.status !== 'Payée' && invoice.status !== 'Annulée');
+    const unpaid = invoices.reduce((sum, invoice) => sum + Math.max(0, (Number(invoice.total) || 0) - (Number(invoice.paidAmount) || 0)), 0);
+    document.getElementById('commercialStats').innerHTML = [
+      commercialKpi('Produits et services', fmtNum(products.length, 0), commercialCollection('categories').length + ' catégorie(s)'),
+      commercialKpi('Commandes à traiter', fmtNum(orders.length, 0), 'Brouillon ou confirmée'),
+      commercialKpi('Factures ouvertes', fmtNum(invoices.length, 0), fmtMoney(unpaid) + ' restant(s)'),
+      commercialKpi('Ventes enregistrées', fmtNum(commercialCollection('sales').length, 0), 'Historique commercial local')
+    ].join('');
+  }
+
+  function renderCommercialCatalogue() {
+    const categories = commercialCollection('categories');
+    document.getElementById('comCategoryList').innerHTML = categories.length ? categories.map(category => '<div class="management-row"><div><strong>' + esc(category.name) + '</strong><div class="card-sub">' + esc(category.description || '') + '</div></div><div style="display:flex;gap:4px;"><button type="button" class="btn btn-secondary btn-icon" data-edit-com-category="' + esc(category.id) + '" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-com-category="' + esc(category.id) + '" aria-label="Supprimer la catégorie">✕</button></div>').join('') : '<div class="empty-state">Aucune catégorie enregistrée.</div>';
+    const products = commercialCollection('products');
+    document.getElementById('comProductTableBody').innerHTML = products.length ? products.map(product => {
+      const salePrice = Number(product.salePrice) || 0;
+      const purchasePrice = Number(product.purchasePrice) || 0;
+      const marginRate = salePrice > 0 ? ((salePrice - purchasePrice) / salePrice) * 100 : null;
+      return '<tr><td><strong>' + esc(product.name) + '</strong><div class="card-sub">' + esc(product.unit || '') + '</div></td><td>' + esc(product.kind || 'Produit') + '<div class="card-sub">' + esc(commercialCategoryLabel(product.categoryId)) + '</div></td><td>' + esc(commercialSupplierLabel(product.supplierId)) + '</td><td class="num">' + fmtMoney(purchasePrice) + '</td><td class="num">' + fmtMoney(salePrice) + '</td><td class="num ' + (marginRate === null ? '' : marginRate >= 0 ? 'pos' : 'neg') + '">' + (marginRate === null ? '—' : fmtNum(marginRate, 1) + ' %') + '</td><td><span class="badge ' + (product.active === false ? 'badge-slate' : 'badge-green') + '">' + (product.active === false ? 'Inactif' : 'Actif') + '</span></td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-edit-com-product="' + esc(product.id) + '" aria-label="Modifier">✎</button> <button type="button" class="btn btn-danger btn-icon" data-delete-com-product="' + esc(product.id) + '" aria-label="Supprimer">✕</button></td></tr>';
+    }).join('') : '<tr><td colspan="8" class="empty-state">Le catalogue est vide. Ajoutez un produit ou un service.</td></tr>';
+    const history = [...commercialCollection('priceHistory')].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('comPriceHistoryBody').innerHTML = history.length ? history.map(row => '<tr><td>' + esc(row.date || '—') + '</td><td><strong>' + esc(commercialProductLabel(row.productId)) + '</strong></td><td class="num">' + fmtMoney(row.purchasePrice) + '</td><td class="num">' + fmtMoney(row.salePrice) + '</td><td>' + esc(row.reason || 'Modification') + '</td></tr>').join('') : '<tr><td colspan="5" class="empty-state">Aucun historique de prix.</td></tr>';
+  }
+
+  function renderCommercialParties() {
+    const rows = [
+      ...(state.clients || []).map(row => ({ ...row, partyType: 'client' })),
+      ...(state.suppliers || []).map(row => ({ ...row, partyType: 'supplier' }))
+    ];
+    document.getElementById('comPartyList').innerHTML = rows.length ? rows.map(row => '<div class="management-row"><div><strong>' + esc(row.name) + '</strong><div class="card-sub">' + (row.partyType === 'client' ? 'Client' : 'Fournisseur') + (row.phone ? ' · ' + esc(row.phone) : '') + (row.email ? ' · ' + esc(row.email) : '') + '</div>' + (row.address ? '<div class="card-sub">' + esc(row.address) + '</div>' : '') + '</div><div style="display:flex;gap:4px;"><button type="button" class="btn btn-secondary btn-icon" data-edit-com-party="' + row.partyType + '" data-id="' + esc(row.id) + '" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-com-party="' + row.partyType + '" data-id="' + esc(row.id) + '" aria-label="Supprimer">✕</button></div></div>').join('') : '<div class="empty-state">Aucun client ou fournisseur enregistré.</div>';
+  }
+
+  function renderCommercialSales() {
+    const sales = commercialCollection('sales');
+    const revenue = commercialRound(sales.reduce((sum, sale) => sum + (Number(sale.total) || 0), 0));
+    const margin = commercialRound(sales.reduce((sum, sale) => sum + (Number(sale.margin) || 0), 0));
+    const discounts = commercialRound(sales.reduce((sum, sale) => sum + (Number(sale.discountAmount) || 0), 0));
+    const unpaid = sales.reduce((sum, sale) => sum + Math.max(0, (Number(sale.total) || 0) - (Number(sale.amountPaid) || 0)), 0);
+    document.getElementById('comSalesStats').innerHTML = [
+      commercialKpi('Chiffre d’affaires', fmtMoney(revenue), sales.length + ' vente(s)'),
+      commercialKpi('Marge brute', fmtMoney(margin), 'Après remises et coûts'),
+      commercialKpi('Remises accordées', fmtMoney(discounts), 'Promotions et remises'),
+      commercialKpi('Reste à encaisser', fmtMoney(unpaid), 'Ventes partielles ou impayées')
+    ].join('');
+    const rows = [...sales].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('comSaleTableBody').innerHTML = rows.length ? rows.map(sale => '<tr><td><strong>' + esc(sale.number || sale.id) + '</strong><div class="card-sub">' + esc(sale.date || '—') + '</div></td><td>' + esc(sale.clientName || commercialPartyLabel('client', sale.clientId)) + '</td><td>' + esc(sale.productName || commercialProductLabel(sale.productId)) + '</td><td class="num">' + fmtNum(sale.quantity, 2) + '</td><td class="num"><strong>' + fmtMoney(sale.total) + '</strong></td><td class="num ' + ((Number(sale.margin) || 0) >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(sale.margin) + (sale.marginRate == null ? '' : '<div class="card-sub">' + fmtNum(sale.marginRate, 1) + ' %</div>') + '</td><td><span class="badge ' + (sale.paymentStatus === 'Payée' ? 'badge-green' : 'badge-amber') + '">' + esc(sale.paymentStatus || 'Impayée') + '</span></td><td class="num no-print">' + (sale.invoiceId ? '<button type="button" class="btn btn-secondary btn-icon" data-view-com-invoice="' + esc(sale.invoiceId) + '" aria-label="Voir la facture">▤</button> ' : '<button type="button" class="btn btn-primary btn-icon" data-generate-com-invoice="' + esc(sale.id) + '" title="Générer la facture">▤</button> ') + '<button type="button" class="btn btn-danger btn-icon" data-delete-com-sale="' + esc(sale.id) + '" aria-label="Supprimer">✕</button></td></tr>').join('') : '<tr><td colspan="8" class="empty-state">Aucune vente enregistrée.</td></tr>';
+    const promotions = commercialCollection('promotions');
+    document.getElementById('comPromotionList').innerHTML = promotions.length ? promotions.map(promotion => '<div class="management-row"><div><strong>' + esc(promotion.name) + '</strong><div class="card-sub">' + esc(promotion.type === 'percentage' ? fmtNum(promotion.value, 1) + ' %' : fmtMoney(promotion.value)) + ' · ' + esc(promotion.productId ? commercialProductLabel(promotion.productId) : 'Tous les produits') + ' · ' + esc(promotion.startDate || '…') + ' → ' + esc(promotion.endDate || '…') + '</div></div><div style="display:flex;gap:4px;"><span class="badge ' + (promotion.active === false ? 'badge-slate' : 'badge-green') + '">' + (promotion.active === false ? 'Inactive' : 'Active') + '</span><button type="button" class="btn btn-secondary btn-icon" data-edit-com-promotion="' + esc(promotion.id) + '" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-com-promotion="' + esc(promotion.id) + '" aria-label="Supprimer">✕</button></div></div>').join('') : '<div class="empty-state">Aucune promotion enregistrée.</div>';
+  }
+
+  function renderCommercialOrders() {
+    const rows = [...commercialCollection('orders')].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('comOrderTableBody').innerHTML = rows.length ? rows.map(order => '<tr><td><strong>' + esc(order.number || order.id) + '</strong><div class="card-sub">' + esc(order.date || '—') + '</div></td><td>' + esc(order.clientName || commercialPartyLabel('client', order.clientId)) + '</td><td>' + esc(order.productName || commercialProductLabel(order.productId)) + '</td><td class="num">' + fmtNum(order.quantity, 2) + '</td><td class="num">' + fmtMoney(order.total) + '</td><td><span class="badge ' + (['Terminée', 'Livrée'].includes(order.status) ? 'badge-green' : order.status === 'Annulée' ? 'badge-red' : 'badge-amber') + '">' + esc(order.status || 'Brouillon') + '</span></td><td>' + esc(order.deliveryDate || '—') + '</td><td class="num no-print">' + (!['Annulée', 'Terminée'].includes(order.status) ? '<button type="button" class="btn btn-primary btn-icon" data-convert-com-order="' + esc(order.id) + '" title="Convertir en vente">⇄</button> ' : '') + '<button type="button" class="btn btn-secondary btn-icon" data-edit-com-order="' + esc(order.id) + '" aria-label="Modifier">✎</button> <button type="button" class="btn btn-danger btn-icon" data-delete-com-order="' + esc(order.id) + '" aria-label="Supprimer">✕</button></td></tr>').join('') : '<tr><td colspan="8" class="empty-state">Aucune commande enregistrée.</td></tr>';
+  }
+
+  function renderCommercialDeliveries() {
+    const rows = [...commercialCollection('deliveries')].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('comDeliveryTableBody').innerHTML = rows.length ? rows.map(delivery => {
+      const order = commercialFind('orders', delivery.orderId);
+      const sale = commercialFind('sales', delivery.saleId);
+      const reference = order ? order.number : sale ? sale.number : delivery.orderNumber || delivery.saleNumber || '—';
+      return '<tr><td><strong>' + esc(delivery.number || delivery.id) + '</strong><div class="card-sub">' + esc(delivery.date || '—') + '</div></td><td>' + esc(reference) + '</td><td><span class="badge ' + (delivery.status === 'Livrée' ? 'badge-green' : delivery.status === 'Annulée' ? 'badge-red' : 'badge-amber') + '">' + esc(delivery.status || 'Prévue') + '</span></td><td>' + esc(delivery.address || '—') + '</td><td>' + esc(delivery.notes || '—') + '</td><td class="num no-print">' + (!['Livrée', 'Annulée'].includes(delivery.status) ? '<button type="button" class="btn btn-primary btn-icon" data-complete-com-delivery="' + esc(delivery.id) + '" title="Marquer livrée">✓</button> ' : '') + '<button type="button" class="btn btn-danger btn-icon" data-delete-com-delivery="' + esc(delivery.id) + '" aria-label="Supprimer">✕</button></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="empty-state">Aucune livraison planifiée.</td></tr>';
+  }
+
+  function renderCommercialInvoices() {
+    const rows = [...commercialCollection('invoices')].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('comInvoiceTableBody').innerHTML = rows.length ? rows.map(invoice => {
+      const sale = commercialFind('sales', invoice.saleId);
+      return '<tr><td><strong>' + esc(invoice.number || invoice.id) + '</strong><div class="card-sub">' + esc(invoice.date || '—') + '</div></td><td>' + esc(commercialPartyLabel('client', invoice.clientId)) + '</td><td>' + esc(sale ? sale.number : '—') + '</td><td class="num">' + fmtMoney(invoice.total) + '</td><td class="num">' + fmtMoney(invoice.paidAmount) + '</td><td><span class="badge ' + (invoice.status === 'Payée' ? 'badge-green' : invoice.status === 'Annulée' ? 'badge-red' : 'badge-amber') + '">' + esc(invoice.status || 'Émise') + '</span></td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-view-com-invoice="' + esc(invoice.id) + '" aria-label="Voir le reçu">▤</button> ' + (invoice.status !== 'Annulée' ? '<button type="button" class="btn btn-primary btn-icon" data-toggle-com-invoice="' + esc(invoice.id) + '" title="Basculer le statut de paiement">✓</button>' : '') + '</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="empty-state">Aucune facture générée.</td></tr>';
+  }
+
+  function renderCommercialAnalysis() {
+    const data = computeCommercialData();
+    document.getElementById('comAnalysisKpis').innerHTML = [
+      commercialKpi('Chiffre d’affaires net', fmtMoney(data.revenue), data.sales.length + ' vente(s) sur la période'),
+      commercialKpi('Coût des ventes', fmtMoney(data.cost), 'Coût d’achat enregistré'),
+      commercialKpi('Marge brute', fmtMoney(data.margin), data.marginRate === null ? 'Taux non calculable' : fmtNum(data.marginRate, 1) + ' % de marge'),
+      commercialKpi('Remises', fmtMoney(data.discountAmount), 'Réduction du chiffre d’affaires')
+    ].join('');
+    document.getElementById('comAnalysisChart').innerHTML = data.periods.length ? managementBarChart(data.periods.map(row => row.period), [{ name: 'Chiffre d’affaires', values: data.periods.map(row => row.revenue), color: 'var(--chart-sales)' }, { name: 'Marge brute', values: data.periods.map(row => row.margin), color: 'var(--chart-profit)' }], 'Ventes et marges par période') : '<div class="empty-state">Aucune vente sur la période sélectionnée.</div>';
+    document.getElementById('comAnalysisProductBody').innerHTML = data.products.length ? data.products.map(row => '<tr><td><strong>' + esc(row.name) + '</strong></td><td class="num">' + fmtNum(row.quantity, 2) + '</td><td class="num">' + fmtMoney(row.revenue) + '</td><td class="num ' + (row.margin >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(row.margin) + '</td><td class="num">' + (row.marginRate === null ? '—' : fmtNum(row.marginRate, 1) + ' %') + '</td></tr>').join('') : '<tr><td colspan="5" class="empty-state">Aucune analyse produit.</td></tr>';
+    document.getElementById('comAnalysisPeriodBody').innerHTML = data.periods.length ? data.periods.map(row => '<tr><td><strong>' + esc(row.period) + '</strong></td><td class="num">' + row.count + '</td><td class="num">' + fmtMoney(row.revenue) + '</td><td class="num ' + (row.margin >= 0 ? 'pos' : 'neg') + '">' + fmtMoney(row.margin) + '</td></tr>').join('') : '<tr><td colspan="4" class="empty-state">Aucune période analysable.</td></tr>';
+  }
+
+  function renderCommercial() {
+    renderCommercialOptions();
+    renderCommercialStats();
+    renderCommercialCatalogue();
+    renderCommercialParties();
+    renderCommercialSales();
+    renderCommercialOrders();
+    renderCommercialDeliveries();
+    renderCommercialInvoices();
+    renderCommercialAnalysis();
+  }
+
+  function createCommercialInvoice(sale) {
+    const existing = commercialCollection('invoices').find(row => row.saleId === sale.id);
+    if (existing) {
+      sale.invoiceId = existing.id;
+      return existing;
+    }
+    const invoice = {
+      id: uid('ci'), number: commercialNextNumber('FAC', 'invoices'), date: sale.date,
+      saleId: sale.id, clientId: sale.clientId,
+      subtotal: sale.subtotal, discountAmount: sale.discountAmount, total: sale.total,
+      status: (Number(sale.amountPaid) || 0) >= (Number(sale.total) || 0) ? 'Payée' : 'Émise',
+      paidAmount: Number(sale.amountPaid) || 0,
+      notes: 'Facture de la vente ' + sale.number
+    };
+    state.commercial.invoices.unshift(invoice);
+    sale.invoiceId = invoice.id;
+    return invoice;
+  }
+
+  function syncCommercialCash(sale) {
+    const existing = state.caisse.find(row => row.commercialSaleId === sale.id || (sale.cashId && row.id === sale.cashId));
+    const amountPaid = Math.max(0, Number(sale.amountPaid) || 0);
+    if (amountPaid <= 0) {
+      if (existing) state.caisse = state.caisse.filter(row => row.id !== existing.id);
+      sale.cashId = '';
+      return;
+    }
+    const data = {
+      date: sale.date, num: sale.number, nature: 'Encaissement vente ' + sale.number,
+      category: 'Ventes', projectId: '', activity: sale.productName || commercialProductLabel(sale.productId),
+      clientId: sale.clientId, supplierId: '', entry: amountPaid, exit: 0, commercialSaleId: sale.id
+    };
+    if (existing) {
+      Object.assign(existing, data);
+      sale.cashId = existing.id;
+    } else {
+      const cash = { id: uid('ccash'), ...data };
+      state.caisse.push(cash);
+      sale.cashId = cash.id;
+    }
+  }
+
+  function openCommercialInvoice(id) {
+    const invoice = commercialFind('invoices', id);
+    if (!invoice) return;
+    const sale = commercialFind('sales', invoice.saleId);
+    const clientName = sale && sale.clientName ? sale.clientName : commercialPartyLabel('client', invoice.clientId);
+    const productName = sale ? (sale.productName || commercialProductLabel(sale.productId)) : '—';
+    document.getElementById('comInvoiceContent').innerHTML = '<div style="border:1px solid var(--border);border-radius:10px;padding:16px;"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;"><div><strong style="font-size:1.1rem;">Business</strong><div class="card-sub">Facture et reçu de vente</div></div><div style="text-align:right;"><strong>' + esc(invoice.number) + '</strong><div class="card-sub">' + esc(invoice.date || '—') + '</div></div></div><hr style="border:0;border-top:1px solid var(--border);margin:16px 0;"><p><strong>Client :</strong> ' + esc(clientName) + '</p><p><strong>Article :</strong> ' + esc(productName) + '</p>' + (sale ? '<p><strong>Quantité :</strong> ' + fmtNum(sale.quantity, 2) + ' · <strong>Prix unitaire :</strong> ' + fmtMoney(sale.unitPrice) + '</p>' : '') + '<table style="width:100%;margin-top:12px;"><tbody><tr><td>Sous-total</td><td class="num">' + fmtMoney(invoice.subtotal) + '</td></tr><tr><td>Remise</td><td class="num neg">- ' + fmtMoney(invoice.discountAmount) + '</td></tr><tr><td><strong>Total</strong></td><td class="num"><strong>' + fmtMoney(invoice.total) + '</strong></td></tr><tr><td>Encaissé</td><td class="num pos">' + fmtMoney(invoice.paidAmount) + '</td></tr><tr><td>Reste à payer</td><td class="num">' + fmtMoney(Math.max(0, (Number(invoice.total) || 0) - (Number(invoice.paidAmount) || 0))) + '</td></tr></tbody></table><p class="card-sub" style="margin-top:16px;">Statut : ' + esc(invoice.status || 'Émise') + ' · Merci pour votre confiance.</p></div>';
+    document.getElementById('comInvoiceModal').classList.add('open');
+  }
+
   function renderDashboard() {
     const { usdToBif, usdToCdf, cdfToBif } = getRates();
     document.getElementById('fxDateLabel').textContent = 'Référence : ' + state.rates.date + ' (modifiable hors ligne)';
@@ -2859,6 +3692,10 @@
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
         <div><strong>Marché</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.marche.length} produits suivis</div></div>
         <button type="button" class="btn btn-soft btn-sm" data-goto="marche">Ouvrir</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
+        <div><strong>Module commercial</strong><div style="font-size:0.78rem;color:var(--text-soft);">${commercialCollection('products').length} article(s) · ${commercialCollection('sales').length} vente(s)</div></div>
+        <button type="button" class="btn btn-soft btn-sm" data-goto="commercial">Ouvrir</button>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:10px;">
         <div><strong>Groupes &amp; Projets</strong><div style="font-size:0.78rem;color:var(--text-soft);">${state.groups.length} groupe(s), ${grp ? grp.projects.length : 0} projet(s)</div></div>
@@ -3293,6 +4130,7 @@
     renderGroupe();
     renderBusinessPlan();
     renderCaisse();
+    renderCommercial();
   }
 
   /* ==================== EVENT BINDING ==================== */
@@ -3662,7 +4500,9 @@
         product: { view: 'marche', field: 'mName' },
         member: { view: 'groupe', subtab: 'membres', field: 'memName' },
         project: { view: 'groupe', subtab: 'projets', field: 'projName' },
-        cash: { view: 'caisse', subtab: 'journal', field: 'cNum' }
+        cash: { view: 'caisse', subtab: 'journal', field: 'cNum' },
+        'commercial-sale': { view: 'commercial', subtab: 'sales', field: 'comSaleClient' },
+        'commercial-product': { view: 'commercial', subtab: 'catalogue', field: 'comProductName' }
       }[action];
       if (!config) return;
       if ((action === 'member' || action === 'project') && !getActiveGroup()) {
@@ -4059,6 +4899,497 @@
     saveState(); renderAll();
   });
 
+  document.getElementById('comCategoryCancelBtn').addEventListener('click', commercialResetCategoryForm);
+  document.getElementById('comCategoryForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = commercialField('comCategoryName').trim();
+    if (!name) return;
+    const editId = commercialField('comCategoryEditId');
+    const previous = editId ? commercialFind('categories', editId) : null;
+    const record = { id: editId || uid('cc'), name, description: commercialField('comCategoryDescription').trim() };
+    if (previous) {
+      const index = state.commercial.categories.findIndex(row => row.id === previous.id);
+      if (index >= 0) state.commercial.categories[index] = record;
+    } else state.commercial.categories.push(record);
+    commercialResetCategoryForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Catégorie mise à jour' : 'Catégorie ajoutée', 'success');
+  });
+
+  document.getElementById('comProductCancelBtn').addEventListener('click', commercialResetProductForm);
+  document.getElementById('comProductForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = commercialField('comProductEditId');
+    const previous = editId ? commercialFind('products', editId) : null;
+    const record = {
+      id: editId || uid('cp'),
+      name: commercialField('comProductName').trim(),
+      kind: commercialField('comProductKind') || 'Produit',
+      categoryId: commercialField('comProductCategory'),
+      unit: commercialField('comProductUnit').trim(),
+      supplierId: commercialField('comProductSupplier'),
+      purchasePrice: Math.max(0, commercialNumberField('comProductPurchasePrice')),
+      salePrice: Math.max(0, commercialNumberField('comProductSalePrice')),
+      active: commercialChecked('comProductActive'),
+      createdAt: previous && previous.createdAt ? previous.createdAt : new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    if (!record.name) return;
+    if (previous) {
+      const index = state.commercial.products.findIndex(row => row.id === previous.id);
+      if (index >= 0) state.commercial.products[index] = record;
+    } else {
+      state.commercial.products.unshift(record);
+    }
+    if (!previous || Number(previous.purchasePrice) !== record.purchasePrice || Number(previous.salePrice) !== record.salePrice) {
+      state.commercial.priceHistory.unshift({
+        id: uid('cph'), productId: record.id, date: todayInputValue(),
+        purchasePrice: record.purchasePrice, salePrice: record.salePrice,
+        reason: previous ? 'Modification des prix' : 'Création au catalogue'
+      });
+    }
+    commercialResetProductForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Produit mis à jour' : 'Produit ajouté au catalogue', 'success');
+  });
+
+  document.getElementById('comPartyCancelBtn').addEventListener('click', commercialResetPartyForm);
+  document.getElementById('comPartyForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = commercialField('comPartyName').trim();
+    if (!name) return;
+    const editId = commercialField('comPartyEditId');
+    const originalType = commercialField('comPartyEditType');
+    const targetType = commercialField('comPartyType') || 'client';
+    const originalKey = originalType === 'supplier' ? 'suppliers' : 'clients';
+    const targetKey = targetType === 'supplier' ? 'suppliers' : 'clients';
+    const record = {
+      id: editId || uid(targetType === 'supplier' ? 'su' : 'cl'),
+      name,
+      phone: commercialField('comPartyPhone').trim(),
+      email: commercialField('comPartyEmail').trim(),
+      address: commercialField('comPartyAddress').trim(),
+      notes: commercialField('comPartyNotes').trim()
+    };
+    if (editId) {
+      const index = state[originalKey].findIndex(row => row.id === editId);
+      if (index >= 0) {
+        if (originalKey === targetKey) state[originalKey][index] = { ...state[originalKey][index], ...record };
+        else {
+          state[originalKey].splice(index, 1);
+          state[targetKey].push({ ...record, id: editId });
+        }
+      } else state[targetKey].push(record);
+    } else state[targetKey].push(record);
+    commercialResetPartyForm();
+    saveState(); renderAll();
+    showToast('Tiers enregistré', 'success');
+  });
+
+  document.getElementById('comPromotionCancelBtn').addEventListener('click', commercialResetPromotionForm);
+  document.getElementById('comPromotionForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = commercialField('comPromotionName').trim();
+    const type = commercialField('comPromotionType') || 'percentage';
+    const value = Math.max(0, commercialNumberField('comPromotionValue'));
+    const startDate = commercialField('comPromotionStart');
+    const endDate = commercialField('comPromotionEnd');
+    if (!name) return;
+    if (type === 'percentage' && value > 100) { showToast('Un pourcentage de remise ne peut pas dépasser 100 %.', 'warning'); return; }
+    if (startDate && endDate && endDate < startDate) { showToast('La date de fin doit être postérieure à la date de début.', 'warning'); return; }
+    const editId = commercialField('comPromotionEditId');
+    const previous = editId ? commercialFind('promotions', editId) : null;
+    const record = {
+      id: editId || uid('cpr'), name, productId: commercialField('comPromotionProduct'), type, value,
+      startDate, endDate, active: commercialChecked('comPromotionActive')
+    };
+    if (previous) {
+      const index = state.commercial.promotions.findIndex(row => row.id === previous.id);
+      if (index >= 0) state.commercial.promotions[index] = record;
+    } else state.commercial.promotions.push(record);
+    commercialResetPromotionForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Promotion mise à jour' : 'Promotion enregistrée', 'success');
+  });
+
+  document.getElementById('comOrderCancelBtn').addEventListener('click', commercialResetOrderForm);
+  document.getElementById('comOrderForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = commercialField('comOrderEditId');
+    const previous = editId ? commercialFind('orders', editId) : null;
+    if (previous && commercialCollection('sales').some(sale => sale.orderId === previous.id)) {
+      showToast('Cette commande est déjà convertie en vente et ne peut plus être modifié.', 'warning');
+      return;
+    }
+    const input = {
+      quantity: commercialNumberField('comOrderQuantity'),
+      unitPrice: commercialNumberField('comOrderUnitPrice'),
+      purchasePrice: commercialNumberField('comOrderPurchasePrice'),
+      discountType: commercialField('comOrderDiscountType') || 'none',
+      discountValue: commercialNumberField('comOrderDiscountValue')
+    };
+    const record = {
+      id: editId || uid('co'),
+      number: commercialField('comOrderNumber').trim(),
+      date: commercialField('comOrderDate'),
+      clientId: commercialField('comOrderClient'),
+      productId: commercialField('comOrderProduct'),
+      ...input,
+      ...commercialTotals(input),
+      status: commercialField('comOrderStatus') || 'Brouillon',
+      deliveryDate: commercialField('comOrderDeliveryDate'),
+      notes: commercialField('comOrderNotes').trim(),
+      clientName: commercialPartyLabel('client', commercialField('comOrderClient')),
+      productName: commercialProductLabel(commercialField('comOrderProduct'))
+    };
+    if (!record.number || !record.date || !record.clientId || !record.productId) { showToast('Complétez les champs obligatoires de la commande.', 'warning'); return; }
+    const orderProduct = commercialFind('products', record.productId);
+    if (!orderProduct || orderProduct.active === false) { showToast('Choisissez un produit ou service actif pour la commande.', 'warning'); return; }
+    if (previous) {
+      const index = state.commercial.orders.findIndex(row => row.id === previous.id);
+      if (index >= 0) state.commercial.orders[index] = record;
+    } else state.commercial.orders.unshift(record);
+    commercialResetOrderForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Commande mise à jour' : 'Commande créée', 'success');
+  });
+
+  document.getElementById('comSaleCancelBtn').addEventListener('click', commercialResetSaleForm);
+  document.getElementById('comSaleForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const draft = commercialSaleDraft();
+    const product = commercialFind('products', draft.productId);
+    if (!product || product.active === false) { showToast('Choisissez un produit ou service actif.', 'warning'); return; }
+    if (!draft.number || !draft.date || !draft.clientId) { showToast('Complétez le numéro, la date et le client de la vente.', 'warning'); return; }
+    const promotion = commercialFind('promotions', commercialField('comSalePromotion'));
+    if (promotion) {
+      const error = commercialPromotionError(promotion, draft.productId, draft.date);
+      if (error) { showToast(error, 'warning'); return; }
+    }
+    if (draft.discountType === 'percentage' && draft.discountValue > 100) { showToast('La remise en pourcentage ne peut pas dépasser 100 %.', 'warning'); return; }
+    if (draft.amountPaid > draft.total) { showToast('Le montant encaissé ne peut pas dépasser le total de la vente.', 'warning'); return; }
+    if (draft.paymentStatus === 'Partielle' && (draft.amountPaid <= 0 || draft.amountPaid >= draft.total)) { showToast('Pour un paiement partiel, saisissez un montant supérieur à zéro et inférieur au total.', 'warning'); return; }
+    const amountPaid = draft.paymentStatus === 'Payée' ? draft.total : draft.paymentStatus === 'Impayée' ? 0 : draft.amountPaid;
+    const { createInvoice, createCash, ...saleData } = draft;
+    const sale = {
+      id: uid('cs'), ...saleData, amountPaid,
+      productName: product.name,
+      clientName: commercialPartyLabel('client', draft.clientId),
+      invoiceId: '', cashId: '', createdAt: new Date().toISOString()
+    };
+    state.commercial.sales.unshift(sale);
+    if (createInvoice) createCommercialInvoice(sale);
+    if (createCash) syncCommercialCash(sale);
+    if (sale.orderId) {
+      const order = commercialFind('orders', sale.orderId);
+      if (order) order.status = 'Terminée';
+    }
+    commercialResetSaleForm();
+    saveState(); renderAll();
+    showToast('Vente enregistrée' + (sale.invoiceId ? ' et facture générée' : ''), 'success');
+  });
+
+  document.getElementById('comDeliveryForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const record = {
+      id: uid('cl'), number: commercialField('comDeliveryNumber').trim(), date: commercialField('comDeliveryDate'),
+      orderId: commercialField('comDeliveryOrder'), saleId: commercialField('comDeliverySale'),
+      orderNumber: commercialFind('orders', commercialField('comDeliveryOrder'))?.number || '',
+      saleNumber: commercialFind('sales', commercialField('comDeliverySale'))?.number || '',
+      status: commercialField('comDeliveryStatus') || 'Prévue',
+      address: commercialField('comDeliveryAddress').trim(), notes: commercialField('comDeliveryNotes').trim()
+    };
+    if (!record.number || !record.date) return;
+    state.commercial.deliveries.unshift(record);
+    commercialResetDeliveryForm();
+    saveState(); renderAll();
+    showToast('Livraison planifiée', 'success');
+  });
+
+  ['comSaleQuantity', 'comSaleUnitPrice', 'comSalePurchasePrice', 'comSaleDiscountValue', 'comSaleAmountPaid'].forEach(id => {
+    document.getElementById(id).addEventListener('input', commercialUpdateSalePreview);
+  });
+  document.getElementById('comSaleDiscountType').addEventListener('change', commercialUpdateSalePreview);
+  document.getElementById('comSaleProduct').addEventListener('change', commercialFillSaleProduct);
+  document.getElementById('comSalePromotion').addEventListener('change', commercialApplyPromotion);
+  document.getElementById('comSalePaymentStatus').addEventListener('change', () => {
+    const status = commercialField('comSalePaymentStatus');
+    if (status === 'Payée') commercialSetField('comSaleAmountPaid', commercialSaleDraft().total);
+    if (status === 'Impayée') commercialSetField('comSaleAmountPaid', 0);
+    commercialUpdateSalePreview();
+  });
+  ['comOrderQuantity', 'comOrderUnitPrice', 'comOrderPurchasePrice', 'comOrderDiscountValue'].forEach(id => {
+    document.getElementById(id).addEventListener('input', commercialUpdateOrderPreview);
+  });
+  document.getElementById('comOrderDiscountType').addEventListener('change', commercialUpdateOrderPreview);
+  document.getElementById('comOrderProduct').addEventListener('change', commercialFillOrderProduct);
+
+  function startCommercialSaleFromOrder(id) {
+    const order = commercialFind('orders', id);
+    if (!order) return;
+    switchView('commercial', 'sales');
+    commercialSetField('comSaleNumber', commercialNextNumber('VTE', 'sales'));
+    commercialSetField('comSaleDate', todayInputValue());
+    commercialSetField('comSaleClient', order.clientId);
+    commercialSetField('comSaleProduct', order.productId);
+    commercialSetField('comSaleOrder', order.id);
+    commercialSetField('comSaleQuantity', order.quantity);
+    commercialSetField('comSaleUnitPrice', order.unitPrice);
+    commercialSetField('comSalePurchasePrice', order.purchasePrice);
+    commercialSetField('comSaleDiscountType', order.discountType || 'none');
+    commercialSetField('comSaleDiscountValue', order.discountValue || 0);
+    commercialSetField('comSalePaymentStatus', 'Impayée');
+    commercialSetField('comSaleAmountPaid', 0);
+    commercialSetField('comSaleNotes', 'Commande ' + order.number);
+    const invoice = document.getElementById('comSaleCreateInvoice');
+    if (invoice) invoice.checked = true;
+    const cash = document.getElementById('comSaleCreateCash');
+    if (cash) cash.checked = false;
+    commercialUpdateSalePreview();
+  }
+
+  document.addEventListener('click', event => {
+    const tab = event.target.closest('[data-commercial-tab]');
+    if (tab) { activateSubtab('commercial', tab.getAttribute('data-commercial-tab')); return; }
+
+    const editProduct = event.target.closest('[data-edit-com-product]');
+    if (editProduct) {
+      const product = commercialFind('products', editProduct.getAttribute('data-edit-com-product'));
+      if (!product) return;
+      commercialSetField('comProductEditId', product.id);
+      commercialSetField('comProductName', product.name);
+      commercialSetField('comProductKind', product.kind || 'Produit');
+      commercialSetField('comProductCategory', product.categoryId || '');
+      commercialSetField('comProductUnit', product.unit || 'pièce');
+      commercialSetField('comProductSupplier', product.supplierId || '');
+      commercialSetField('comProductPurchasePrice', product.purchasePrice || 0);
+      commercialSetField('comProductSalePrice', product.salePrice || 0);
+      const active = document.getElementById('comProductActive');
+      if (active) active.checked = product.active !== false;
+      commercialSetField('comProductFormTitle', 'Modifier le produit ou service');
+      commercialSetField('comProductSubmitBtn', 'Mettre à jour');
+      const cancel = document.getElementById('comProductCancelBtn');
+      if (cancel) cancel.style.display = 'inline-flex';
+      return;
+    }
+    const deleteProduct = event.target.closest('[data-delete-com-product]');
+    if (deleteProduct) {
+      const id = deleteProduct.getAttribute('data-delete-com-product');
+      if (commercialCollection('sales').some(sale => sale.productId === id) || commercialCollection('orders').some(order => order.productId === id)) {
+        showToast('Ce produit est utilisé par une vente ou une commande. Désactivez-le plutôt que de le supprimer.', 'warning');
+        return;
+      }
+      askConfirm('Supprimer ce produit du catalogue ?', 'Son historique de prix sera également retiré.', () => {
+        state.commercial.products = state.commercial.products.filter(row => row.id !== id);
+        state.commercial.priceHistory = state.commercial.priceHistory.filter(row => row.productId !== id);
+        saveState(); renderAll(); showToast('Produit supprimé', 'danger');
+      });
+      return;
+    }
+    const editCategory = event.target.closest('[data-edit-com-category]');
+    if (editCategory) {
+      const category = commercialFind('categories', editCategory.getAttribute('data-edit-com-category'));
+      if (!category) return;
+      commercialSetField('comCategoryEditId', category.id);
+      commercialSetField('comCategoryName', category.name);
+      commercialSetField('comCategoryDescription', category.description || '');
+      commercialSetField('comCategoryFormTitle', 'Modifier la catégorie');
+      commercialSetField('comCategorySubmitBtn', 'Mettre à jour');
+      const cancel = document.getElementById('comCategoryCancelBtn');
+      if (cancel) cancel.style.display = 'inline-flex';
+      return;
+    }
+    const deleteCategory = event.target.closest('[data-delete-com-category]');
+    if (deleteCategory) {
+      const id = deleteCategory.getAttribute('data-delete-com-category');
+      if (commercialCollection('products').some(product => product.categoryId === id)) { showToast('Cette catégorie contient des produits.', 'warning'); return; }
+      askConfirm('Supprimer cette catégorie ?', 'Cette action est définitive.', () => {
+        state.commercial.categories = state.commercial.categories.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Catégorie supprimée', 'danger');
+      });
+      return;
+    }
+
+    const editParty = event.target.closest('[data-edit-com-party]');
+    if (editParty) {
+      const type = editParty.getAttribute('data-edit-com-party');
+      const key = type === 'supplier' ? 'suppliers' : 'clients';
+      const party = (state[key] || []).find(row => row.id === editParty.getAttribute('data-id'));
+      if (!party) return;
+      commercialSetField('comPartyEditId', party.id);
+      commercialSetField('comPartyEditType', type);
+      commercialSetField('comPartyType', type);
+      commercialSetField('comPartyName', party.name);
+      commercialSetField('comPartyPhone', party.phone || '');
+      commercialSetField('comPartyEmail', party.email || '');
+      commercialSetField('comPartyAddress', party.address || '');
+      commercialSetField('comPartyNotes', party.notes || '');
+      commercialSetField('comPartyFormTitle', 'Modifier le tiers');
+      commercialSetField('comPartySubmitBtn', 'Mettre à jour');
+      const cancel = document.getElementById('comPartyCancelBtn');
+      if (cancel) cancel.style.display = 'inline-flex';
+      return;
+    }
+    const deleteParty = event.target.closest('[data-delete-com-party]');
+    if (deleteParty) {
+      const type = deleteParty.getAttribute('data-delete-com-party');
+      const key = type === 'supplier' ? 'suppliers' : 'clients';
+      const id = deleteParty.getAttribute('data-id');
+      askConfirm('Supprimer ce tiers ?', 'Les ventes déjà enregistrées conservent leur nom historique.', () => {
+        state[key] = state[key].filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Tiers supprimé', 'danger');
+      });
+      return;
+    }
+    const editPromotion = event.target.closest('[data-edit-com-promotion]');
+    if (editPromotion) {
+      const promotion = commercialFind('promotions', editPromotion.getAttribute('data-edit-com-promotion'));
+      if (!promotion) return;
+      commercialSetField('comPromotionEditId', promotion.id);
+      commercialSetField('comPromotionName', promotion.name);
+      commercialSetField('comPromotionProduct', promotion.productId || '');
+      commercialSetField('comPromotionType', promotion.type || 'percentage');
+      commercialSetField('comPromotionValue', promotion.value || 0);
+      commercialSetField('comPromotionStart', promotion.startDate || '');
+      commercialSetField('comPromotionEnd', promotion.endDate || '');
+      const active = document.getElementById('comPromotionActive');
+      if (active) active.checked = promotion.active !== false;
+      commercialSetField('comPromotionFormTitle', 'Modifier la promotion');
+      commercialSetField('comPromotionSubmitBtn', 'Mettre à jour');
+      const cancel = document.getElementById('comPromotionCancelBtn');
+      if (cancel) cancel.style.display = 'inline-flex';
+      return;
+    }
+    const deletePromotion = event.target.closest('[data-delete-com-promotion]');
+    if (deletePromotion) {
+      const id = deletePromotion.getAttribute('data-delete-com-promotion');
+      if (commercialCollection('sales').some(sale => sale.promotionId === id)) { showToast('Cette promotion est utilisée par une vente.', 'warning'); return; }
+      askConfirm('Supprimer cette promotion ?', 'Cette action est définitive.', () => {
+        state.commercial.promotions = state.commercial.promotions.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Promotion supprimée', 'danger');
+      });
+      return;
+    }
+
+    const editOrder = event.target.closest('[data-edit-com-order]');
+    if (editOrder) {
+      const order = commercialFind('orders', editOrder.getAttribute('data-edit-com-order'));
+      if (!order) return;
+      commercialSetField('comOrderEditId', order.id);
+      commercialSetField('comOrderNumber', order.number);
+      commercialSetField('comOrderDate', order.date);
+      commercialSetField('comOrderClient', order.clientId);
+      commercialSetField('comOrderProduct', order.productId);
+      commercialSetField('comOrderQuantity', order.quantity);
+      commercialSetField('comOrderUnitPrice', order.unitPrice);
+      commercialSetField('comOrderPurchasePrice', order.purchasePrice);
+      commercialSetField('comOrderDiscountType', order.discountType || 'none');
+      commercialSetField('comOrderDiscountValue', order.discountValue || 0);
+      commercialSetField('comOrderStatus', order.status || 'Brouillon');
+      commercialSetField('comOrderDeliveryDate', order.deliveryDate || '');
+      commercialSetField('comOrderNotes', order.notes || '');
+      commercialSetField('comOrderSubmitBtn', 'Mettre à jour');
+      const cancel = document.getElementById('comOrderCancelBtn');
+      if (cancel) cancel.style.display = 'inline-flex';
+      commercialUpdateOrderPreview();
+      return;
+    }
+    const convertOrder = event.target.closest('[data-convert-com-order]');
+    if (convertOrder) { startCommercialSaleFromOrder(convertOrder.getAttribute('data-convert-com-order')); return; }
+    const deleteOrder = event.target.closest('[data-delete-com-order]');
+    if (deleteOrder) {
+      const id = deleteOrder.getAttribute('data-delete-com-order');
+      if (commercialCollection('sales').some(sale => sale.orderId === id)) { showToast('Cette commande est liée à une vente.', 'warning'); return; }
+      askConfirm('Supprimer cette commande ?', 'Les livraisons liées conserveront leur historique.', () => {
+        state.commercial.orders = state.commercial.orders.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Commande supprimée', 'danger');
+      });
+      return;
+    }
+
+    const deleteDelivery = event.target.closest('[data-delete-com-delivery]');
+    if (deleteDelivery) {
+      const id = deleteDelivery.getAttribute('data-delete-com-delivery');
+      askConfirm('Supprimer cette livraison ?', 'Cette action est définitive.', () => {
+        state.commercial.deliveries = state.commercial.deliveries.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Livraison supprimée', 'danger');
+      });
+      return;
+    }
+    const completeDelivery = event.target.closest('[data-complete-com-delivery]');
+    if (completeDelivery) {
+      const delivery = commercialFind('deliveries', completeDelivery.getAttribute('data-complete-com-delivery'));
+      if (!delivery) return;
+      delivery.status = 'Livrée';
+      const order = commercialFind('orders', delivery.orderId);
+      if (order && order.status !== 'Terminée') order.status = 'Livrée';
+      saveState(); renderAll(); showToast('Livraison marquée comme livrée', 'success');
+      return;
+    }
+
+    const generateInvoice = event.target.closest('[data-generate-com-invoice]');
+    if (generateInvoice) {
+      const sale = commercialFind('sales', generateInvoice.getAttribute('data-generate-com-invoice'));
+      if (!sale) return;
+      const invoice = createCommercialInvoice(sale);
+      saveState(); renderAll(); openCommercialInvoice(invoice.id);
+      showToast('Facture générée', 'success');
+      return;
+    }
+    const viewInvoice = event.target.closest('[data-view-com-invoice]');
+    if (viewInvoice) { openCommercialInvoice(viewInvoice.getAttribute('data-view-com-invoice')); return; }
+    const toggleInvoice = event.target.closest('[data-toggle-com-invoice]');
+    if (toggleInvoice) {
+      const invoice = commercialFind('invoices', toggleInvoice.getAttribute('data-toggle-com-invoice'));
+      if (!invoice) return;
+      const wasPaid = invoice.status === 'Payée';
+      invoice.status = wasPaid ? 'Émise' : 'Payée';
+      invoice.paidAmount = wasPaid ? 0 : Number(invoice.total) || 0;
+      const sale = commercialFind('sales', invoice.saleId);
+      if (sale) {
+        sale.amountPaid = invoice.paidAmount;
+        sale.paymentStatus = invoice.paidAmount >= sale.total ? 'Payée' : invoice.paidAmount > 0 ? 'Partielle' : 'Impayée';
+        syncCommercialCash(sale);
+      }
+      saveState(); renderAll(); showToast('Statut de la facture mis à jour', 'success');
+      return;
+    }
+    const deleteSale = event.target.closest('[data-delete-com-sale]');
+    if (deleteSale) {
+      const sale = commercialFind('sales', deleteSale.getAttribute('data-delete-com-sale'));
+      if (!sale) return;
+      askConfirm('Supprimer cette vente ?', 'Sa facture et son encaissement de caisse lié seront aussi supprimés.', () => {
+        state.commercial.sales = state.commercial.sales.filter(row => row.id !== sale.id);
+        state.commercial.invoices = state.commercial.invoices.filter(row => row.saleId !== sale.id);
+        state.caisse = state.caisse.filter(row => row.commercialSaleId !== sale.id && row.id !== sale.cashId);
+        const order = commercialFind('orders', sale.orderId);
+        if (order && order.status === 'Terminée') order.status = 'Confirmée';
+        saveState(); renderAll(); showToast('Vente supprimée', 'danger');
+      });
+    }
+  });
+
+  document.getElementById('btnExportCommercialCsv').addEventListener('click', () => {
+    const lines = [['Date', 'N°', 'Client', 'Produit', 'Quantité', 'Prix unitaire', 'Sous-total', 'Remise', 'Total', 'Coût', 'Marge', 'Taux marge %', 'Paiement'].map(csvCell).join(';')];
+    commercialCollection('sales').forEach(sale => lines.push([
+      sale.date, sale.number, sale.clientName || commercialPartyLabel('client', sale.clientId),
+      sale.productName || commercialProductLabel(sale.productId), sale.quantity, sale.unitPrice,
+      sale.subtotal, sale.discountAmount, sale.total, sale.cost, sale.margin, sale.marginRate, sale.paymentStatus
+    ].map(csvCell).join(';')));
+    downloadText('ventes_commerciales.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('CSV des ventes exporté', 'success');
+  });
+
+  ['btnCloseComInvoice', 'btnDoneComInvoice'].forEach(id => {
+    document.getElementById(id).addEventListener('click', () => document.getElementById('comInvoiceModal').classList.remove('open'));
+  });
+  document.getElementById('btnPrintComInvoice').addEventListener('click', () => {
+    document.body.classList.add('printing-commercial-invoice');
+    window.print();
+    setTimeout(() => document.body.classList.remove('printing-commercial-invoice'), 0);
+  });
+  window.addEventListener('afterprint', () => document.body.classList.remove('printing-commercial-invoice'));
+
   // Export / Import / Print / Reset
   document.getElementById('btnExportJson').addEventListener('click', () => {
     downloadText('business_sauvegarde.json', JSON.stringify(state, null, 2), 'application/json');
@@ -4185,6 +5516,13 @@
   const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
+  commercialResetCategoryForm();
+  commercialResetProductForm();
+  commercialResetPartyForm();
+  commercialResetPromotionForm();
+  commercialResetSaleForm();
+  commercialResetOrderForm();
+  commercialResetDeliveryForm();
   switchView('dashboard');
 })();
 </script>
