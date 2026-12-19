@@ -936,7 +936,8 @@
   }
   @media (max-width: 820px) {
     .sidebar { display: none; }
-    .mobile-nav { display: flex; }
+    .mobile-nav { display: flex; justify-content: flex-start; overflow-x: auto; }
+    .mobile-nav button { flex: 0 0 68px; padding: 6px 4px; }
     .content { padding: 14px 12px 92px; }
     .topbar { padding: 12px 14px; }
     .grid-2, .grid-3, .fx-rate-grid { grid-template-columns: 1fr; }
@@ -1004,6 +1005,10 @@
       <button type="button" class="nav-btn" data-view="plan">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
         Business Plan et budgets
+      </button>
+      <button type="button" class="nav-btn" data-view="resources">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Ressources et charges
       </button>
       <button type="button" class="nav-btn" data-view="caisse">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
@@ -1984,6 +1989,138 @@
         </div>
       </section>
 
+      <section class="view" id="view-resources">
+        <div class="subtabs">
+          <button type="button" class="subtab-btn active" data-resources-tab="employees">Employés et départements</button>
+          <button type="button" class="subtab-btn" data-resources-tab="remuneration">Rémunérations et primes</button>
+          <button type="button" class="subtab-btn" data-resources-tab="expenses">Charges et déplacements</button>
+          <button type="button" class="subtab-btn" data-resources-tab="equipment">Équipements</button>
+          <button type="button" class="subtab-btn" data-resources-tab="reports">Rapports par centre de coût</button>
+        </div>
+
+        <div class="subpanel active" id="rtab-employees">
+          <div class="grid-4 mb-16" id="resourceStats"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title" id="resEmployeeFormTitle">Ajouter un employé ou collaborateur</h2><p class="card-sub">Fonction, responsabilités et centre de coût par défaut</p></div></div>
+              <form id="resourceEmployeeForm" class="form-grid">
+                <input type="hidden" id="resEmployeeEditId">
+                <div class="form-group"><label for="resEmployeeName">Nom complet *</label><input id="resEmployeeName" required></div>
+                <div class="form-group"><label for="resEmployeeRole">Fonction *</label><input id="resEmployeeRole" required placeholder="Ex : Comptable"></div>
+                <div class="form-group full"><label for="resEmployeeResponsibilities">Responsabilités</label><textarea id="resEmployeeResponsibilities"></textarea></div>
+                <div class="form-group"><label for="resEmployeeCostCenter">Centre de coût par défaut</label><select id="resEmployeeCostCenter" data-resource-options="costCenters" data-placeholder="Aucun centre par défaut"></select></div>
+                <div class="form-group"><label for="resEmployeeHireDate">Date d’embauche</label><input type="date" id="resEmployeeHireDate"></div>
+                <div class="form-group"><label for="resEmployeeContract">Type de contrat</label><select id="resEmployeeContract"><option>CDI</option><option>CDD</option><option>Stage</option><option>Indépendant</option><option>Autre</option></select></div>
+                <div class="form-group"><label for="resEmployeeSalary">Rémunération de base</label><input type="number" id="resEmployeeSalary" min="0" step="any" value="0"></div>
+                <div class="form-group"><label for="resEmployeePhone">Téléphone</label><input id="resEmployeePhone"></div>
+                <div class="form-group"><label for="resEmployeeEmail">E-mail</label><input type="email" id="resEmployeeEmail"></div>
+                <div class="form-group"><label for="resEmployeeStatus">Statut</label><select id="resEmployeeStatus"><option value="active">Actif</option><option value="inactive">Inactif</option></select></div>
+                <div class="form-group full" style="flex-direction:row;gap:8px;"><button type="submit" class="btn btn-primary" id="resEmployeeSubmitBtn">Ajouter</button><button type="button" class="btn btn-secondary" id="resEmployeeCancelBtn" style="display:none;">Annuler</button></div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Départements / centres de coûts</h2><p class="card-sub">Les projets existants sont aussi des centres de coûts</p></div></div>
+              <form id="resourceDepartmentForm" class="form-grid">
+                <div class="form-group"><label for="resDepartmentName">Nom du département *</label><input id="resDepartmentName" required></div>
+                <div class="form-group"><label for="resDepartmentGroup">Groupe associé</label><select id="resDepartmentGroup" data-options="groups" data-placeholder="Aucun groupe"></select></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Ajouter le département</button></div>
+              </form>
+              <div class="table-wrap mt-16"><table><thead><tr><th>Département</th><th>Groupe</th><th class="num no-print">Actions</th></tr></thead><tbody id="resDepartmentBody"></tbody></table></div>
+            </div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Annuaire des employés et collaborateurs</h2><p class="card-sub">Les suppressions sont bloquées si des charges ou affectations existent</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Collaborateur</th><th>Fonction / responsabilités</th><th>Centre de coût</th><th>Contrat</th><th class="num">Base</th><th>Statut</th><th class="num no-print">Actions</th></tr></thead><tbody id="resEmployeeBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="rtab-remuneration">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title" id="resRemFormTitle">Enregistrer une rémunération, prime ou commission</h2><p class="card-sub">Période d’imputation et centre de coût obligatoires</p></div></div>
+            <form id="resourceRemunerationForm" class="form-grid">
+              <input type="hidden" id="resRemEditId">
+              <div class="form-group"><label for="resRemEmployee">Employé *</label><select id="resRemEmployee" data-resource-options="employees" data-placeholder="Choisir un collaborateur" required></select></div>
+              <div class="form-group"><label for="resRemPeriod">Période d’imputation *</label><input type="month" id="resRemPeriod" required></div>
+              <div class="form-group"><label for="resRemDate">Date de la pièce *</label><input type="date" id="resRemDate" required></div>
+              <div class="form-group"><label for="resRemType">Type *</label><select id="resRemType"><option value="salary">Rémunération</option><option value="bonus">Prime</option><option value="commission">Commission</option></select></div>
+              <div class="form-group"><label for="resRemAmount">Montant *</label><input type="number" id="resRemAmount" min="0" step="any" required></div>
+              <div class="form-group"><label for="resRemCostCenter">Centre de coût *</label><select id="resRemCostCenter" data-resource-options="costCenters" data-placeholder="Département ou projet *" required></select></div>
+              <div class="form-group"><label for="resRemReference">Référence / bulletin</label><input id="resRemReference"></div>
+              <div class="form-group"><label for="resRemStatus">Paiement</label><select id="resRemStatus"><option value="En attente">En attente</option><option value="Payé">Payé</option></select></div>
+              <div class="form-group"><label for="resRemPaymentDate">Date de paiement</label><input type="date" id="resRemPaymentDate"></div>
+              <div class="form-group"><label for="resRemAccount">Compte de paiement</label><select id="resRemAccount" data-options="treasuryAccounts" data-placeholder="Premier compte actif par défaut"></select></div>
+              <div class="form-group full"><label for="resRemNotes">Notes</label><input id="resRemNotes"></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;"><button type="submit" class="btn btn-primary" id="resRemSubmitBtn">Enregistrer</button><button type="button" class="btn btn-secondary" id="resRemCancelBtn" style="display:none;">Annuler</button></div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Journal des rémunérations et primes</h2><p class="card-sub">Les paiements créés alimentent la trésorerie et le compte 62</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Période / collaborateur</th><th>Type</th><th>Centre de coût</th><th class="num">Montant</th><th>Paiement</th><th class="num no-print">Actions</th></tr></thead><tbody id="resRemBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="rtab-expenses">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title" id="resExpFormTitle">Enregistrer une charge</h2><p class="card-sub">Admin, fonctionnement, déplacement, équipement ou autre</p></div></div>
+            <form id="resourceExpenseForm" class="form-grid">
+              <input type="hidden" id="resExpEditId">
+              <div class="form-group"><label for="resExpDate">Date de la pièce *</label><input type="date" id="resExpDate" required></div>
+              <div class="form-group"><label for="resExpPeriod">Période d’imputation *</label><input type="month" id="resExpPeriod" required></div>
+              <div class="form-group"><label for="resExpCategory">Nature *</label><select id="resExpCategory"><option value="admin">Charge administrative</option><option value="operating">Charge de fonctionnement</option><option value="travel">Frais de déplacement</option><option value="equipment">Équipement</option><option value="other">Autre</option></select></div>
+              <div class="form-group"><label for="resExpDescription">Description *</label><input id="resExpDescription" required></div>
+              <div class="form-group"><label for="resExpSupplier">Fournisseur</label><select id="resExpSupplier" data-options="suppliers" data-placeholder="Fournisseur (optionnel)"></select></div>
+              <div class="form-group"><label for="resExpEmployee">Collaborateur</label><select id="resExpEmployee" data-resource-options="employees" data-placeholder="Collaborateur (optionnel)"></select></div>
+              <div class="form-group"><label for="resExpEquipment">Équipement lié</label><select id="resExpEquipment" data-resource-options="equipment" data-placeholder="Équipement (optionnel)"></select></div>
+              <div class="form-group"><label for="resExpAmount">Montant *</label><input type="number" id="resExpAmount" min="0" step="any" required></div>
+              <div class="form-group"><label for="resExpCostCenter">Centre de coût *</label><select id="resExpCostCenter" data-resource-options="costCenters" data-placeholder="Département ou projet *" required></select></div>
+              <div class="form-group"><label for="resExpReference">Référence / facture</label><input id="resExpReference"></div>
+              <div class="form-group"><label for="resExpStatus">Paiement</label><select id="resExpStatus"><option value="En attente">En attente</option><option value="Payé">Payé</option></select></div>
+              <div class="form-group"><label for="resExpPaymentDate">Date de paiement</label><input type="date" id="resExpPaymentDate"></div>
+              <div class="form-group"><label for="resExpAccount">Compte de paiement</label><select id="resExpAccount" data-options="treasuryAccounts" data-placeholder="Premier compte actif par défaut"></select></div>
+              <div class="form-group full"><label for="resExpNotes">Notes</label><input id="resExpNotes"></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;"><button type="submit" class="btn btn-primary" id="resExpSubmitBtn">Enregistrer</button><button type="button" class="btn btn-secondary" id="resExpCancelBtn" style="display:none;">Annuler</button></div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Journal des charges opérationnelles</h2><p class="card-sub">Imputation par période et centre de coût, avec statut de paiement</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Date / période</th><th>Description / nature</th><th>Centre de coût</th><th class="num">Montant</th><th>Paiement</th><th class="num no-print">Actions</th></tr></thead><tbody id="resExpBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="rtab-equipment">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title" id="resEqFormTitle">Ajouter un équipement</h2><p class="card-sub">Registre opérationnel distinct des investissements prévisionnels</p></div></div>
+            <form id="resourceEquipmentForm" class="form-grid">
+              <input type="hidden" id="resEqEditId">
+              <div class="form-group"><label for="resEqName">Désignation *</label><input id="resEqName" required></div>
+              <div class="form-group"><label for="resEqSerial">Numéro de série</label><input id="resEqSerial"></div>
+              <div class="form-group"><label for="resEqCategory">Catégorie</label><input id="resEqCategory" placeholder="Ex : Informatique"></div>
+              <div class="form-group"><label for="resEqPurchaseDate">Date d’acquisition</label><input type="date" id="resEqPurchaseDate"></div>
+              <div class="form-group"><label for="resEqCost">Coût d’acquisition</label><input type="number" id="resEqCost" min="0" step="any" value="0"></div>
+              <div class="form-group"><label for="resEqCostCenter">Centre de coût *</label><select id="resEqCostCenter" data-resource-options="costCenters" data-placeholder="Département ou projet *" required></select></div>
+              <div class="form-group"><label for="resEqEmployee">Affecté à</label><select id="resEqEmployee" data-resource-options="employees" data-placeholder="Collaborateur (optionnel)"></select></div>
+              <div class="form-group"><label for="resEqStatus">Statut</label><select id="resEqStatus"><option value="En service">En service</option><option value="En maintenance">En maintenance</option><option value="Hors service">Hors service</option></select></div>
+              <div class="form-group full"><label for="resEqNotes">Notes</label><input id="resEqNotes"></div>
+              <div class="form-group full" style="flex-direction:row;gap:8px;"><button type="submit" class="btn btn-primary" id="resEqSubmitBtn">Ajouter</button><button type="button" class="btn btn-secondary" id="resEqCancelBtn" style="display:none;">Annuler</button></div>
+            </form>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Registre des équipements</h2><p class="card-sub">Affectation, coût et centre de coût</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Équipement</th><th>Catégorie / série</th><th>Centre de coût</th><th>Affectation</th><th class="num">Coût</th><th>Statut</th><th class="num no-print">Actions</th></tr></thead><tbody id="resEqBody"></tbody></table></div>
+          </div>
+        </div>
+
+        <div class="subpanel" id="rtab-reports">
+          <div class="card">
+            <div class="card-header"><div><h2 class="card-title">Dépenses par période et centre de coût</h2><p class="card-sub">Rémunérations, primes, commissions et charges opérationnelles</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><input type="month" id="resourceReportPeriod" aria-label="Période du rapport"><select id="resourceReportCostCenter" data-resource-options="costCenters" data-placeholder="Tous les centres de coût" aria-label="Centre de coût du rapport"></select></div></div>
+          </div>
+          <div class="grid-4 mt-16" id="resourceReportStats"></div>
+          <div class="card mt-16">
+            <div class="table-wrap"><table><thead><tr><th>Période / centre de coût</th><th class="num">Salaires</th><th class="num">Primes</th><th class="num">Commissions</th><th class="num">Admin</th><th class="num">Fonctionnement</th><th class="num">Déplacements</th><th class="num">Équipements</th><th class="num">Total</th><th class="num">Payé / en attente</th></tr></thead><tbody id="resourceReportBody"></tbody></table></div>
+          </div>
+        </div>
+      </section>
+
       <!-- ==================== VIEW 5: REGISTRE DE CAISSE ==================== -->
       <section class="view" id="view-caisse">
         <div class="subtabs">
@@ -2546,6 +2683,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
     Budgets
   </button>
+  <button type="button" data-view="resources">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
+    Ressources
+  </button>
   <button type="button" data-view="caisse">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
     Trésorerie
@@ -2936,6 +3077,41 @@
     };
   }
 
+  function defaultResourcesState() {
+    return {
+      departments: [],
+      employees: [],
+      remunerations: [],
+      expenses: [],
+      equipment: []
+    };
+  }
+
+  function normalizeResourcesState(input) {
+    const source = isRecord(input) ? input : {};
+    const payment = (row, index, prefix, resourceType) => ({
+      ...row,
+      id: String(row.id || prefix + '_restored_' + index),
+      resourceType,
+      period: String(row.period || ''),
+      date: String(row.date || ''),
+      costCenterId: String(row.costCenterId || ''),
+      amount: Math.max(0, finiteNumber(row.amount, 0)),
+      paymentStatus: row.paymentStatus === 'Payé' ? 'Payé' : 'En attente',
+      paymentDate: String(row.paymentDate || ''),
+      treasuryAccountId: String(row.treasuryAccountId || ''),
+      cashId: String(row.cashId || ''),
+      entryId: String(row.entryId || '')
+    });
+    return {
+      departments: records(source.departments).map((row, index) => ({ ...row, id: String(row.id || 'dept_restored_' + index), name: String(row.name || 'Département'), groupId: String(row.groupId || ''), active: row.active !== false })),
+      employees: records(source.employees).map((row, index) => ({ ...row, id: String(row.id || 'emp_restored_' + index), name: String(row.name || 'Collaborateur'), defaultCostCenterId: String(row.defaultCostCenterId || ''), baseSalary: Math.max(0, finiteNumber(row.baseSalary, 0)), active: row.active !== false })),
+      remunerations: records(source.remunerations).map((row, index) => ({ ...payment(row, index, 'rem', 'remuneration'), employeeId: String(row.employeeId || ''), type: ['salary', 'bonus', 'commission'].includes(row.type) ? row.type : 'salary' })),
+      expenses: records(source.expenses).map((row, index) => ({ ...payment(row, index, 'exp', 'expense'), category: ['admin', 'operating', 'travel', 'equipment', 'other'].includes(row.category) ? row.category : 'other', description: String(row.description || ''), supplierId: String(row.supplierId || ''), employeeId: String(row.employeeId || ''), equipmentId: String(row.equipmentId || '') })),
+      equipment: records(source.equipment).map((row, index) => ({ ...row, id: String(row.id || 'req_restored_' + index), name: String(row.name || 'Équipement'), costCenterId: String(row.costCenterId || ''), employeeId: String(row.employeeId || ''), cost: Math.max(0, finiteNumber(row.cost, 0)) }))
+    };
+  }
+
   function defaultState() {
     return {
       displayCurrency: 'BIF',
@@ -2958,6 +3134,7 @@
       planning: defaultPlanningState(),
       accounting: defaultAccountingState(),
       inventory: defaultInventoryState(),
+      resources: defaultResourcesState(),
       caisse: [],
       stock: [],
       clients: [],
@@ -3010,6 +3187,7 @@
     const commercial = isRecord(input.commercial) ? input.commercial : {};
     const accounting = normalizeAccountingState(input.accounting);
     const inventory = normalizeInventoryState(input.inventory);
+    const resources = normalizeResourcesState(input.resources);
     const projections = isRecord(input.projections) ? input.projections : {};
     const productionAnnual = Array.isArray(projections.productionAnnual) ? projections.productionAnnual : [];
     const groups = records(input.groups).map(group => ({
@@ -3039,6 +3217,7 @@
       planning: normalizePlanningState(planning),
       accounting,
       inventory,
+      resources,
       caisse: records(input.caisse).map(row => ({ ...row, accountId: row.accountId || 'treasury_cash' })),
       stock: records(input.stock),
       clients: records(input.clients),
@@ -3290,6 +3469,7 @@
       label: String(data.label || '').trim(),
       reference: String(data.reference || '').trim(),
       projectId: String(data.projectId || ''),
+      costCenterId: String(data.costCenterId || ''),
       lines: records(data.lines).map(line => ({
         accountId: String(line.accountId || ''),
         debit: accountingRound(Math.max(0, Number(line.debit) || 0)),
@@ -3361,6 +3541,7 @@
       existing.label = row.nature || row.num || 'Mouvement de trésorerie';
       existing.reference = row.num || '';
       existing.projectId = row.projectId || '';
+      existing.costCenterId = row.costCenterId || '';
       existing.lines = lines;
       return existing;
     }
@@ -3369,6 +3550,7 @@
       label: row.nature || row.num || 'Mouvement de trésorerie',
       reference: row.num || '',
       projectId: row.projectId || '',
+      costCenterId: row.costCenterId || '',
       lines,
       sourceType: 'treasury',
       sourceId: row.id
@@ -3409,6 +3591,7 @@
       date: outgoing.date,
       label: outgoing.nature || 'Transfert de trésorerie',
       reference: outgoing.num || '',
+      costCenterId: outgoing.costCenterId || '',
       lines,
       sourceType: 'treasury-transfer',
       sourceId: groupId
@@ -3567,6 +3750,7 @@
     if (state.caisse.filter(item => ids.includes(item.id)).some(item => isAccountingDateClosed(item.date))) throw new Error('Un mouvement d’une période clôturée ne peut pas être supprimé.');
     const entryIds = [...new Set(state.caisse.filter(item => ids.includes(item.id) && item.entryId).map(item => item.entryId))];
     const deletedRows = state.caisse.filter(item => ids.includes(item.id));
+    if (deletedRows.some(item => item.resourceId)) throw new Error('Ce paiement est lié à une rémunération ou à une charge et est verrouillé pour préserver la comptabilité.');
     deletedRows.forEach(deleted => {
       const amount = accountingRound(Math.max(Number(deleted.entry) || 0, Number(deleted.exit) || 0));
       if (deleted.receivableId) {
@@ -4087,13 +4271,15 @@
     commercial: { title: 'Module commercial', sub: 'Catalogue, clients, ventes, commandes, livraisons, factures et marges' },
     groupe: { title: 'Groupes, membres et projets', sub: 'Gestion des groupes, membres, rôles, contributions et fiches projets' },
     plan: { title: 'Business Plan et budgets', sub: 'Coûts d’investissement équipement, produit et structure de rémunération' },
+    resources: { title: 'Ressources et charges', sub: 'Employés, rémunérations, charges, équipements et centres de coûts' },
     caisse: { title: 'Comptabilité et trésorerie', sub: 'OHADA/SYSCOHADA, partie double, banques, créances, dettes et états financiers' }
   };
-  const DEFAULT_SUBTABS = { commercial: 'catalogue', groupe: 'membres', plan: 'equipement', caisse: 'general' };
+  const DEFAULT_SUBTABS = { commercial: 'catalogue', groupe: 'membres', plan: 'equipement', resources: 'employees', caisse: 'general' };
   const SUBTAB_LABELS = {
     commercial: { catalogue: 'Catalogue et prix', tiers: 'Clients et fournisseurs', sales: 'Ventes et remises', orders: 'Commandes', deliveries: 'Livraisons', invoices: 'Factures et reçus', analysis: 'Analyses commerciales' },
     group: { membres: 'Membres et contributions', projets: 'Projets et activités' },
     bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations', assumptions: 'Hypothèses', financing: 'Financement et BFR', forecast: 'Prévisions 5 ans', scenarios: 'Scénarios et sensibilité' },
+    resources: { employees: 'Employés et départements', remuneration: 'Rémunérations et primes', expenses: 'Charges et déplacements', equipment: 'Équipements', reports: 'Rapports par centre de coût' },
     caisse: { general: 'Comptabilité OHADA', treasury: 'Trésorerie et banques', journal: 'Registre de caisse', pilotage: 'Créances, dettes et tiers', reports: 'États financiers', inventory: 'Stocks et approvisionnements', stock: 'Ancienne fiche de stock', projections: 'Rapports et analyses', cloture: 'Clôture et budgets' }
   };
 
@@ -4101,7 +4287,7 @@
     const el = document.getElementById('breadcrumbs');
     if (!el) return;
     const meta = VIEW_META[currentView] || VIEW_META.dashboard;
-    const scope = currentView === 'commercial' ? 'commercial' : currentView === 'groupe' ? 'group' : currentView === 'plan' ? 'bp' : currentView === 'caisse' ? 'caisse' : null;
+    const scope = currentView === 'commercial' ? 'commercial' : currentView === 'groupe' ? 'group' : currentView === 'plan' ? 'bp' : currentView === 'resources' ? 'resources' : currentView === 'caisse' ? 'caisse' : null;
     const currentLabel = scope && SUBTAB_LABELS[scope] ? SUBTAB_LABELS[scope][currentSubtab] : '';
     el.innerHTML = `<button type="button" class="breadcrumb-link" data-goto="${currentView}">${esc(meta.title)}</button>${currentLabel ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(currentLabel)}</span>` : ''}`;
   }
@@ -4117,6 +4303,7 @@
     if (currentView === 'commercial' && currentSubtab) activateSubtab('commercial', currentSubtab);
     if (currentView === 'groupe' && currentSubtab) activateSubtab('group', currentSubtab);
     if (currentView === 'plan' && currentSubtab) activateSubtab('bp', currentSubtab);
+    if (currentView === 'resources' && currentSubtab) activateSubtab('resources', currentSubtab);
     if (currentView === 'caisse' && currentSubtab) activateSubtab('caisse', currentSubtab);
     renderBreadcrumbs();
     renderAll();
@@ -4135,6 +4322,10 @@
       document.querySelectorAll('[data-bp-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-bp-tab') === tabName));
       document.querySelectorAll('#view-plan .subpanel').forEach(p => p.classList.toggle('active', p.id === 'bptab-' + tabName));
       if (currentView === 'plan') currentSubtab = tabName;
+    } else if (scope === 'resources') {
+      document.querySelectorAll('[data-resources-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-resources-tab') === tabName));
+      document.querySelectorAll('#view-resources .subpanel').forEach(p => p.classList.toggle('active', p.id === 'rtab-' + tabName));
+      if (currentView === 'resources') currentSubtab = tabName;
     } else if (scope === 'caisse') {
       document.querySelectorAll('[data-caisse-tab]').forEach(b => b.classList.toggle('active', b.getAttribute('data-caisse-tab') === tabName));
       document.querySelectorAll('#view-caisse .subpanel').forEach(p => p.classList.toggle('active', p.id === 'ctab-' + tabName));
@@ -4346,6 +4537,21 @@
       state.businessPlan[key].forEach(r => {
         if (matches(r.name, r.unit, r.obs)) add(r.name, label + ' · Business Plan', 'plan', subtab);
       });
+    });
+    state.resources.employees.forEach(row => {
+      if (matches(row.name, row.role, row.responsibilities, row.contract)) add(row.name, 'Ressources · collaborateur', 'resources', 'employees');
+    });
+    state.resources.departments.forEach(row => {
+      if (matches(row.name)) add(row.name, 'Ressources · département', 'resources', 'employees');
+    });
+    state.resources.remunerations.forEach(row => {
+      if (matches(row.number, row.reference, row.period, resourceEmployeeLabel(row.employeeId))) add(row.number || 'Rémunération', 'Ressources · rémunération · ' + resourcePeriodLabel(row.period), 'resources', 'remuneration');
+    });
+    state.resources.expenses.forEach(row => {
+      if (matches(row.number, row.reference, row.description, row.period)) add(row.description || row.number || 'Charge', 'Ressources · charge · ' + (row.date || ''), 'resources', 'expenses');
+    });
+    state.resources.equipment.forEach(row => {
+      if (matches(row.name, row.serialNumber, row.category)) add(row.name, 'Ressources · équipement', 'resources', 'equipment');
     });
     state.caisse.forEach(r => {
       if (matches(r.nature, r.num, r.date)) add(r.nature || r.num || 'Opération', 'Caisse · ' + (r.date || ''), 'caisse', 'journal');
@@ -5870,7 +6076,7 @@
     document.getElementById('treasuryMovementBody').innerHTML = rows.length ? rows.map(row => {
       const account = accountingTreasuryAccount(row.accountId || 'treasury_cash');
       const isBank = account && account.type === 'bank';
-      return `<tr><td>${esc(row.date)}</td><td>${esc(accountingTreasuryLabel(row.accountId || 'treasury_cash'))}${row.transferGroupId ? '<div class="card-sub">Transfert</div>' : ''}</td><td><strong>${esc(row.num || '')}</strong> ${esc(row.nature || '')}</td><td class="num pos">${row.entry ? fmtMoney(row.entry) : '—'}</td><td class="num neg">${row.exit ? fmtMoney(row.exit) : '—'}</td><td>${row.entryId ? '<span class="badge badge-green">Comptabilisé</span>' : '<span class="badge badge-amber">À comptabiliser</span>'}</td><td class="num no-print">${!row.entryId ? `<button type="button" class="btn btn-secondary btn-sm" data-post-cash="${esc(row.id)}">Comptabiliser</button>` : ''}${isBank ? `<button type="button" class="btn btn-secondary btn-sm" data-reconcile-cash="${esc(row.id)}">${row.reconciled ? 'Annuler R' : 'Rapprocher'}</button>` : ''}${!row.transferGroupId && !row.receivableId && !row.payableId ? `<button type="button" class="btn btn-secondary btn-sm" data-treasury-edit="${esc(row.id)}">Modifier</button>` : ''}</td></tr>`;
+      return `<tr><td>${esc(row.date)}</td><td>${esc(accountingTreasuryLabel(row.accountId || 'treasury_cash'))}${row.transferGroupId ? '<div class="card-sub">Transfert</div>' : ''}</td><td><strong>${esc(row.num || '')}</strong> ${esc(row.nature || '')}</td><td class="num pos">${row.entry ? fmtMoney(row.entry) : '—'}</td><td class="num neg">${row.exit ? fmtMoney(row.exit) : '—'}</td><td>${row.entryId ? '<span class="badge badge-green">Comptabilisé</span>' : '<span class="badge badge-amber">À comptabiliser</span>'}</td><td class="num no-print">${!row.entryId ? `<button type="button" class="btn btn-secondary btn-sm" data-post-cash="${esc(row.id)}">Comptabiliser</button>` : ''}${isBank ? `<button type="button" class="btn btn-secondary btn-sm" data-reconcile-cash="${esc(row.id)}">${row.reconciled ? 'Annuler R' : 'Rapprocher'}</button>` : ''}${!row.transferGroupId && !row.receivableId && !row.payableId && !row.resourceId ? `<button type="button" class="btn btn-secondary btn-sm" data-treasury-edit="${esc(row.id)}">Modifier</button>` : ''}</td></tr>`;
     }).join('') : '<tr><td colspan="7" class="empty-state">Aucun mouvement de trésorerie.</td></tr>';
   }
 
@@ -5955,6 +6161,10 @@
 
   function editCashMovement(id) {
     const item = state.caisse.find(row => row.id === id);
+    if (item && item.resourceId) {
+      showToast('Ce paiement est géré depuis le module Ressources et charges.', 'warning');
+      return;
+    }
     if (!item || item.transferGroupId || item.receivableId || item.payableId) {
       showToast('Les transferts et règlements se gèrent depuis leurs écrans dédiés.', 'warning');
       return;
@@ -6451,6 +6661,261 @@
     document.getElementById('brUnitCost').value = 0;
   }
 
+  function resourceCostCenters(includeInactive) {
+    const departments = state.resources.departments.filter(department => includeInactive || department.active !== false).map(department => ({
+      id: 'dept_' + department.id,
+      name: department.name,
+      type: 'department',
+      departmentId: department.id,
+      groupId: department.groupId || ''
+    }));
+    const projects = allProjects().map(project => ({
+      id: 'project_' + project.id,
+      name: project.label,
+      type: 'project',
+      projectId: project.id,
+      groupId: state.groups.find(group => group.projects.some(item => item.id === project.id))?.id || ''
+    }));
+    return departments.concat(projects).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function resourceCostCenter(id) {
+    if (!id) return null;
+    const value = String(id);
+    if (value.startsWith('dept_')) {
+      const department = state.resources.departments.find(row => String(row.id) === value.slice(5));
+      return department ? { id: value, name: department.name, type: 'department', departmentId: department.id, groupId: department.groupId || '', active: department.active !== false } : null;
+    }
+    if (value.startsWith('project_')) {
+      const project = allProjects().find(row => String(row.id) === value.slice(8));
+      return project ? { id: value, name: project.label, type: 'project', projectId: project.id, active: project.status !== 'Terminé' } : null;
+    }
+    const department = state.resources.departments.find(row => String(row.id) === value);
+    if (department) return { id: 'dept_' + department.id, name: department.name, type: 'department', departmentId: department.id, active: department.active !== false };
+    const project = allProjects().find(row => String(row.id) === value);
+    return project ? { id: 'project_' + project.id, name: project.label, type: 'project', projectId: project.id } : null;
+  }
+
+  function resourceCostCenterLabel(id) {
+    const center = resourceCostCenter(id);
+    return center ? center.name + ' · ' + (center.type === 'project' ? 'Projet' : 'Département') : 'Centre de coût invalide';
+  }
+
+  function resourceProjectId(costCenterId) {
+    const center = resourceCostCenter(costCenterId);
+    return center && center.type === 'project' ? center.projectId : '';
+  }
+
+  function resourceDepartmentId(costCenterId) {
+    const center = resourceCostCenter(costCenterId);
+    return center && center.type === 'department' ? center.departmentId : '';
+  }
+
+  function resourceProjectInUse(projectId) {
+    const costCenterId = 'project_' + projectId;
+    return state.resources.employees.some(row => row.defaultCostCenterId === costCenterId)
+      || state.resources.remunerations.some(row => row.costCenterId === costCenterId)
+      || state.resources.expenses.some(row => row.costCenterId === costCenterId)
+      || state.resources.equipment.some(row => row.costCenterId === costCenterId);
+  }
+
+  function resourcePeriodLabel(period) {
+    if (!/^\d{4}-\d{2}$/.test(period || '')) return period || '—';
+    const parts = period.split('-');
+    return parts[1] + '/' + parts[0];
+  }
+
+  function resourceNextNumber(prefix, collection) {
+    const year = new Date().getFullYear();
+    let index = collection.length + 1;
+    let number = '';
+    do {
+      number = prefix + '-' + year + '-' + String(index).padStart(3, '0');
+      index += 1;
+    } while (collection.some(row => row.number === number));
+    return number;
+  }
+
+  function resourceValidateRecord(record, kind) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(record.period || '')) return 'La période doit être au format AAAA-MM.';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(record.date || '') || record.date.slice(0, 7) !== record.period) return 'La date de la pièce doit appartenir à la période d’imputation.';
+    if (isAccountingDateClosed(record.date)) return 'La période d’imputation est clôturée.';
+    if (!resourceCostCenter(record.costCenterId)) return 'Choisissez un centre de coût valide.';
+    if (!(finiteNumber(record.amount, 0) > 0)) return 'Le montant doit être positif.';
+    if (kind === 'remuneration' && !state.resources.employees.some(employee => String(employee.id) === String(record.employeeId))) return 'Choisissez un employé ou collaborateur.';
+    return '';
+  }
+
+  function resourcePaymentCategory(record) {
+    if (record.resourceType === 'remuneration') return 'Salaires';
+    if (record.category === 'travel') return 'Transport';
+    if (record.category === 'equipment') return 'Équipement';
+    return 'Autres';
+  }
+
+  function resourceCounterAccount(record) {
+    if (record.resourceType === 'remuneration') return 'acct_62';
+    if (record.category === 'equipment') return 'acct_21';
+    return 'acct_61';
+  }
+
+  function resourcePostPayment(record, treasuryAccountId) {
+    if (!record || record.paymentStatus !== 'Payé') return null;
+    if (record.cashId) {
+      const existing = state.caisse.find(row => row.id === record.cashId);
+      if (!existing) throw new Error('Le mouvement de trésorerie lié est introuvable. Restaurez la sauvegarde avant de modifier ce paiement.');
+      return existing;
+    }
+    const amount = accountingRound(record.amount || 0);
+    if (!(finiteNumber(amount, 0) > 0)) throw new Error('Le montant du paiement doit être positif.');
+    if (isAccountingDateClosed(record.date) || (record.period && isAccountingDateClosed(record.period + '-01'))) throw new Error('La période d’imputation est clôturée.');
+    const treasury = accountingTreasuryAccount(treasuryAccountId || record.treasuryAccountId || (state.accounting.treasuryAccounts.find(account => account.active !== false) || {}).id);
+    if (!treasury) throw new Error('Créez d’abord un compte de trésorerie.');
+    const cash = {
+      id: uid('c'),
+      date: record.paymentDate || record.date,
+      num: record.number || 'PAY-' + record.id,
+      nature: (record.resourceType === 'remuneration' ? 'Rémunération ' : 'Charge ') + (record.reference || record.description || record.id),
+      category: resourcePaymentCategory(record),
+      projectId: resourceProjectId(record.costCenterId),
+      costCenterId: record.costCenterId || '',
+      departmentId: resourceDepartmentId(record.costCenterId),
+      period: record.period || '',
+      resourceId: record.id,
+      resourceType: record.resourceType || '',
+      entry: 0,
+      exit: amount,
+      accountId: treasury.id,
+      counterAccountId: resourceCounterAccount(record)
+    };
+    const previousCash = state.caisse.length;
+    const previousEntries = state.accounting.entries.length;
+    state.caisse.push(cash);
+    try {
+      accountingPostTreasury(cash, cash.counterAccountId);
+    } catch (error) {
+      state.caisse = state.caisse.slice(0, previousCash);
+      state.accounting.entries = state.accounting.entries.slice(0, previousEntries);
+      throw error;
+    }
+    record.cashId = cash.id;
+    record.entryId = cash.entryId;
+    return cash;
+  }
+
+  function resourceMarkPaid(collection, id) {
+    const record = state.resources[collection].find(row => String(row.id) === String(id));
+    if (!record) throw new Error('Enregistrement introuvable.');
+    if (record.paymentStatus === 'Payé') return record;
+    const previousStatus = record.paymentStatus;
+    const previousDate = record.paymentDate || '';
+    record.paymentStatus = 'Payé';
+    record.paymentDate = todayInputValue();
+    try {
+      resourcePostPayment(record);
+    } catch (error) {
+      record.paymentStatus = previousStatus;
+      record.paymentDate = previousDate;
+      throw error;
+    }
+    return record;
+  }
+
+  function resourceReportRows(period, costCenterId) {
+    const rows = new Map();
+    const ensure = key => {
+      if (!rows.has(key)) rows.set(key, { period: key.split('|')[0], costCenterId: key.split('|')[1], label: resourceCostCenterLabel(key.split('|')[1]), salaries: 0, bonuses: 0, commissions: 0, admin: 0, operating: 0, travel: 0, equipment: 0, other: 0, paid: 0, pending: 0, total: 0 });
+      return rows.get(key);
+    };
+    const matches = record => (!period || record.period === period) && (!costCenterId || record.costCenterId === costCenterId);
+    state.resources.remunerations.filter(matches).forEach(record => {
+      const row = ensure(record.period + '|' + record.costCenterId);
+      const amount = accountingRound(record.amount || 0);
+      if (record.type === 'bonus') row.bonuses += amount;
+      else if (record.type === 'commission') row.commissions += amount;
+      else row.salaries += amount;
+      if (record.paymentStatus === 'Payé') row.paid += amount; else row.pending += amount;
+      row.total += amount;
+    });
+    state.resources.expenses.filter(matches).forEach(record => {
+      const row = ensure(record.period + '|' + record.costCenterId);
+      const amount = accountingRound(record.amount || 0);
+      const category = ['admin', 'operating', 'travel', 'equipment', 'other'].includes(record.category) ? record.category : 'other';
+      row[category] += amount;
+      if (record.paymentStatus === 'Payé') row.paid += amount; else row.pending += amount;
+      row.total += amount;
+    });
+    return [...rows.values()].map(row => ({
+      ...row,
+      salaries: accountingRound(row.salaries), bonuses: accountingRound(row.bonuses), commissions: accountingRound(row.commissions),
+      admin: accountingRound(row.admin), operating: accountingRound(row.operating), travel: accountingRound(row.travel),
+      equipment: accountingRound(row.equipment), other: accountingRound(row.other), paid: accountingRound(row.paid),
+      pending: accountingRound(row.pending), total: accountingRound(row.total)
+    })).sort((a, b) => b.period.localeCompare(a.period) || a.label.localeCompare(b.label));
+  }
+
+  function resourceEmployeeLabel(id) {
+    if (!id) return '—';
+    const employee = state.resources.employees.find(row => String(row.id) === String(id));
+    return employee ? employee.name : 'Collaborateur supprimé';
+  }
+
+  function resourceEquipmentLabel(id) {
+    const equipment = state.resources.equipment.find(row => String(row.id) === String(id));
+    return equipment ? equipment.name : 'Équipement supprimé';
+  }
+
+  function renderResourceOptions() {
+    document.querySelectorAll('[data-resource-options]').forEach(select => {
+      const type = select.getAttribute('data-resource-options');
+      const placeholder = select.getAttribute('data-placeholder') || 'Sélectionner...';
+      const current = select.value;
+      let items = [];
+      if (type === 'costCenters') items = resourceCostCenters();
+      else if (type === 'employees') items = state.resources.employees.filter(employee => employee.active !== false);
+      else if (type === 'equipment') items = state.resources.equipment;
+      select.innerHTML = '<option value="">' + esc(placeholder) + '</option>' + items.map(item => {
+        const label = type === 'costCenters' ? item.name + ' · ' + (item.type === 'project' ? 'Projet' : 'Département') : type === 'employees' ? item.name + (item.role ? ' · ' + item.role : '') : item.name;
+        return '<option value="' + esc(item.id) + '">' + esc(label) + '</option>';
+      }).join('');
+      if (items.some(item => String(item.id) === String(current))) select.value = current;
+    });
+  }
+
+  function renderResources() {
+    renderResourceOptions();
+    const employees = state.resources.employees;
+    const remunerations = state.resources.remunerations;
+    const expenses = state.resources.expenses;
+    const allAmount = records => accountingRound(records.reduce((sum, row) => sum + (Number(row.amount) || 0), 0));
+    const paid = allAmount(remunerations.concat(expenses).filter(row => row.paymentStatus === 'Payé'));
+    const pending = allAmount(remunerations.concat(expenses).filter(row => row.paymentStatus !== 'Payé'));
+    document.getElementById('resourceStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Collaborateurs actifs</div><div class="kpi-value">${employees.filter(employee => employee.active !== false).length}</div><div class="kpi-foot">${employees.length} fiche(s) au total</div></div>
+      <div class="kpi-card"><div class="kpi-label">Départements</div><div class="kpi-value">${state.resources.departments.filter(department => department.active !== false).length}</div><div class="kpi-foot">+ ${allProjects().length} projet(s) comme centres de coûts</div></div>
+      <div class="kpi-card"><div class="kpi-label">Payé</div><div class="kpi-value pos">${fmtMoney(paid)}</div><div class="kpi-foot">trésorerie et journal liés</div></div>
+      <div class="kpi-card"><div class="kpi-label">En attente</div><div class="kpi-value ${pending ? 'neg' : ''}">${fmtMoney(pending)}</div><div class="kpi-foot">à payer ou à imputer</div></div>`;
+    document.getElementById('resDepartmentBody').innerHTML = state.resources.departments.length ? state.resources.departments.map(department => `<tr><td><strong>${esc(department.name)}</strong></td><td>${esc((state.groups.find(group => group.id === department.groupId) || {}).name || '—')}</td><td class="num no-print"><button type="button" class="btn btn-danger btn-icon" data-delete-resource-department="${esc(department.id)}" aria-label="Supprimer">✕</button></td></tr>`).join('') : '<tr><td colspan="3" class="empty-state">Aucun département personnalisé.</td></tr>';
+    document.getElementById('resEmployeeBody').innerHTML = employees.length ? employees.map(employee => `<tr><td><strong>${esc(employee.name)}</strong><div class="card-sub">${esc(employee.phone || employee.email || '')}</div></td><td>${esc(employee.role || '—')}<div class="card-sub">${esc(employee.responsibilities || '')}</div></td><td>${esc(employee.defaultCostCenterId ? resourceCostCenterLabel(employee.defaultCostCenterId) : '—')}</td><td>${esc(employee.contract || '—')}</td><td class="num">${fmtMoney(employee.baseSalary || 0)}</td><td><span class="badge ${employee.active === false ? 'badge-slate' : 'badge-green'}">${employee.active === false ? 'Inactif' : 'Actif'}</span></td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-edit-resource-employee="${esc(employee.id)}" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-resource-employee="${esc(employee.id)}" aria-label="Supprimer">✕</button></td></tr>`).join('') : '<tr><td colspan="7" class="empty-state">Aucun employé ou collaborateur.</td></tr>';
+    const remRows = [...remunerations].sort((a, b) => String(b.period || '').localeCompare(String(a.period || '')) || String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('resRemBody').innerHTML = remRows.length ? remRows.map(record => `<tr><td><strong>${esc(resourcePeriodLabel(record.period))}</strong><div class="card-sub">${esc(resourceEmployeeLabel(record.employeeId))} · ${esc(record.date)}</div></td><td><span class="badge badge-blue">${esc(record.type === 'bonus' ? 'Prime' : record.type === 'commission' ? 'Commission' : 'Rémunération')}</span></td><td>${esc(resourceCostCenterLabel(record.costCenterId))}</td><td class="num"><strong>${fmtMoney(record.amount)}</strong></td><td><span class="badge ${record.paymentStatus === 'Payé' ? 'badge-green' : 'badge-amber'}">${esc(record.paymentStatus || 'En attente')}</span>${record.paymentDate ? '<div class="card-sub">' + esc(record.paymentDate) + '</div>' : ''}</td><td class="num no-print">${record.paymentStatus === 'Payé' ? '' : `<button type="button" class="btn btn-primary btn-sm" data-pay-resource="remunerations" data-id="${esc(record.id)}">Payer</button> <button type="button" class="btn btn-secondary btn-icon" data-edit-resource-rem="${esc(record.id)}" aria-label="Modifier">✎</button> <button type="button" class="btn btn-danger btn-icon" data-delete-resource-rem="${esc(record.id)}" aria-label="Supprimer">✕</button>`}</td></tr>`).join('') : '<tr><td colspan="6" class="empty-state">Aucune rémunération enregistrée.</td></tr>';
+    const expRows = [...expenses].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('resExpBody').innerHTML = expRows.length ? expRows.map(record => `<tr><td><strong>${esc(record.date)}</strong><div class="card-sub">${esc(resourcePeriodLabel(record.period))} · ${esc(record.reference || '')}</div></td><td><strong>${esc(record.description || 'Charge')}</strong><div class="card-sub">${esc(record.category === 'admin' ? 'Administrative' : record.category === 'operating' ? 'Fonctionnement' : record.category === 'travel' ? 'Déplacement' : record.category === 'equipment' ? 'Équipement' : 'Autre')}${record.equipmentId ? ' · ' + esc(resourceEquipmentLabel(record.equipmentId)) : ''}</div></td><td>${esc(resourceCostCenterLabel(record.costCenterId))}</td><td class="num"><strong>${fmtMoney(record.amount)}</strong></td><td><span class="badge ${record.paymentStatus === 'Payé' ? 'badge-green' : 'badge-amber'}">${esc(record.paymentStatus || 'En attente')}</span></td><td class="num no-print">${record.paymentStatus === 'Payé' ? '' : `<button type="button" class="btn btn-primary btn-sm" data-pay-resource="expenses" data-id="${esc(record.id)}">Payer</button> <button type="button" class="btn btn-secondary btn-icon" data-edit-resource-exp="${esc(record.id)}" aria-label="Modifier">✎</button> <button type="button" class="btn btn-danger btn-icon" data-delete-resource-exp="${esc(record.id)}" aria-label="Supprimer">✕</button>`}</td></tr>`).join('') : '<tr><td colspan="6" class="empty-state">Aucune charge enregistrée.</td></tr>';
+    document.getElementById('resEqBody').innerHTML = state.resources.equipment.length ? state.resources.equipment.map(equipment => `<tr><td><strong>${esc(equipment.name)}</strong></td><td>${esc(equipment.category || '—')}<div class="card-sub">${esc(equipment.serialNumber || '')}</div></td><td>${esc(resourceCostCenterLabel(equipment.costCenterId))}</td><td>${esc(resourceEmployeeLabel(equipment.employeeId))}</td><td class="num">${fmtMoney(equipment.cost || 0)}</td><td><span class="badge ${equipment.status === 'En service' ? 'badge-green' : 'badge-amber'}">${esc(equipment.status || 'En service')}</span></td><td class="num no-print"><button type="button" class="btn btn-secondary btn-icon" data-edit-resource-eq="${esc(equipment.id)}" aria-label="Modifier">✎</button><button type="button" class="btn btn-danger btn-icon" data-delete-resource-eq="${esc(equipment.id)}" aria-label="Supprimer">✕</button></td></tr>`).join('') : '<tr><td colspan="7" class="empty-state">Aucun équipement enregistré.</td></tr>';
+    const reportPeriod = document.getElementById('resourceReportPeriod');
+    if (!reportPeriod.value) reportPeriod.value = todayInputValue().slice(0, 7);
+    const reportRows = resourceReportRows(reportPeriod.value, document.getElementById('resourceReportCostCenter').value);
+    const reportTotal = accountingRound(reportRows.reduce((sum, row) => sum + row.total, 0));
+    const reportPaid = accountingRound(reportRows.reduce((sum, row) => sum + row.paid, 0));
+    const reportPending = accountingRound(reportRows.reduce((sum, row) => sum + row.pending, 0));
+    document.getElementById('resourceReportStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Total imputation</div><div class="kpi-value">${fmtMoney(reportTotal)}</div><div class="kpi-foot">${esc(resourcePeriodLabel(reportPeriod.value))}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Payé</div><div class="kpi-value pos">${fmtMoney(reportPaid)}</div><div class="kpi-foot">paiements liés</div></div>
+      <div class="kpi-card"><div class="kpi-label">En attente</div><div class="kpi-value ${reportPending ? 'neg' : ''}">${fmtMoney(reportPending)}</div><div class="kpi-foot">reste à payer</div></div>
+      <div class="kpi-card"><div class="kpi-label">Lignes de rapport</div><div class="kpi-value">${reportRows.length}</div><div class="kpi-foot">période / centre de coût</div></div>`;
+    document.getElementById('resourceReportBody').innerHTML = reportRows.length ? reportRows.map(row => `<tr><td><strong>${esc(resourcePeriodLabel(row.period))}</strong><div class="card-sub">${esc(row.label)}</div></td><td class="num">${fmtMoney(row.salaries)}</td><td class="num">${fmtMoney(row.bonuses)}</td><td class="num">${fmtMoney(row.commissions)}</td><td class="num">${fmtMoney(row.admin)}</td><td class="num">${fmtMoney(row.operating)}</td><td class="num">${fmtMoney(row.travel)}</td><td class="num">${fmtMoney(row.equipment)}</td><td class="num"><strong>${fmtMoney(row.total)}</strong></td><td class="num"><span class="pos">${fmtMoney(row.paid)}</span><div class="card-sub neg">${fmtMoney(row.pending)} en attente</div></td></tr>`).join('') : '<tr><td colspan="10" class="empty-state">Aucune charge sur cette sélection.</td></tr>';
+  }
+
   function renderCaisse() {
     // 1. Journal
     const sortedCash = [...filteredCash()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -6475,8 +6940,7 @@
             <td class="num neg">${exit ? fmtMoney(exit) : '—'}</td>
             <td class="num ${running >= 0 ? 'pos' : 'neg'}"><strong>${fmtMoney(running)}</strong></td>
             <td class="num no-print">
-              <button type="button" class="btn btn-secondary btn-icon" data-edit-cash="${esc(r.id)}">✎</button>
-              <button type="button" class="btn btn-danger btn-icon" data-del-cash="${esc(r.id)}">✕</button>
+              ${r.resourceId ? '<span class="badge badge-slate">Lié aux ressources</span>' : `<button type="button" class="btn btn-secondary btn-icon" data-edit-cash="${esc(r.id)}">✎</button><button type="button" class="btn btn-danger btn-icon" data-del-cash="${esc(r.id)}">✕</button>`}
             </td>
           </tr>
         `;
@@ -6657,6 +7121,7 @@
     renderAgedBalances();
     renderCommercial();
     renderInventory();
+    renderResources();
   }
 
   /* ==================== EVENT BINDING ==================== */
@@ -6691,7 +7156,8 @@
     // BP subtabs
     const bt = e.target.closest('[data-bp-tab]');
     if (bt) { activateSubtab('bp', bt.getAttribute('data-bp-tab')); return; }
-    // Caisse subtabs
+    const rt = e.target.closest('[data-resources-tab]');
+    if (rt) { activateSubtab('resources', rt.getAttribute('data-resources-tab')); return; }
     const ct = e.target.closest('[data-caisse-tab]');
     if (ct) { activateSubtab('caisse', ct.getAttribute('data-caisse-tab')); return; }
     // Matrix switch
@@ -6770,6 +7236,7 @@
     const dp = e.target.closest('[data-del-proj]');
     if (dp) {
       const id = dp.getAttribute('data-del-proj');
+      if (resourceProjectInUse(id)) { showToast('Ce projet est utilisé comme centre de coût. Réaffectez d’abord les charges et équipements.', 'warning'); return; }
       askConfirm('Supprimer ce projet ?', 'La fiche projet sera définitivement retirée du groupe.', () => {
         const grp = getActiveGroup();
         grp.projects = grp.projects.filter(x => x.id !== id);
@@ -7177,6 +7644,8 @@
   document.getElementById('btnDeleteGroup').addEventListener('click', () => {
     const grp = getActiveGroup();
     if (!grp) return;
+    const resourcesLinked = grp.projects.some(project => resourceProjectInUse(project.id)) || state.resources.departments.some(department => department.groupId === grp.id);
+    if (resourcesLinked) { showToast('Ce groupe contient des centres de coûts utilisés. Réaffectez d’abord les charges et équipements.', 'warning'); return; }
     askConfirm('Supprimer le groupe « ' + grp.name + ' » ?', 'Tous ses membres et projets seront supprimés.', () => {
       state.groups = state.groups.filter(g => g.id !== grp.id);
       state.activeGroupId = state.groups.length ? state.groups[0].id : '';
@@ -7403,6 +7872,7 @@
     e.preventDefault();
     const editId = document.getElementById('cEditId').value;
     const previous = editId ? state.caisse.find(row => row.id === editId) : null;
+    if (previous && previous.resourceId) { showToast('Ce paiement est géré depuis le module Ressources et charges.', 'warning'); return; }
     const entry = Number(document.getElementById('cIn').value) || 0;
     const exit = Number(document.getElementById('cOut').value) || 0;
     if ((entry > 0 && exit > 0) || (entry <= 0 && exit <= 0)) {
@@ -8795,12 +9265,376 @@
     showToast('Historique des stocks exporté', 'success');
   });
 
+  function setResourceDefaults() {
+    const today = todayInputValue();
+    const period = today.slice(0, 7);
+    const treasuryAccountId = (state.accounting.treasuryAccounts.find(account => account.active !== false) || {}).id || '';
+    const values = { resRemPeriod: period, resRemDate: today, resRemPaymentDate: today, resRemAccount: treasuryAccountId, resExpPeriod: period, resExpDate: today, resExpPaymentDate: today, resExpAccount: treasuryAccountId, resEqPurchaseDate: today, resourceReportPeriod: period };
+    Object.keys(values).forEach(id => {
+      const element = document.getElementById(id);
+      if (element && !element.value) element.value = values[id];
+    });
+  }
+
+  function resetResourceEmployeeForm() {
+    const form = document.getElementById('resourceEmployeeForm');
+    if (form) form.reset();
+    document.getElementById('resEmployeeEditId').value = '';
+    document.getElementById('resEmployeeStatus').value = 'active';
+    document.getElementById('resEmployeeSalary').value = 0;
+    document.getElementById('resEmployeeSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('resEmployeeCancelBtn').style.display = 'none';
+    document.getElementById('resEmployeeFormTitle').textContent = 'Ajouter un employé ou collaborateur';
+  }
+
+  function resetResourceRemunerationForm() {
+    const form = document.getElementById('resourceRemunerationForm');
+    if (form) form.reset();
+    document.getElementById('resRemEditId').value = '';
+    document.getElementById('resRemType').value = 'salary';
+    document.getElementById('resRemStatus').value = 'En attente';
+    document.getElementById('resRemSubmitBtn').textContent = 'Enregistrer';
+    document.getElementById('resRemCancelBtn').style.display = 'none';
+    document.getElementById('resRemFormTitle').textContent = 'Enregistrer une rémunération, prime ou commission';
+    setResourceDefaults();
+  }
+
+  function resetResourceExpenseForm() {
+    const form = document.getElementById('resourceExpenseForm');
+    if (form) form.reset();
+    document.getElementById('resExpEditId').value = '';
+    document.getElementById('resExpCategory').value = 'admin';
+    document.getElementById('resExpStatus').value = 'En attente';
+    document.getElementById('resExpSubmitBtn').textContent = 'Enregistrer';
+    document.getElementById('resExpCancelBtn').style.display = 'none';
+    document.getElementById('resExpFormTitle').textContent = 'Enregistrer une charge';
+    setResourceDefaults();
+  }
+
+  function resetResourceEquipmentForm() {
+    const form = document.getElementById('resourceEquipmentForm');
+    if (form) form.reset();
+    document.getElementById('resEqEditId').value = '';
+    document.getElementById('resEqCost').value = 0;
+    document.getElementById('resEqStatus').value = 'En service';
+    document.getElementById('resEqSubmitBtn').textContent = 'Ajouter';
+    document.getElementById('resEqCancelBtn').style.display = 'none';
+    document.getElementById('resEqFormTitle').textContent = 'Ajouter un équipement';
+    setResourceDefaults();
+  }
+
+  document.getElementById('resourceEmployeeForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('resEmployeeEditId').value;
+    const previous = editId ? state.resources.employees.find(row => row.id === editId) : null;
+    const record = {
+      ...(previous || {}),
+      id: editId || uid('emp'),
+      name: document.getElementById('resEmployeeName').value.trim(),
+      role: document.getElementById('resEmployeeRole').value.trim(),
+      responsibilities: document.getElementById('resEmployeeResponsibilities').value.trim(),
+      defaultCostCenterId: document.getElementById('resEmployeeCostCenter').value,
+      hireDate: document.getElementById('resEmployeeHireDate').value,
+      contract: document.getElementById('resEmployeeContract').value,
+      baseSalary: Math.max(0, Number(document.getElementById('resEmployeeSalary').value) || 0),
+      phone: document.getElementById('resEmployeePhone').value.trim(),
+      email: document.getElementById('resEmployeeEmail').value.trim(),
+      active: document.getElementById('resEmployeeStatus').value === 'active'
+    };
+    if (!record.name || !record.role) return;
+    if (previous) state.resources.employees[state.resources.employees.findIndex(row => row.id === editId)] = record;
+    else state.resources.employees.push(record);
+    resetResourceEmployeeForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Collaborateur mis à jour' : 'Collaborateur ajouté', 'success');
+  });
+  document.getElementById('resEmployeeCancelBtn').addEventListener('click', resetResourceEmployeeForm);
+
+  document.getElementById('resourceDepartmentForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const name = document.getElementById('resDepartmentName').value.trim();
+    if (!name) return;
+    if (state.resources.departments.some(department => department.name.toLowerCase() === name.toLowerCase())) { showToast('Ce département existe déjà.', 'warning'); return; }
+    state.resources.departments.push({ id: uid('dept'), name, groupId: document.getElementById('resDepartmentGroup').value, active: true });
+    event.target.reset();
+    saveState(); renderAll();
+    showToast('Département ajouté', 'success');
+  });
+
+  document.getElementById('resourceRemunerationForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('resRemEditId').value;
+    const previous = editId ? state.resources.remunerations.find(row => row.id === editId) : null;
+    if (previous && previous.paymentStatus === 'Payé') { showToast('Une rémunération payée ne peut pas être modifiée.', 'warning'); return; }
+    const record = {
+      ...(previous || {}),
+      id: editId || uid('rem'),
+      resourceType: 'remuneration',
+      number: previous && previous.number ? previous.number : resourceNextNumber('REM', state.resources.remunerations),
+      employeeId: document.getElementById('resRemEmployee').value,
+      period: document.getElementById('resRemPeriod').value,
+      date: document.getElementById('resRemDate').value,
+      type: document.getElementById('resRemType').value,
+      amount: accountingRound(Number(document.getElementById('resRemAmount').value) || 0),
+      costCenterId: document.getElementById('resRemCostCenter').value,
+      reference: document.getElementById('resRemReference').value.trim(),
+      paymentStatus: document.getElementById('resRemStatus').value,
+      paymentDate: document.getElementById('resRemPaymentDate').value,
+      treasuryAccountId: document.getElementById('resRemAccount').value,
+      notes: document.getElementById('resRemNotes').value.trim()
+    };
+    const error = resourceValidateRecord(record, 'remuneration');
+    if (error) { showToast(error, 'warning'); return; }
+    if (record.paymentStatus === 'Payé') {
+      try { resourcePostPayment(record); } catch (error) { showToast(error.message, 'danger'); return; }
+    }
+    if (previous) state.resources.remunerations[state.resources.remunerations.findIndex(row => row.id === editId)] = record;
+    else state.resources.remunerations.push(record);
+    resetResourceRemunerationForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Rémunération mise à jour' : 'Rémunération enregistrée', 'success');
+  });
+  document.getElementById('resRemCancelBtn').addEventListener('click', resetResourceRemunerationForm);
+
+  document.getElementById('resourceExpenseForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('resExpEditId').value;
+    const previous = editId ? state.resources.expenses.find(row => row.id === editId) : null;
+    if (previous && previous.paymentStatus === 'Payé') { showToast('Une charge payée ne peut pas être modifiée.', 'warning'); return; }
+    const record = {
+      ...(previous || {}),
+      id: editId || uid('exp'),
+      resourceType: 'expense',
+      number: previous && previous.number ? previous.number : resourceNextNumber('CHG', state.resources.expenses),
+      date: document.getElementById('resExpDate').value,
+      period: document.getElementById('resExpPeriod').value,
+      category: document.getElementById('resExpCategory').value,
+      description: document.getElementById('resExpDescription').value.trim(),
+      supplierId: document.getElementById('resExpSupplier').value,
+      employeeId: document.getElementById('resExpEmployee').value,
+      equipmentId: document.getElementById('resExpEquipment').value,
+      amount: accountingRound(Number(document.getElementById('resExpAmount').value) || 0),
+      costCenterId: document.getElementById('resExpCostCenter').value,
+      reference: document.getElementById('resExpReference').value.trim(),
+      paymentStatus: document.getElementById('resExpStatus').value,
+      paymentDate: document.getElementById('resExpPaymentDate').value,
+      treasuryAccountId: document.getElementById('resExpAccount').value,
+      notes: document.getElementById('resExpNotes').value.trim()
+    };
+    const error = resourceValidateRecord(record, 'expense');
+    if (error) { showToast(error, 'warning'); return; }
+    if (!record.description) { showToast('La description est obligatoire.', 'warning'); return; }
+    if (record.paymentStatus === 'Payé') {
+      try { resourcePostPayment(record); } catch (error) { showToast(error.message, 'danger'); return; }
+    }
+    if (previous) state.resources.expenses[state.resources.expenses.findIndex(row => row.id === editId)] = record;
+    else state.resources.expenses.push(record);
+    resetResourceExpenseForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Charge mise à jour' : 'Charge enregistrée', 'success');
+  });
+  document.getElementById('resExpCancelBtn').addEventListener('click', resetResourceExpenseForm);
+
+  document.getElementById('resourceEquipmentForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const editId = document.getElementById('resEqEditId').value;
+    const previous = editId ? state.resources.equipment.find(row => row.id === editId) : null;
+    const record = {
+      ...(previous || {}),
+      id: editId || uid('req'),
+      name: document.getElementById('resEqName').value.trim(),
+      serialNumber: document.getElementById('resEqSerial').value.trim(),
+      category: document.getElementById('resEqCategory').value.trim(),
+      purchaseDate: document.getElementById('resEqPurchaseDate').value,
+      cost: Math.max(0, Number(document.getElementById('resEqCost').value) || 0),
+      costCenterId: document.getElementById('resEqCostCenter').value,
+      employeeId: document.getElementById('resEqEmployee').value,
+      status: document.getElementById('resEqStatus').value,
+      notes: document.getElementById('resEqNotes').value.trim()
+    };
+    if (!record.name || !resourceCostCenter(record.costCenterId)) { showToast('Renseignez l’équipement et son centre de coût.', 'warning'); return; }
+    if (previous) state.resources.equipment[state.resources.equipment.findIndex(row => row.id === editId)] = record;
+    else state.resources.equipment.push(record);
+    resetResourceEquipmentForm();
+    saveState(); renderAll();
+    showToast(previous ? 'Équipement mis à jour' : 'Équipement ajouté', 'success');
+  });
+  document.getElementById('resEqCancelBtn').addEventListener('click', resetResourceEquipmentForm);
+
+  ['resRemDate', 'resExpDate'].forEach(id => document.getElementById(id).addEventListener('change', event => {
+    const periodId = id === 'resRemDate' ? 'resRemPeriod' : 'resExpPeriod';
+    if (event.target.value) document.getElementById(periodId).value = event.target.value.slice(0, 7);
+  }));
+  document.getElementById('resRemEmployee').addEventListener('change', () => {
+    const employee = state.resources.employees.find(row => row.id === document.getElementById('resRemEmployee').value);
+    if (!employee) return;
+    if (!Number(document.getElementById('resRemAmount').value)) document.getElementById('resRemAmount').value = employee.baseSalary || 0;
+    if (!document.getElementById('resRemCostCenter').value) document.getElementById('resRemCostCenter').value = employee.defaultCostCenterId || '';
+  });
+  document.getElementById('resExpEmployee').addEventListener('change', () => {
+    const employee = state.resources.employees.find(row => row.id === document.getElementById('resExpEmployee').value);
+    if (employee && !document.getElementById('resExpCostCenter').value) document.getElementById('resExpCostCenter').value = employee.defaultCostCenterId || '';
+  });
+  document.getElementById('resExpEquipment').addEventListener('change', () => {
+    const equipment = state.resources.equipment.find(row => row.id === document.getElementById('resExpEquipment').value);
+    if (!equipment) return;
+    document.getElementById('resExpDescription').value = equipment.name;
+    document.getElementById('resExpAmount').value = equipment.cost || 0;
+    document.getElementById('resExpCostCenter').value = equipment.costCenterId || '';
+  });
+  document.getElementById('resourceReportPeriod').addEventListener('change', renderResources);
+  document.getElementById('resourceReportCostCenter').addEventListener('change', renderResources);
+
+  document.addEventListener('click', event => {
+    const editEmployee = event.target.closest('[data-edit-resource-employee]');
+    if (editEmployee) {
+      const employee = state.resources.employees.find(row => row.id === editEmployee.getAttribute('data-edit-resource-employee'));
+      if (!employee) return;
+      document.getElementById('resEmployeeEditId').value = employee.id;
+      document.getElementById('resEmployeeName').value = employee.name;
+      document.getElementById('resEmployeeRole').value = employee.role || '';
+      document.getElementById('resEmployeeResponsibilities').value = employee.responsibilities || '';
+      document.getElementById('resEmployeeCostCenter').value = employee.defaultCostCenterId || '';
+      document.getElementById('resEmployeeHireDate').value = employee.hireDate || '';
+      document.getElementById('resEmployeeContract').value = employee.contract || 'CDI';
+      document.getElementById('resEmployeeSalary').value = employee.baseSalary || 0;
+      document.getElementById('resEmployeePhone').value = employee.phone || '';
+      document.getElementById('resEmployeeEmail').value = employee.email || '';
+      document.getElementById('resEmployeeStatus').value = employee.active === false ? 'inactive' : 'active';
+      document.getElementById('resEmployeeSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('resEmployeeCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const deleteEmployee = event.target.closest('[data-delete-resource-employee]');
+    if (deleteEmployee) {
+      const id = deleteEmployee.getAttribute('data-delete-resource-employee');
+      const linked = state.resources.remunerations.some(row => row.employeeId === id) || state.resources.expenses.some(row => row.employeeId === id) || state.resources.equipment.some(row => row.employeeId === id);
+      if (linked) { showToast('Ce collaborateur a des charges ou des affectations. Désactivez-le plutôt que de le supprimer.', 'warning'); return; }
+      askConfirm('Supprimer ce collaborateur ?', 'La fiche sera retirée de l’annuaire.', () => {
+        state.resources.employees = state.resources.employees.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Collaborateur supprimé', 'danger');
+      });
+      return;
+    }
+    const deleteDepartment = event.target.closest('[data-delete-resource-department]');
+    if (deleteDepartment) {
+      const id = deleteDepartment.getAttribute('data-delete-resource-department');
+      const costCenterId = 'dept_' + id;
+      const linked = state.resources.employees.some(row => row.defaultCostCenterId === costCenterId) || state.resources.remunerations.some(row => row.costCenterId === costCenterId) || state.resources.expenses.some(row => row.costCenterId === costCenterId) || state.resources.equipment.some(row => row.costCenterId === costCenterId);
+      if (linked) { showToast('Ce département est utilisé par des fiches ou des charges.', 'warning'); return; }
+      state.resources.departments = state.resources.departments.filter(row => row.id !== id);
+      saveState(); renderAll(); showToast('Département supprimé', 'danger');
+      return;
+    }
+    const editRem = event.target.closest('[data-edit-resource-rem]');
+    if (editRem) {
+      const record = state.resources.remunerations.find(row => row.id === editRem.getAttribute('data-edit-resource-rem'));
+      if (!record || record.paymentStatus === 'Payé') return;
+      document.getElementById('resRemEditId').value = record.id;
+      document.getElementById('resRemEmployee').value = record.employeeId;
+      document.getElementById('resRemPeriod').value = record.period;
+      document.getElementById('resRemDate').value = record.date;
+      document.getElementById('resRemType').value = record.type || 'salary';
+      document.getElementById('resRemAmount').value = record.amount;
+      document.getElementById('resRemCostCenter').value = record.costCenterId;
+      document.getElementById('resRemReference').value = record.reference || '';
+      document.getElementById('resRemStatus').value = record.paymentStatus || 'En attente';
+      document.getElementById('resRemPaymentDate').value = record.paymentDate || todayInputValue();
+      document.getElementById('resRemAccount').value = record.treasuryAccountId || '';
+      document.getElementById('resRemNotes').value = record.notes || '';
+      document.getElementById('resRemSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('resRemCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const deleteRem = event.target.closest('[data-delete-resource-rem]');
+    if (deleteRem) {
+      const id = deleteRem.getAttribute('data-delete-resource-rem');
+      const record = state.resources.remunerations.find(row => row.id === id);
+      if (!record || record.paymentStatus === 'Payé') return;
+      askConfirm('Supprimer cette rémunération ?', 'La ligne sera retirée du journal.', () => {
+        state.resources.remunerations = state.resources.remunerations.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Rémunération supprimée', 'danger');
+      });
+      return;
+    }
+    const editExp = event.target.closest('[data-edit-resource-exp]');
+    if (editExp) {
+      const record = state.resources.expenses.find(row => row.id === editExp.getAttribute('data-edit-resource-exp'));
+      if (!record || record.paymentStatus === 'Payé') return;
+      document.getElementById('resExpEditId').value = record.id;
+      document.getElementById('resExpDate').value = record.date;
+      document.getElementById('resExpPeriod').value = record.period;
+      document.getElementById('resExpCategory').value = record.category || 'admin';
+      document.getElementById('resExpDescription').value = record.description || '';
+      document.getElementById('resExpSupplier').value = record.supplierId || '';
+      document.getElementById('resExpEmployee').value = record.employeeId || '';
+      document.getElementById('resExpEquipment').value = record.equipmentId || '';
+      document.getElementById('resExpAmount').value = record.amount;
+      document.getElementById('resExpCostCenter').value = record.costCenterId;
+      document.getElementById('resExpReference').value = record.reference || '';
+      document.getElementById('resExpStatus').value = record.paymentStatus || 'En attente';
+      document.getElementById('resExpPaymentDate').value = record.paymentDate || todayInputValue();
+      document.getElementById('resExpAccount').value = record.treasuryAccountId || '';
+      document.getElementById('resExpNotes').value = record.notes || '';
+      document.getElementById('resExpSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('resExpCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const deleteExp = event.target.closest('[data-delete-resource-exp]');
+    if (deleteExp) {
+      const id = deleteExp.getAttribute('data-delete-resource-exp');
+      const record = state.resources.expenses.find(row => row.id === id);
+      if (!record || record.paymentStatus === 'Payé') return;
+      askConfirm('Supprimer cette charge ?', 'La ligne sera retirée du journal.', () => {
+        state.resources.expenses = state.resources.expenses.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Charge supprimée', 'danger');
+      });
+      return;
+    }
+    const payResource = event.target.closest('[data-pay-resource]');
+    if (payResource) {
+      try {
+        resourceMarkPaid(payResource.getAttribute('data-pay-resource'), payResource.getAttribute('data-id'));
+        saveState(); renderAll(); showToast('Paiement enregistré et comptabilisé', 'success');
+      } catch (error) { showToast(error.message, 'danger'); }
+      return;
+    }
+    const editEq = event.target.closest('[data-edit-resource-eq]');
+    if (editEq) {
+      const equipment = state.resources.equipment.find(row => row.id === editEq.getAttribute('data-edit-resource-eq'));
+      if (!equipment) return;
+      document.getElementById('resEqEditId').value = equipment.id;
+      document.getElementById('resEqName').value = equipment.name;
+      document.getElementById('resEqSerial').value = equipment.serialNumber || '';
+      document.getElementById('resEqCategory').value = equipment.category || '';
+      document.getElementById('resEqPurchaseDate').value = equipment.purchaseDate || '';
+      document.getElementById('resEqCost').value = equipment.cost || 0;
+      document.getElementById('resEqCostCenter').value = equipment.costCenterId || '';
+      document.getElementById('resEqEmployee').value = equipment.employeeId || '';
+      document.getElementById('resEqStatus').value = equipment.status || 'En service';
+      document.getElementById('resEqNotes').value = equipment.notes || '';
+      document.getElementById('resEqSubmitBtn').textContent = 'Mettre à jour';
+      document.getElementById('resEqCancelBtn').style.display = 'inline-flex';
+      return;
+    }
+    const deleteEq = event.target.closest('[data-delete-resource-eq]');
+    if (deleteEq) {
+      const id = deleteEq.getAttribute('data-delete-resource-eq');
+      if (state.resources.expenses.some(row => row.equipmentId === id)) { showToast('Cet équipement est lié à une charge. Conservez-le pour la traçabilité.', 'warning'); return; }
+      askConfirm('Supprimer cet équipement ?', 'La fiche sera retirée du registre.', () => {
+        state.resources.equipment = state.resources.equipment.filter(row => row.id !== id);
+        saveState(); renderAll(); showToast('Équipement supprimé', 'danger');
+      });
+    }
+  });
+
   // Init default dates & render
   const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
   setAccountingDefaults();
   setInventoryDefaults();
+  setResourceDefaults();
   resetPlanningAssumptionsForm();
   resetProjForm();
   commercialResetCategoryForm();
