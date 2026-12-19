@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10243A">
-<meta name="description" content="Application PWA hors ligne pour la gestion financière, la comptabilité OHADA/SYSCOHADA, la trésorerie, les banques, les projets, le commercial et le Business Plan.">
+<meta name="description" content="Application PWA hors ligne pour la gestion financière, la comptabilité OHADA/SYSCOHADA, la trésorerie, les stocks et approvisionnements, les projets, le commercial et le Business Plan.">
 <title>Business — Gestion Financière Hors Ligne</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1311,6 +1311,9 @@
               <div class="form-group"><label for="comProductPurchasePrice">Prix d’achat unitaire *</label><input type="number" id="comProductPurchasePrice" min="0" step="any" value="0" required></div>
               <div class="form-group"><label for="comProductSalePrice">Prix de vente unitaire *</label><input type="number" id="comProductSalePrice" min="0" step="any" value="0" required></div>
               <div class="form-group"><label for="comProductActive">Disponible à la vente</label><input type="checkbox" id="comProductActive" checked></div>
+              <div class="form-group"><label for="comProductMinStock">Stock minimum</label><input type="number" id="comProductMinStock" min="0" step="any" value="0"></div>
+              <div class="form-group"><label for="comProductValuationMethod">Valorisation</label><select id="comProductValuationMethod"><option value="">Méthode globale</option><option value="CUMP">CUMP</option><option value="FIFO">FIFO</option></select></div>
+              <div class="form-group"><label for="comProductTrackStock">Suivi des quantités en stock</label><input type="checkbox" id="comProductTrackStock" checked></div>
               <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="comProductCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comProductSubmitBtn">Ajouter au catalogue</button></div>
             </form>
           </div>
@@ -1370,6 +1373,7 @@
               <div class="form-group full"><label for="comSaleNotes">Notes</label><input type="text" id="comSaleNotes"></div>
               <div class="form-group"><label for="comSaleCreateInvoice">Générer la facture et le reçu</label><input type="checkbox" id="comSaleCreateInvoice" checked></div>
               <div class="form-group"><label for="comSaleCreateCash">Créer l’encaissement en caisse</label><input type="checkbox" id="comSaleCreateCash"></div>
+              <div class="form-group"><label for="comSaleCreateStock">Dédduire du stock</label><input type="checkbox" id="comSaleCreateStock"></div>
               <div class="form-group full" style="flex-direction:row;gap:8px;justify-content:flex-end;"><button type="button" class="btn btn-secondary" id="comSaleCancelBtn" style="display:none;">Annuler</button><button type="submit" class="btn btn-primary" id="comSaleSubmitBtn">Enregistrer la vente</button></div>
             </form>
             <div class="grid-4 mt-16" id="comSalePreview">
@@ -1988,7 +1992,8 @@
           <button type="button" class="subtab-btn" data-caisse-tab="journal">Registre de caisse</button>
           <button type="button" class="subtab-btn" data-caisse-tab="pilotage">Créances, dettes et tiers</button>
           <button type="button" class="subtab-btn" data-caisse-tab="reports">États financiers</button>
-          <button type="button" class="subtab-btn" data-caisse-tab="stock">Stocks et approvisionnements</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="inventory">Stocks et approvisionnements</button>
+          <button type="button" class="subtab-btn" data-caisse-tab="stock">Ancienne fiche de stock</button>
           <button type="button" class="subtab-btn" data-caisse-tab="projections">Rapports et analyses</button>
           <button type="button" class="subtab-btn" data-caisse-tab="cloture">Clôture et budgets</button>
         </div>
@@ -2205,6 +2210,94 @@
             </div>
           </div>
           <div id="financialReports" class="mt-16"></div>
+        </div>
+
+        <div class="subpanel" id="ctab-inventory">
+          <div class="alert alert-info mb-16"><div><strong>Traçabilité des stocks · CUMP par défaut, FIFO en option</strong><div class="card-sub">Les mouvements alimentent les quantités, la valorisation, les alertes de seuil et l’analyse de rotation. Les anciennes fiches de stock sont reprises dans l’historique.</div></div></div>
+          <div class="grid-4 mb-16" id="inventoryStats"></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Règle de valorisation</h2><p class="card-sub">CUMP : coût unitaire moyen pondéré · FIFO : premier entré, premier sorti</p></div></div>
+              <form id="inventorySettingsForm" class="form-grid">
+                <div class="form-group full"><label for="inventoryMethod">Méthode globale</label><select id="inventoryMethod"><option value="CUMP">CUMP — coût unitaire moyen pondéré</option><option value="FIFO">FIFO — premier entré, premier sorti</option></select></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Enregistrer la règle globale</button></div>
+              </form>
+              <p class="card-sub mt-12">Un article peut conserver sa propre méthode dans le catalogue Commercial.</p>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Entrée, sortie ou ajustement</h2><p class="card-sub">Le coût est calculé automatiquement pour les sorties</p></div></div>
+              <form id="inventoryMovementForm" class="form-grid">
+                <div class="form-group"><label for="imDate">Date *</label><input type="date" id="imDate" required></div>
+                <div class="form-group"><label for="imArticle">Article *</label><select id="imArticle" data-com-options="products" data-placeholder="Choisir un article" required></select></div>
+                <div class="form-group"><label for="imType">Type *</label><select id="imType"><option value="in">Entrée</option><option value="out">Sortie</option><option value="adjustment-in">Ajustement +</option><option value="adjustment-out">Ajustement −</option><option value="damage">Perte / endommagé</option></select></div>
+                <div class="form-group"><label for="imQuantity">Quantité *</label><input type="number" id="imQuantity" min="0" step="any" required></div>
+                <div class="form-group"><label for="imUnitCost">Coût unitaire (entrées)</label><input type="number" id="imUnitCost" min="0" step="any" value="0"></div>
+                <div class="form-group"><label for="imReference">Référence / pièce</label><input id="imReference"></div>
+                <div class="form-group"><label for="imSupplier">Fournisseur</label><select id="imSupplier" data-com-options="suppliers" data-placeholder="Fournisseur (optionnel)"></select></div>
+                <div class="form-group"><label for="imProject">Projet</label><select id="imProject" data-com-options="projects" data-placeholder="Projet (optionnel)"></select></div>
+                <div class="form-group full"><label for="imNotes">Motif / notes</label><input id="imNotes"></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Enregistrer le mouvement</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Catalogue des articles et seuils</h2><p class="card-sub">Unités, fournisseurs, stock minimum et méthode propre à l’article</p></div><button type="button" class="btn btn-secondary btn-sm" data-goto="commercial" data-subtab="catalogue">Gérer le catalogue</button></div>
+            <div class="table-wrap"><table><thead><tr><th>Article</th><th>Unité / fournisseur</th><th>Méthode</th><th class="num">Minimum</th><th class="num">Quantité</th><th class="num">Coût unit.</th><th class="num">Valeur</th><th>Statut</th></tr></thead><tbody id="inventoryArticleBody"></tbody></table></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Inventaire physique</h2><p class="card-sub">L’écart entre le stock théorique et le compté crée un ajustement tracé</p></div></div>
+            <form id="inventoryCountForm" class="form-grid">
+              <div class="form-group"><label for="icDate">Date *</label><input type="date" id="icDate" required></div>
+              <div class="form-group"><label for="icArticle">Article *</label><select id="icArticle" data-com-options="products" data-placeholder="Choisir un article" required></select></div>
+              <div class="form-group"><label for="icExpected">Quantité théorique</label><input type="number" id="icExpected" readonly></div>
+              <div class="form-group"><label for="icCounted">Quantité comptée *</label><input type="number" id="icCounted" min="0" step="any" required></div>
+              <div class="form-group"><label for="icDifference">Écart</label><input type="number" id="icDifference" readonly></div>
+              <div class="form-group"><label for="icReason">Motif</label><input id="icReason" placeholder="Inventaire physique"></div>
+              <div class="form-group full"><label for="icNotes">Notes</label><input id="icNotes"></div>
+              <div class="form-group full"><button type="submit" class="btn btn-primary">Enregistrer l’inventaire</button></div>
+            </form>
+            <div class="table-wrap mt-16"><table><thead><tr><th>Date / article</th><th class="num">Théorique</th><th class="num">Compté</th><th class="num">Écart</th><th>Ajustement</th></tr></thead><tbody id="inventoryCountBody"></tbody></table></div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Historique des mouvements</h2><p class="card-sub">Quantités, coûts appliqués et soldes après mouvement</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-sm" id="btnExportInventoryCsv">Exporter CSV</button><select id="inventoryHistoryArticle" data-com-options="products" data-placeholder="Tous les articles" aria-label="Filtrer l’historique par article"></select></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Date</th><th>Article</th><th>Type / référence</th><th class="num">Entrée</th><th class="num">Sortie</th><th class="num">Coût unit.</th><th class="num">Valeur du mouvement</th><th class="num">Stock après</th></tr></thead><tbody id="inventoryMovementBody"></tbody></table></div>
+          </div>
+          <div class="grid-2 mt-16">
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Bon de commande fournisseur</h2><p class="card-sub">Commandes d’achat distinctes des commandes clients</p></div><button type="button" class="btn btn-secondary btn-sm" data-goto="commercial" data-subtab="tiers">Gérer les fournisseurs</button></div>
+              <form id="purchaseOrderForm" class="form-grid">
+                <div class="form-group"><label for="poNumber">N° *</label><input id="poNumber" required></div>
+                <div class="form-group"><label for="poDate">Date *</label><input type="date" id="poDate" required></div>
+                <div class="form-group"><label for="poSupplier">Fournisseur *</label><select id="poSupplier" data-com-options="suppliers" data-placeholder="Fournisseur *" required></select></div>
+                <div class="form-group"><label for="poArticle">Article *</label><select id="poArticle" data-com-options="products" data-placeholder="Article *" required></select></div>
+                <div class="form-group"><label for="poQuantity">Quantité *</label><input type="number" id="poQuantity" min="0" step="any" required></div>
+                <div class="form-group"><label for="poUnitCost">Coût unitaire *</label><input type="number" id="poUnitCost" min="0" step="any" required></div>
+                <div class="form-group"><label for="poExpectedDate">Réception prévue</label><input type="date" id="poExpectedDate"></div>
+                <div class="form-group full"><label for="poNotes">Notes</label><input id="poNotes"></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Créer le bon de commande</button></div>
+              </form>
+              <div class="table-wrap mt-16"><table><thead><tr><th>N° / fournisseur</th><th>Article</th><th class="num">Commandé</th><th class="num">Reçu</th><th>Statut</th></tr></thead><tbody id="purchaseOrderBody"></tbody></table></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div><h2 class="card-title">Bon de réception</h2><p class="card-sub">Les quantités acceptées entrent en stock ; les dommages sont tracés</p></div></div>
+              <form id="receiptForm" class="form-grid">
+                <div class="form-group"><label for="brNumber">N° *</label><input id="brNumber" required></div>
+                <div class="form-group"><label for="brDate">Date *</label><input type="date" id="brDate" required></div>
+                <div class="form-group full"><label for="brOrder">Bon de commande *</label><select id="brOrder" data-com-options="purchaseOrders" data-placeholder="Choisir un bon" required></select></div>
+                <div class="form-group"><label for="brReceived">Quantité reçue *</label><input type="number" id="brReceived" min="0" step="any" required></div>
+                <div class="form-group"><label for="brAccepted">Quantité acceptée *</label><input type="number" id="brAccepted" min="0" step="any" required></div>
+                <div class="form-group"><label for="brDamaged">Quantité endommagée *</label><input type="number" id="brDamaged" min="0" step="any" value="0" required></div>
+                <div class="form-group"><label for="brUnitCost">Coût unitaire *</label><input type="number" id="brUnitCost" min="0" step="any" required></div>
+                <div class="form-group full"><label for="brNotes">Notes / réserves</label><input id="brNotes"></div>
+                <div class="form-group full"><button type="submit" class="btn btn-primary">Enregistrer la réception</button></div>
+              </form>
+              <div class="table-wrap mt-16"><table><thead><tr><th>N° / bon</th><th>Article</th><th class="num">Acceptée</th><th class="num">Endommagée</th><th class="num">Valeur acceptée</th></tr></thead><tbody id="receiptBody"></tbody></table></div>
+            </div>
+          </div>
+          <div class="card mt-16">
+            <div class="card-header"><div><h2 class="card-title">Analyse de rotation des stocks</h2><p class="card-sub">Rotation = sorties / stock moyen · jours de rotation = jours de période / rotation</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><input type="date" id="rotationStart" aria-label="Début de l’analyse"><input type="date" id="rotationEnd" aria-label="Fin de l’analyse"></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Article</th><th class="num">Stock initial</th><th class="num">Entrées</th><th class="num">Sorties</th><th class="num">Stock final</th><th class="num">Stock moyen</th><th class="num">Rotation</th><th class="num">Jours</th><th class="num">Valeur finale</th></tr></thead><tbody id="rotationBody"></tbody></table></div>
+          </div>
         </div>
 
         <!-- Caisse: Fiche de stock -->
@@ -2811,6 +2904,38 @@
     };
   }
 
+  function defaultInventoryState() {
+    return {
+      valuationMethod: 'CUMP',
+      movements: [],
+      counts: [],
+      purchaseOrders: [],
+      receipts: []
+    };
+  }
+
+  function normalizeInventoryState(input) {
+    const base = defaultInventoryState();
+    const source = isRecord(input) ? input : {};
+    return {
+      valuationMethod: ['CUMP', 'FIFO'].includes(source.valuationMethod) ? source.valuationMethod : base.valuationMethod,
+      movements: records(source.movements).map((movement, index) => ({
+        ...movement,
+        id: String(movement.id || 'im_restored_' + index),
+        date: String(movement.date || ''),
+        articleId: String(movement.articleId || ''),
+        item: String(movement.item || ''),
+        type: String(movement.type || 'in'),
+        quantity: finiteNumber(movement.quantity, 0),
+        unitCost: Math.max(0, finiteNumber(movement.unitCost, 0)),
+        affectsStock: movement.affectsStock !== false
+      })),
+      counts: records(source.counts),
+      purchaseOrders: records(source.purchaseOrders),
+      receipts: records(source.receipts)
+    };
+  }
+
   function defaultState() {
     return {
       displayCurrency: 'BIF',
@@ -2832,6 +2957,7 @@
       },
       planning: defaultPlanningState(),
       accounting: defaultAccountingState(),
+      inventory: defaultInventoryState(),
       caisse: [],
       stock: [],
       clients: [],
@@ -2883,6 +3009,7 @@
     const planning = isRecord(input.planning) ? input.planning : {};
     const commercial = isRecord(input.commercial) ? input.commercial : {};
     const accounting = normalizeAccountingState(input.accounting);
+    const inventory = normalizeInventoryState(input.inventory);
     const projections = isRecord(input.projections) ? input.projections : {};
     const productionAnnual = Array.isArray(projections.productionAnnual) ? projections.productionAnnual : [];
     const groups = records(input.groups).map(group => ({
@@ -2911,6 +3038,7 @@
       },
       planning: normalizePlanningState(planning),
       accounting,
+      inventory,
       caisse: records(input.caisse).map(row => ({ ...row, accountId: row.accountId || 'treasury_cash' })),
       stock: records(input.stock),
       clients: records(input.clients),
@@ -2920,7 +3048,12 @@
       budgets: records(input.budgets),
       commercial: {
         categories: records(commercial.categories),
-        products: records(commercial.products),
+        products: records(commercial.products).map(product => ({
+          ...product,
+          minStock: Math.max(0, finiteNumber(product.minStock, 0)),
+          valuationMethod: ['CUMP', 'FIFO'].includes(product.valuationMethod) ? product.valuationMethod : '',
+          trackStock: product.trackStock !== false
+        })),
         priceHistory: records(commercial.priceHistory),
         promotions: records(commercial.promotions),
         orders: records(commercial.orders),
@@ -3961,7 +4094,7 @@
     commercial: { catalogue: 'Catalogue et prix', tiers: 'Clients et fournisseurs', sales: 'Ventes et remises', orders: 'Commandes', deliveries: 'Livraisons', invoices: 'Factures et reçus', analysis: 'Analyses commerciales' },
     group: { membres: 'Membres et contributions', projets: 'Projets et activités' },
     bp: { equipement: 'Équipement', produit: 'Produits', remuneration: 'Rémunérations', assumptions: 'Hypothèses', financing: 'Financement et BFR', forecast: 'Prévisions 5 ans', scenarios: 'Scénarios et sensibilité' },
-    caisse: { general: 'Comptabilité OHADA', treasury: 'Trésorerie et banques', journal: 'Registre de caisse', pilotage: 'Créances, dettes et tiers', reports: 'États financiers', stock: 'Stocks et approvisionnements', projections: 'Rapports et analyses', cloture: 'Clôture et budgets' }
+    caisse: { general: 'Comptabilité OHADA', treasury: 'Trésorerie et banques', journal: 'Registre de caisse', pilotage: 'Créances, dettes et tiers', reports: 'États financiers', inventory: 'Stocks et approvisionnements', stock: 'Ancienne fiche de stock', projections: 'Rapports et analyses', cloture: 'Clôture et budgets' }
   };
 
   function renderBreadcrumbs() {
@@ -4156,9 +4289,9 @@
     const notes = [];
     const balance = accountingConsolidatedTreasury();
     if (balance < 0) notes.push({ type: 'danger', title: 'Solde de caisse négatif', message: fmtMoney(balance), view: 'caisse', subtab: 'journal' });
-    filteredStock().forEach(r => {
-      const finalQty = (Number(r.initial) || 0) + (Number(r.bought) || 0) - (Number(r.sold) || 0);
-      if (finalQty < 0) notes.push({ type: 'warning', title: 'Stock négatif : ' + (r.item || 'Article'), message: fmtNum(finalQty, 2) + ' unité(s)', view: 'caisse', subtab: 'stock' });
+    inventoryStockRows().forEach(row => {
+      if (row.status === 'negative') notes.push({ type: 'danger', title: 'Stock négatif : ' + row.name, message: fmtNum(row.quantity, 2) + ' ' + row.unit, view: 'caisse', subtab: 'inventory' });
+      else if (row.status === 'low') notes.push({ type: 'warning', title: 'Stock minimum : ' + row.name, message: fmtNum(row.quantity, 2) + ' ' + row.unit + ' · minimum ' + fmtNum(row.minStock, 2), view: 'caisse', subtab: 'inventory' });
     });
     const grp = getActiveGroup();
     if (grp) {
@@ -4502,7 +4635,7 @@
 
   function computeManagementData() {
     const cash = filteredCash();
-    const stockRows = filteredStock();
+    const stockRows = inventoryStockRows();
     const projects = allProjects();
     const revenue = cash.filter(isSale).reduce((sum, row) => sum + (Number(row.entry) || 0), 0);
     const operatingExpenses = cash.filter(isOperatingExpense).reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
@@ -4513,10 +4646,7 @@
     const investments = investmentRows.reduce((sum, row) => sum + (Number(row.exit) || 0), 0);
     const bpCapital = state.businessPlan.equipements.reduce((sum, row) => sum + (Number(row.qty) || 0) * (Number(row.unitPrice) || 0), 0)
       + state.businessPlan.produits.reduce((sum, row) => sum + (Number(row.qty) || 0) * (Number(row.unitPrice) || 0), 0);
-    const stockValue = stockRows.reduce((sum, row) => {
-      const finalQty = (Number(row.initial) || 0) + (Number(row.bought) || 0) - (Number(row.sold) || 0);
-      return sum + Math.max(0, finalQty) * (Number(row.buyUnit) || 0);
-    }, 0);
+    const stockValue = inventoryTotalValue(stockRows);
     const netResult = revenue - operatingExpenses;
     const receivablesOutstanding = state.receivables.reduce((sum, row) => sum + outstanding(row), 0);
     const payablesOutstanding = state.payables.reduce((sum, row) => sum + outstanding(row), 0);
@@ -4799,6 +4929,7 @@
       notes: commercialField('comSaleNotes').trim(),
       createInvoice: commercialChecked('comSaleCreateInvoice'),
       createCash: commercialChecked('comSaleCreateCash'),
+      createStock: commercialChecked('comSaleCreateStock'),
       ...commercialTotals(input)
     };
   }
@@ -4857,6 +4988,10 @@
     commercialSetField('comProductUnit', 'pièce');
     commercialSetField('comProductPurchasePrice', 0);
     commercialSetField('comProductSalePrice', 0);
+    commercialSetField('comProductMinStock', 0);
+    commercialSetField('comProductValuationMethod', '');
+    const trackStock = document.getElementById('comProductTrackStock');
+    if (trackStock) trackStock.checked = true;
     const active = document.getElementById('comProductActive');
     if (active) active.checked = true;
     commercialSetField('comProductFormTitle', 'Ajouter un produit ou service');
@@ -4917,6 +5052,8 @@
     if (invoice) invoice.checked = true;
     const cash = document.getElementById('comSaleCreateCash');
     if (cash) cash.checked = false;
+    const stock = document.getElementById('comSaleCreateStock');
+    if (stock) stock.checked = false;
     commercialUpdateSalePreview();
   }
 
@@ -4956,6 +5093,7 @@
       const party = item.clientName || commercialPartyLabel('client', item.clientId);
       return (item.number || item.id) + ' · ' + party;
     }
+    if (type === 'purchaseOrders') return (item.number || item.id) + ' · ' + commercialSupplierLabel(item.supplierId) + ' · ' + commercialProductLabel(item.articleId);
     if (type === 'promotions') return item.name + ' · ' + (item.type === 'percentage' ? fmtNum(item.value, 1) + ' %' : fmtMoney(item.value));
     return item.name || item.id || '';
   }
@@ -4969,6 +5107,7 @@
       promotions: commercialCollection('promotions'),
       orders: commercialCollection('orders'),
       sales: commercialCollection('sales'),
+      purchaseOrders: state.inventory.purchaseOrders || [],
       projects: allProjects()
     };
     document.querySelectorAll('[data-com-options]').forEach(select => {
@@ -5230,7 +5369,7 @@
       { label: 'Capital investi', value: fmtMoney(managementData.capitalInvested), foot: managementData.capitalIsReal ? 'Comptabilisé · équipements payés' : 'Estimé · Business Plan, non comptabilisé', tone: '' },
       { label: 'Créances clients', value: fmtMoney(managementData.receivablesOutstanding), foot: `Suivi · ${managementData.receivables.length} créance(s), ${managementData.receivablesOverdue} en retard`, tone: managementData.receivablesOutstanding > 0 ? 'warn' : '' },
       { label: 'Dettes fournisseurs', value: fmtMoney(managementData.payablesOutstanding), foot: `Suivi · ${managementData.payables.length} dette(s), ${managementData.payablesOverdue} en retard`, tone: managementData.payablesOutstanding > 0 ? 'neg' : '' },
-      { label: 'Valeur du stock', value: fmtMoney(managementData.stockValue), foot: `Estimé · ${managementData.stockRows.length} fiche(s) au coût d’achat`, tone: '' },
+      { label: 'Valeur du stock', value: fmtMoney(managementData.stockValue), foot: `Valorisé · ${managementData.stockRows.length} article(s) · CUMP/FIFO`, tone: '' },
       { label: 'Projets actifs', value: fmtNum(managementData.activeProjects, 0), foot: `Suivi · ${managementData.projects.length} projet(s) au total`, tone: '' },
       { label: 'Taux de rentabilité', value: managementData.margin === null ? '—' : fmtNum(managementData.margin, 1) + ' %', foot: 'Calculé · résultat net / chiffre d’affaires', tone: managementData.margin !== null && managementData.margin >= 0 ? 'pos' : 'neg' }
     ];
@@ -5840,6 +5979,478 @@
     document.getElementById('cCancelBtn').style.display = 'inline-flex';
   }
 
+  function inventoryQuantity(value) {
+    return Math.round((Number(value) || 0) * 10000) / 10000;
+  }
+
+  function inventoryMoney(value) {
+    return Math.round((Number(value) || 0) * 100) / 100;
+  }
+
+  function inventoryProduct(key) {
+    if (!key) return null;
+    if (String(key).startsWith('legacy:')) {
+      const name = String(key).slice(7);
+      return commercialCollection('products').find(product => product.name === name) || null;
+    }
+    return commercialFind('products', key);
+  }
+
+  function inventoryMovementKey(movement) {
+    if (movement.articleId) return String(movement.articleId);
+    if (movement.item) {
+      const product = commercialCollection('products').find(item => item.name === movement.item);
+      return product ? String(product.id) : 'legacy:' + movement.item;
+    }
+    return 'legacy:';
+  }
+
+  function inventoryMovementLabel(movement, key) {
+    const product = inventoryProduct(key || inventoryMovementKey(movement));
+    return product ? product.name : movement.item || (key && key.startsWith('legacy:') ? key.slice(7) : 'Article supprimé');
+  }
+
+  function inventoryMovementUnit(key) {
+    const product = inventoryProduct(key);
+    return product ? product.unit || 'unité' : 'unité';
+  }
+
+  function inventoryMovementMethod(key) {
+    const product = inventoryProduct(key);
+    return product && product.valuationMethod ? product.valuationMethod : state.inventory.valuationMethod || 'CUMP';
+  }
+
+  function inventoryLegacyMovements() {
+    return state.stock.flatMap((row, index) => {
+      const product = commercialCollection('products').find(item => item.name === row.item);
+      const id = row.id || 'legacy_' + index;
+      const base = {
+        date: row.date || '',
+        articleId: product ? product.id : '',
+        item: row.item || 'Article',
+        reference: row.num || '',
+        notes: 'Ancienne fiche de stock',
+        affectsStock: true
+      };
+      const make = (type, quantity, sequence) => ({
+        ...base,
+        id: 'legacy_' + id + '_' + type,
+        type,
+        quantity: Math.max(0, Number(quantity) || 0),
+        unitCost: Math.max(0, Number(row.buyUnit) || 0),
+        sequence
+      });
+      return [make('initial', row.initial, 0), make('in', row.bought, 1), make('out', row.sold, 2)].filter(movement => movement.quantity > 0);
+    });
+  }
+
+  function inventoryAllMovements() {
+    const legacy = inventoryLegacyMovements();
+    const current = state.inventory.movements.map((movement, index) => ({ ...movement, _index: legacy.length + index }));
+    return legacy.concat(current).map((movement, index) => ({ ...movement, _index: movement._index == null ? index : movement._index })).sort((a, b) => {
+      const dateOrder = String(a.date || '').localeCompare(String(b.date || ''));
+      if (dateOrder) return dateOrder;
+      const sequenceA = a.sequence == null ? 5 : a.sequence;
+      const sequenceB = b.sequence == null ? 5 : b.sequence;
+      if (sequenceA !== sequenceB) return sequenceA - sequenceB;
+      return a._index - b._index;
+    });
+  }
+
+  function inventoryTypeLabel(type) {
+    return ({ in: 'Entrée', initial: 'Stock initial', out: 'Sortie', sale: 'Vente', adjustment: 'Ajustement', damage: 'Perte / endommagé', receipt: 'Réception' })[type] || type || 'Mouvement';
+  }
+
+  function inventoryMovementCost(movement, product) {
+    if (movement.unitCost !== '' && movement.unitCost != null && Number.isFinite(Number(movement.unitCost))) return Math.max(0, Number(movement.unitCost));
+    return Math.max(0, Number(product && product.purchasePrice) || 0);
+  }
+
+  function inventoryLedger(key, throughDate) {
+    const product = inventoryProduct(key);
+    const method = inventoryMovementMethod(key);
+    const movements = inventoryAllMovements().filter(movement => inventoryMovementKey(movement) === String(key) && (!throughDate || !movement.date || movement.date <= throughDate));
+    let quantity = 0;
+    let value = 0;
+    let layers = [];
+    let error = '';
+    const entries = [];
+    movements.forEach(movement => {
+      const beforeQuantity = quantity;
+      const beforeValue = value;
+      const rawQuantity = Math.abs(Number(movement.quantity) || 0);
+      const signedQuantity = Number(movement.quantity) || 0;
+      const affectsStock = movement.affectsStock !== false;
+      const isAdjustment = movement.type === 'adjustment';
+      const isInflow = affectsStock && (movement.type === 'in' || movement.type === 'initial' || movement.type === 'receipt' || (isAdjustment && signedQuantity > 0));
+      const isOutflow = affectsStock && (movement.type === 'out' || movement.type === 'sale' || movement.type === 'damage' || (isAdjustment && signedQuantity < 0));
+      let delta = 0;
+      let cost = 0;
+      let appliedUnitCost = inventoryMovementCost(movement, product);
+      if (!affectsStock) {
+        cost = inventoryMoney(rawQuantity * appliedUnitCost);
+      } else if (isInflow) {
+        const unitCost = appliedUnitCost;
+        delta = rawQuantity;
+        cost = inventoryMoney(rawQuantity * unitCost);
+        quantity = inventoryQuantity(quantity + rawQuantity);
+        value = inventoryMoney(value + cost);
+        if (method === 'FIFO' && rawQuantity > 0) layers.push({ quantity: rawQuantity, unitCost });
+        appliedUnitCost = unitCost;
+      } else if (isOutflow) {
+        const fallback = product ? Math.max(0, Number(product.purchasePrice) || 0) : appliedUnitCost;
+        if (method === 'FIFO') {
+          let remaining = rawQuantity;
+          let fifoCost = 0;
+          while (remaining > 0 && layers.length) {
+            const layer = layers[0];
+            const taken = Math.min(remaining, layer.quantity);
+            fifoCost += taken * layer.unitCost;
+            layer.quantity = inventoryQuantity(layer.quantity - taken);
+            remaining = inventoryQuantity(remaining - taken);
+            if (layer.quantity <= 0) layers.shift();
+          }
+          if (remaining > 0) {
+            fifoCost += remaining * fallback;
+            error = 'Stock insuffisant pour ' + inventoryMovementLabel(movement, key) + '.';
+          }
+          cost = inventoryMoney(fifoCost);
+          appliedUnitCost = rawQuantity ? inventoryMoney(cost / rawQuantity) : 0;
+          quantity = inventoryQuantity(quantity - rawQuantity);
+          value = inventoryMoney(value - cost);
+          if (Math.abs(quantity) < 0.0001) { quantity = 0; layers = []; }
+          if (Math.abs(value) < 0.01) value = 0;
+        } else {
+          const average = quantity > 0 ? value / quantity : fallback;
+          cost = inventoryMoney(rawQuantity * average);
+          appliedUnitCost = inventoryMoney(average);
+          quantity = inventoryQuantity(quantity - rawQuantity);
+          value = inventoryMoney(value - cost);
+          if (beforeQuantity < rawQuantity) error = 'Stock insuffisant pour ' + inventoryMovementLabel(movement, key) + '.';
+          if (Math.abs(quantity) < 0.0001) { quantity = 0; value = 0; }
+          if (quantity < 0) value = inventoryMoney(quantity * average);
+        }
+        delta = -rawQuantity;
+      }
+      entries.push({
+        ...movement,
+        key: String(key),
+        beforeQuantity: inventoryQuantity(beforeQuantity),
+        afterQuantity: inventoryQuantity(quantity),
+        beforeValue: inventoryMoney(beforeValue),
+        afterValue: inventoryMoney(value),
+        quantityDelta: inventoryQuantity(delta),
+        cost,
+        unitCost: inventoryMoney(appliedUnitCost),
+        error
+      });
+    });
+    return {
+      key: String(key),
+      product,
+      method,
+      quantity: inventoryQuantity(quantity),
+      value: inventoryMoney(value),
+      unitCost: quantity > 0 ? inventoryMoney(value / quantity) : 0,
+      layers,
+      entries,
+      error
+    };
+  }
+
+  function inventoryStockKeys() {
+    const keys = new Set();
+    commercialCollection('products').forEach(product => {
+      if (product.trackStock !== false && product.kind !== 'Service') keys.add(String(product.id));
+    });
+    inventoryAllMovements().forEach(movement => keys.add(inventoryMovementKey(movement)));
+    return [...keys].filter(Boolean);
+  }
+
+  function inventoryStockRows(throughDate) {
+    return inventoryStockKeys().map(key => {
+      const ledger = inventoryLedger(key, throughDate);
+      const product = ledger.product;
+      const minStock = Math.max(0, Number(product && product.minStock) || 0);
+      const status = ledger.quantity < 0 ? 'negative' : minStock > 0 && ledger.quantity <= minStock ? 'low' : 'ok';
+      return {
+        ...ledger,
+        name: inventoryMovementLabel({ item: product ? product.name : '' }, key),
+        unit: inventoryMovementUnit(key),
+        supplierId: product ? product.supplierId || '' : '',
+        minStock,
+        status
+      };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  function inventoryTotalValue(rows) {
+    return inventoryMoney((rows || inventoryStockRows()).reduce((sum, row) => sum + row.value, 0));
+  }
+
+  function inventoryAvailable(key, throughDate) {
+    return inventoryLedger(key, throughDate).quantity;
+  }
+
+  function inventoryCanFulfill(key, quantity, throughDate) {
+    const needed = Math.abs(Number(quantity) || 0);
+    const available = inventoryAvailable(key, throughDate);
+    return needed <= available + 0.0001 && available >= 0;
+  }
+
+  function inventoryRecordMovement(data) {
+    const product = commercialFind('products', data.articleId);
+    if (!product) throw new Error('Choisissez un article du catalogue.');
+    if (product.trackStock === false || product.kind === 'Service') throw new Error('Cet article n’est pas suivi en stock.');
+    if (!data.date || isAccountingDateClosed(data.date)) throw new Error('La date du mouvement est invalide ou appartient à une période clôturée.');
+    const type = data.type || 'in';
+    if (!['in', 'out', 'adjustment', 'damage'].includes(type)) throw new Error('Type de mouvement invalide.');
+    const rawQuantity = Number(data.quantity) || 0;
+    const quantity = type === 'adjustment' ? inventoryQuantity(rawQuantity) : inventoryQuantity(Math.abs(rawQuantity));
+    if (!quantity) throw new Error('La quantité doit être non nulle.');
+    if (type !== 'adjustment' && rawQuantity < 0) throw new Error('La quantité doit être positive.');
+    const affectsStock = data.affectsStock !== false;
+    if (affectsStock && (type === 'out' || type === 'damage' || (type === 'adjustment' && quantity < 0))) {
+      if (!inventoryCanFulfill(product.id, quantity, data.date)) throw new Error('Quantité disponible insuffisante pour ' + product.name + '.');
+    }
+    const movement = {
+      id: uid('im'),
+      date: data.date,
+      articleId: String(product.id),
+      item: product.name,
+      type,
+      quantity,
+      unitCost: inventoryMoney(inventoryMovementCost(data, product)),
+      reference: String(data.reference || '').trim(),
+      supplierId: String(data.supplierId || product.supplierId || ''),
+      projectId: String(data.projectId || ''),
+      saleId: String(data.saleId || ''),
+      orderId: String(data.orderId || ''),
+      receiptId: String(data.receiptId || ''),
+      countId: String(data.countId || ''),
+      notes: String(data.notes || '').trim(),
+      affectsStock,
+      createdAt: new Date().toISOString()
+    };
+    const hadLedgerError = inventoryLedger(product.id).error;
+    state.inventory.movements.push(movement);
+    const nextLedgerError = inventoryLedger(product.id).error;
+    if (nextLedgerError && !hadLedgerError) {
+      state.inventory.movements.pop();
+      throw new Error('Ce mouvement rétroactif créerait un stock négatif à une date ultérieure.');
+    }
+    return movement;
+  }
+
+  function inventoryRecordSale(sale) {
+    if (!sale || !sale.productId || !(Number(sale.quantity) > 0)) return null;
+    const product = commercialFind('products', sale.productId);
+    if (!product || product.trackStock === false || product.kind === 'Service') return null;
+    return inventoryRecordMovement({ date: sale.date, articleId: sale.productId, type: 'out', quantity: sale.quantity, reference: sale.number, projectId: sale.projectId, saleId: sale.id, notes: 'Vente ' + (sale.number || sale.id) });
+  }
+
+  function inventoryCreatePurchaseOrder(data) {
+    const product = commercialFind('products', data.articleId);
+    const supplier = (state.suppliers || []).find(row => String(row.id) === String(data.supplierId));
+    const quantity = inventoryQuantity(data.quantity);
+    const unitCost = inventoryMoney(data.unitCost);
+    if (!product || product.trackStock === false || product.kind === 'Service' || !supplier || !data.date || quantity <= 0 || unitCost < 0) throw new Error('Complétez le bon de commande avec un article stockable.');
+    if (isAccountingDateClosed(data.date)) throw new Error('La date appartient à une période clôturée.');
+    const order = {
+      id: uid('po'),
+      number: String(data.number || '').trim() || 'PO-' + String(state.inventory.purchaseOrders.length + 1).padStart(4, '0'),
+      date: data.date,
+      supplierId: String(supplier.id),
+      articleId: String(product.id),
+      quantity,
+      unitCost,
+      expectedDate: data.expectedDate || '',
+      receivedQuantity: 0,
+      status: 'Confirmée',
+      notes: String(data.notes || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+    if (state.inventory.purchaseOrders.some(row => row.number === order.number)) throw new Error('Ce numéro de bon de commande existe déjà.');
+    state.inventory.purchaseOrders.push(order);
+    return order;
+  }
+
+  function inventoryCreateReceipt(data) {
+    const order = state.inventory.purchaseOrders.find(row => String(row.id) === String(data.orderId));
+    if (!order) throw new Error('Bon de commande introuvable.');
+    const received = inventoryQuantity(data.received);
+    const accepted = inventoryQuantity(data.accepted);
+    const damaged = inventoryQuantity(data.damaged);
+    const unitCost = inventoryMoney(data.unitCost);
+    if (!data.date || isAccountingDateClosed(data.date)) throw new Error('La date de réception est invalide ou appartient à une période clôturée.');
+    if (received <= 0 || accepted < 0 || damaged < 0 || inventoryQuantity(accepted + damaged) !== received) throw new Error('Quantité reçue = acceptée + endommagée.');
+    const remaining = inventoryQuantity(Math.max(0, (Number(order.quantity) || 0) - (Number(order.receivedQuantity) || 0)));
+    if (received > remaining + 0.0001) throw new Error('La quantité reçue dépasse le reliquat commandé.');
+    if (state.inventory.receipts.some(row => row.number === String(data.number || '').trim())) throw new Error('Ce numéro de bon de réception existe déjà.');
+    const receipt = {
+      id: uid('br'),
+      number: String(data.number || '').trim() || 'BR-' + String(state.inventory.receipts.length + 1).padStart(4, '0'),
+      date: data.date,
+      orderId: order.id,
+      supplierId: order.supplierId,
+      articleId: order.articleId,
+      received,
+      accepted,
+      damaged,
+      unitCost,
+      notes: String(data.notes || '').trim(),
+      createdAt: new Date().toISOString()
+    };
+    const beforeMovements = state.inventory.movements.length;
+    try {
+      if (accepted > 0) inventoryRecordMovement({ date: receipt.date, articleId: order.articleId, type: 'in', quantity: accepted, unitCost, reference: receipt.number, supplierId: order.supplierId, orderId: order.id, receiptId: receipt.id, notes: 'Réception ' + receipt.number });
+      if (damaged > 0) inventoryRecordMovement({ date: receipt.date, articleId: order.articleId, type: 'damage', quantity: damaged, unitCost, reference: receipt.number, supplierId: order.supplierId, orderId: order.id, receiptId: receipt.id, notes: 'Marchandises endommagées · ' + receipt.number, affectsStock: false });
+    } catch (error) {
+      state.inventory.movements = state.inventory.movements.slice(0, beforeMovements);
+      throw error;
+    }
+    state.inventory.receipts.push(receipt);
+    order.receivedQuantity = inventoryQuantity((Number(order.receivedQuantity) || 0) + received);
+    order.status = order.receivedQuantity >= order.quantity ? 'Reçue' : 'Partiellement reçue';
+    return receipt;
+  }
+
+  function inventoryCreateCount(data) {
+    const product = commercialFind('products', data.articleId);
+    if (!product || product.trackStock === false || product.kind === 'Service' || !data.date || isAccountingDateClosed(data.date)) throw new Error('Article stockable ou date d’inventaire invalide.');
+    const counted = inventoryQuantity(data.counted);
+    if (counted < 0) throw new Error('La quantité comptée ne peut pas être négative.');
+    const expected = inventoryAvailable(product.id, data.date);
+    const difference = inventoryQuantity(counted - expected);
+    const count = {
+      id: uid('ic'),
+      date: data.date,
+      articleId: String(product.id),
+      expectedQuantity: expected,
+      countedQuantity: counted,
+      difference,
+      reason: String(data.reason || 'Inventaire physique').trim(),
+      notes: String(data.notes || '').trim(),
+      adjustmentMovementId: '',
+      createdAt: new Date().toISOString()
+    };
+    if (difference !== 0) {
+      const ledger = inventoryLedger(product.id, data.date);
+      const movement = inventoryRecordMovement({ date: data.date, articleId: product.id, type: 'adjustment', quantity: difference, unitCost: ledger.unitCost || product.purchasePrice, reference: count.reason, projectId: data.projectId || '', countId: count.id, notes: count.notes });
+      count.adjustmentMovementId = movement.id;
+    }
+    state.inventory.counts.push(count);
+    return count;
+  }
+
+  function inventoryRotation(start, end) {
+    if (!start || !end || end < start) return [];
+    const days = Math.max(1, Math.round((new Date(end + 'T00:00:00Z').getTime() - new Date(start + 'T00:00:00Z').getTime()) / 86400000) + 1);
+    const before = accountingDateOffset(start, -1);
+    return inventoryStockRows(end).map(row => {
+      const opening = inventoryLedger(row.key, before);
+      const entries = row.entries.filter(entry => entry.date >= start && entry.date <= end);
+      const incoming = entries.filter(entry => entry.quantityDelta > 0).reduce((sum, entry) => sum + entry.quantityDelta, 0);
+      const outgoingRows = entries.filter(entry => ['out', 'sale'].includes(entry.type) && entry.quantityDelta < 0);
+      const outgoing = outgoingRows.reduce((sum, entry) => sum + Math.abs(entry.quantityDelta), 0);
+      const damage = entries.filter(entry => entry.type === 'damage').reduce((sum, entry) => sum + Math.abs(Number(entry.quantity) || 0), 0);
+      const average = inventoryQuantity(Math.max(0, (opening.quantity + row.quantity) / 2));
+      const ratio = average > 0 ? outgoing / average : null;
+      return {
+        key: row.key,
+        name: row.name,
+        unit: row.unit,
+        openingQuantity: opening.quantity,
+        incoming: inventoryQuantity(incoming),
+        outgoing: inventoryQuantity(outgoing),
+        damage: inventoryQuantity(damage),
+        closingQuantity: row.quantity,
+        averageQuantity: average,
+        rotation: ratio === null ? null : inventoryQuantity(ratio),
+        days: ratio === null || ratio <= 0 ? null : inventoryQuantity(days / ratio),
+        closingValue: row.value,
+        costOfSales: inventoryMoney(outgoingRows.reduce((sum, entry) => sum + entry.cost, 0))
+      };
+    }).sort((a, b) => (a.days == null ? -1 : a.days) - (b.days == null ? -1 : b.days));
+  }
+
+  function renderInventory() {
+    const rows = inventoryStockRows();
+    const method = state.inventory.valuationMethod || 'CUMP';
+    document.getElementById('inventoryMethod').value = method;
+    const lowCount = rows.filter(row => row.status === 'low' || row.status === 'negative').length;
+    const movementCount = inventoryAllMovements().filter(inSelectedPeriod).length;
+    document.getElementById('inventoryStats').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Valeur du stock</div><div class="kpi-value">${fmtMoney(inventoryTotalValue(rows))}</div><div class="kpi-foot">${esc(method)} · valorisation des mouvements</div></div>
+      <div class="kpi-card"><div class="kpi-label">Articles suivis</div><div class="kpi-value">${rows.length}</div><div class="kpi-foot">catalogue commercial réutilisé</div></div>
+      <div class="kpi-card"><div class="kpi-label">Alertes de seuil</div><div class="kpi-value ${lowCount ? 'neg' : 'pos'}">${lowCount}</div><div class="kpi-foot">stock minimum ou négatif</div></div>
+      <div class="kpi-card"><div class="kpi-label">Mouvements</div><div class="kpi-value">${movementCount}</div><div class="kpi-foot">sur la période sélectionnée</div></div>`;
+    document.getElementById('inventoryArticleBody').innerHTML = rows.length ? rows.map(row => `<tr><td><strong>${esc(row.name)}</strong></td><td>${esc(row.unit)}<div class="card-sub">${esc(commercialSupplierLabel(row.supplierId))}</div></td><td><span class="badge badge-blue">${esc(row.method)}</span></td><td class="num">${fmtNum(row.minStock, 2)}</td><td class="num ${row.quantity < 0 ? 'neg' : ''}"><strong>${fmtNum(row.quantity, 2)}</strong></td><td class="num">${fmtMoney(row.unitCost)}</td><td class="num">${fmtMoney(row.value)}</td><td><span class="badge ${row.status === 'negative' ? 'badge-red' : row.status === 'low' ? 'badge-amber' : 'badge-green'}">${row.status === 'negative' ? 'Négatif' : row.status === 'low' ? 'Stock minimum' : 'OK'}</span></td></tr>`).join('') : '<tr><td colspan="8" class="empty-state">Aucun article suivi. Ajoutez un produit au catalogue Commercial.</td></tr>';
+    const counts = [...state.inventory.counts].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('inventoryCountBody').innerHTML = counts.length ? counts.map(count => `<tr><td><strong>${esc(count.date)}</strong><div class="card-sub">${esc(commercialProductLabel(count.articleId))}</div></td><td class="num">${fmtNum(count.expectedQuantity, 2)}</td><td class="num">${fmtNum(count.countedQuantity, 2)}</td><td class="num ${count.difference < 0 ? 'neg' : 'pos'}">${fmtNum(count.difference, 2)}</td><td>${count.adjustmentMovementId ? esc(count.adjustmentMovementId) : 'Aucune correction'}<div class="card-sub">${esc(count.reason || '')}</div></td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">Aucun inventaire physique enregistré.</td></tr>';
+    const selectedArticle = document.getElementById('inventoryHistoryArticle').value;
+    const history = inventoryStockRows().flatMap(row => row.entries).filter(entry => (!selectedArticle || entry.key === selectedArticle) && inSelectedPeriod(entry)).sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(b.id).localeCompare(String(a.id)));
+    document.getElementById('inventoryMovementBody').innerHTML = history.length ? history.map(entry => `<tr><td>${esc(entry.date)}</td><td><strong>${esc(inventoryMovementLabel(entry, entry.key))}</strong></td><td>${esc(inventoryTypeLabel(entry.type))}<div class="card-sub">${esc(entry.reference || '')} ${esc(entry.notes || '')}</div></td><td class="num pos">${entry.quantityDelta > 0 ? fmtNum(entry.quantityDelta, 2) : '—'}</td><td class="num neg">${entry.quantityDelta < 0 ? fmtNum(Math.abs(entry.quantityDelta), 2) : '—'}</td><td class="num">${fmtMoney(entry.unitCost)}</td><td class="num">${fmtMoney(entry.cost)}</td><td class="num ${entry.afterQuantity < 0 ? 'neg' : ''}">${fmtNum(entry.afterQuantity, 2)}</td></tr>`).join('') : '<tr><td colspan="8" class="empty-state">Aucun mouvement sur cette période.</td></tr>';
+    const orders = [...state.inventory.purchaseOrders].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('purchaseOrderBody').innerHTML = orders.length ? orders.map(order => `<tr><td><strong>${esc(order.number)}</strong><div class="card-sub">${esc(commercialSupplierLabel(order.supplierId))} · ${esc(order.date)}</div></td><td>${esc(commercialProductLabel(order.articleId))}</td><td class="num">${fmtNum(order.quantity, 2)}</td><td class="num">${fmtNum(order.receivedQuantity, 2)}</td><td><span class="badge ${order.status === 'Reçue' ? 'badge-green' : order.status === 'Annulée' ? 'badge-red' : 'badge-amber'}">${esc(order.status)}</span></td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">Aucun bon de commande fournisseur.</td></tr>';
+    const receipts = [...state.inventory.receipts].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    document.getElementById('receiptBody').innerHTML = receipts.length ? receipts.map(receipt => `<tr><td><strong>${esc(receipt.number)}</strong><div class="card-sub">${esc(receipt.date)} · ${esc((state.inventory.purchaseOrders.find(order => order.id === receipt.orderId) || {}).number || receipt.orderId)}</div></td><td>${esc(commercialProductLabel(receipt.articleId))}</td><td class="num pos">${fmtNum(receipt.accepted, 2)}</td><td class="num neg">${fmtNum(receipt.damaged, 2)}</td><td class="num">${fmtMoney(inventoryMoney(receipt.accepted * receipt.unitCost))}</td></tr>`).join('') : '<tr><td colspan="5" class="empty-state">Aucun bon de réception.</td></tr>';
+    const startInput = document.getElementById('rotationStart');
+    const endInput = document.getElementById('rotationEnd');
+    if (!startInput.value || !endInput.value) setInventoryDefaults();
+    const rotation = inventoryRotation(startInput.value, endInput.value);
+    document.getElementById('rotationBody').innerHTML = rotation.length ? rotation.map(row => `<tr><td><strong>${esc(row.name)}</strong></td><td class="num">${fmtNum(row.openingQuantity, 2)}</td><td class="num pos">${fmtNum(row.incoming, 2)}</td><td class="num neg">${fmtNum(row.outgoing, 2)}</td><td class="num">${fmtNum(row.closingQuantity, 2)}</td><td class="num">${fmtNum(row.averageQuantity, 2)}</td><td class="num">${row.rotation === null ? '—' : fmtNum(row.rotation, 2) + '×'}</td><td class="num">${row.days === null ? '—' : fmtNum(row.days, 1) + ' j'}</td><td class="num">${fmtMoney(row.closingValue)}</td></tr>`).join('') : '<tr><td colspan="9" class="empty-state">Aucun article à analyser.</td></tr>';
+    updateInventoryCountPreview();
+  }
+
+  function updateInventoryCountPreview() {
+    const articleId = document.getElementById('icArticle').value;
+    const date = document.getElementById('icDate').value;
+    if (!articleId || !date) return;
+    const expected = inventoryAvailable(articleId, date);
+    const counted = Number(document.getElementById('icCounted').value) || 0;
+    document.getElementById('icExpected').value = expected;
+    document.getElementById('icDifference').value = inventoryQuantity(counted - expected);
+  }
+
+  function setInventoryDefaults() {
+    const today = todayInputValue();
+    const values = { imDate: today, icDate: today, poDate: today, brDate: today, rotationStart: today.slice(0, 8) + '01', rotationEnd: today };
+    Object.keys(values).forEach(id => {
+      const element = document.getElementById(id);
+      if (element && !element.value) element.value = values[id];
+    });
+    if (!document.getElementById('poNumber').value) document.getElementById('poNumber').value = 'PO-' + new Date().getFullYear() + '-' + String(state.inventory.purchaseOrders.length + 1).padStart(3, '0');
+    if (!document.getElementById('brNumber').value) document.getElementById('brNumber').value = 'BR-' + new Date().getFullYear() + '-' + String(state.inventory.receipts.length + 1).padStart(3, '0');
+  }
+
+  function resetInventoryMovementForm() {
+    const form = document.getElementById('inventoryMovementForm');
+    if (form) form.reset();
+    setInventoryDefaults();
+    document.getElementById('imType').value = 'in';
+    document.getElementById('imQuantity').value = 1;
+    document.getElementById('imUnitCost').value = 0;
+  }
+
+  function resetPurchaseOrderForm() {
+    const form = document.getElementById('purchaseOrderForm');
+    if (form) form.reset();
+    setInventoryDefaults();
+    document.getElementById('poQuantity').value = 1;
+    document.getElementById('poUnitCost').value = 0;
+  }
+
+  function resetReceiptForm() {
+    const form = document.getElementById('receiptForm');
+    if (form) form.reset();
+    setInventoryDefaults();
+    document.getElementById('brReceived').value = 0;
+    document.getElementById('brAccepted').value = 0;
+    document.getElementById('brDamaged').value = 0;
+    document.getElementById('brUnitCost').value = 0;
+  }
+
   function renderCaisse() {
     // 1. Journal
     const sortedCash = [...filteredCash()].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -6045,6 +6656,7 @@
     renderFinancialReports();
     renderAgedBalances();
     renderCommercial();
+    renderInventory();
   }
 
   /* ==================== EVENT BINDING ==================== */
@@ -6915,6 +7527,9 @@
       purchasePrice: Math.max(0, commercialNumberField('comProductPurchasePrice')),
       salePrice: Math.max(0, commercialNumberField('comProductSalePrice')),
       active: commercialChecked('comProductActive'),
+      minStock: Math.max(0, commercialNumberField('comProductMinStock')),
+      valuationMethod: commercialField('comProductValuationMethod') || '',
+      trackStock: commercialChecked('comProductTrackStock'),
       createdAt: previous && previous.createdAt ? previous.createdAt : new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
@@ -7055,13 +7670,17 @@
     if (draft.amountPaid > draft.total) { showToast('Le montant encaissé ne peut pas dépasser le total de la vente.', 'warning'); return; }
     if (draft.paymentStatus === 'Partielle' && (draft.amountPaid <= 0 || draft.amountPaid >= draft.total)) { showToast('Pour un paiement partiel, saisissez un montant supérieur à zéro et inférieur au total.', 'warning'); return; }
     const amountPaid = draft.paymentStatus === 'Payée' ? draft.total : draft.paymentStatus === 'Impayée' ? 0 : draft.amountPaid;
-    const { createInvoice, createCash, ...saleData } = draft;
+    const { createInvoice, createCash, createStock, ...saleData } = draft;
     const sale = {
       id: uid('cs'), ...saleData, amountPaid,
       productName: product.name,
       clientName: commercialPartyLabel('client', draft.clientId),
       invoiceId: '', cashId: '', createdAt: new Date().toISOString()
     };
+    if (createStock) {
+      if (product.trackStock === false || product.kind === 'Service') { showToast('Cet article n’est pas suivi en stock.', 'warning'); return; }
+      try { inventoryRecordSale(sale); } catch (error) { showToast(error.message, 'danger'); return; }
+    }
     state.commercial.sales.unshift(sale);
     if (createInvoice) createCommercialInvoice(sale);
     if (createCash) syncCommercialCash(sale);
@@ -7131,6 +7750,8 @@
     if (invoice) invoice.checked = true;
     const cash = document.getElementById('comSaleCreateCash');
     if (cash) cash.checked = false;
+    const stock = document.getElementById('comSaleCreateStock');
+    if (stock) stock.checked = false;
     commercialUpdateSalePreview();
   }
 
@@ -7150,6 +7771,10 @@
       commercialSetField('comProductSupplier', product.supplierId || '');
       commercialSetField('comProductPurchasePrice', product.purchasePrice || 0);
       commercialSetField('comProductSalePrice', product.salePrice || 0);
+      commercialSetField('comProductMinStock', product.minStock || 0);
+      commercialSetField('comProductValuationMethod', product.valuationMethod || '');
+      const trackStock = document.getElementById('comProductTrackStock');
+      if (trackStock) trackStock.checked = product.trackStock !== false;
       const active = document.getElementById('comProductActive');
       if (active) active.checked = product.active !== false;
       commercialSetField('comProductFormTitle', 'Modifier le produit ou service');
@@ -7161,8 +7786,10 @@
     const deleteProduct = event.target.closest('[data-delete-com-product]');
     if (deleteProduct) {
       const id = deleteProduct.getAttribute('data-delete-com-product');
-      if (commercialCollection('sales').some(sale => sale.productId === id) || commercialCollection('orders').some(order => order.productId === id)) {
-        showToast('Ce produit est utilisé par une vente ou une commande. Désactivez-le plutôt que de le supprimer.', 'warning');
+      const product = commercialFind('products', id);
+      const hasStockHistory = state.inventory.movements.some(movement => String(movement.articleId) === String(id)) || state.stock.some(row => row.item === (product ? product.name : ''));
+      if (commercialCollection('sales').some(sale => sale.productId === id) || commercialCollection('orders').some(order => order.productId === id) || hasStockHistory) {
+        showToast('Ce produit est utilisé par une vente, une commande ou un historique de stock. Désactivez-le plutôt que de le supprimer.', 'warning');
         return;
       }
       askConfirm('Supprimer ce produit du catalogue ?', 'Son historique de prix sera également retiré.', () => {
@@ -7345,7 +7972,13 @@
     if (deleteSale) {
       const sale = commercialFind('sales', deleteSale.getAttribute('data-delete-com-sale'));
       if (!sale) return;
-      askConfirm('Supprimer cette vente ?', 'Sa facture et son encaissement de caisse lié seront aussi supprimés.', () => {
+      askConfirm('Supprimer cette vente ?', 'Sa facture et son encaissement de caisse lié seront aussi supprimés. Une sortie de stock liée sera annulée par un mouvement inverse.', () => {
+        const stockMovement = state.inventory.movements.find(movement => movement.saleId === sale.id && movement.type === 'out');
+        if (stockMovement) {
+          try {
+            inventoryRecordMovement({ date: todayInputValue(), articleId: stockMovement.articleId, type: 'in', quantity: stockMovement.quantity, unitCost: stockMovement.unitCost, reference: 'ANN-' + (sale.number || sale.id), notes: 'Annulation de la vente ' + (sale.number || sale.id) });
+          } catch (error) { showToast(error.message, 'danger'); return; }
+        }
         state.commercial.sales = state.commercial.sales.filter(row => row.id !== sale.id);
         state.commercial.invoices = state.commercial.invoices.filter(row => row.saleId !== sale.id);
         const linkedCash = state.caisse.find(row => row.commercialSaleId === sale.id || row.id === sale.cashId);
@@ -8042,11 +8675,132 @@
     });
   }
 
+  document.getElementById('inventorySettingsForm').addEventListener('submit', event => {
+    event.preventDefault();
+    state.inventory.valuationMethod = document.getElementById('inventoryMethod').value === 'FIFO' ? 'FIFO' : 'CUMP';
+    saveState(); renderAll();
+    showToast('Règle globale de valorisation : ' + state.inventory.valuationMethod, 'success');
+  });
+
+  document.getElementById('inventoryMovementForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const rawType = document.getElementById('imType').value;
+    const isDecrease = rawType === 'adjustment-out';
+    const type = rawType.startsWith('adjustment') ? 'adjustment' : rawType;
+    const rawQuantity = Math.abs(Number(document.getElementById('imQuantity').value) || 0);
+    try {
+      inventoryRecordMovement({
+        date: document.getElementById('imDate').value,
+        articleId: document.getElementById('imArticle').value,
+        type,
+        quantity: type === 'adjustment' && isDecrease ? -rawQuantity : rawQuantity,
+        unitCost: document.getElementById('imUnitCost').value,
+        reference: document.getElementById('imReference').value,
+        supplierId: document.getElementById('imSupplier').value,
+        projectId: document.getElementById('imProject').value,
+        notes: document.getElementById('imNotes').value
+      });
+      resetInventoryMovementForm();
+      saveState(); renderAll();
+      showToast('Mouvement de stock enregistré', 'success');
+    } catch (error) { showToast(error.message, 'danger'); }
+  });
+
+  document.getElementById('inventoryCountForm').addEventListener('submit', event => {
+    event.preventDefault();
+    try {
+      const count = inventoryCreateCount({
+        date: document.getElementById('icDate').value,
+        articleId: document.getElementById('icArticle').value,
+        counted: document.getElementById('icCounted').value,
+        reason: document.getElementById('icReason').value,
+        notes: document.getElementById('icNotes').value
+      });
+      event.target.reset();
+      setInventoryDefaults();
+      saveState(); renderAll();
+      showToast('Inventaire enregistré · écart ' + fmtNum(count.difference, 2), count.difference === 0 ? 'success' : 'warning');
+    } catch (error) { showToast(error.message, 'danger'); }
+  });
+
+  document.getElementById('purchaseOrderForm').addEventListener('submit', event => {
+    event.preventDefault();
+    try {
+      inventoryCreatePurchaseOrder({
+        number: document.getElementById('poNumber').value,
+        date: document.getElementById('poDate').value,
+        supplierId: document.getElementById('poSupplier').value,
+        articleId: document.getElementById('poArticle').value,
+        quantity: document.getElementById('poQuantity').value,
+        unitCost: document.getElementById('poUnitCost').value,
+        expectedDate: document.getElementById('poExpectedDate').value,
+        notes: document.getElementById('poNotes').value
+      });
+      resetPurchaseOrderForm();
+      saveState(); renderAll();
+      showToast('Bon de commande fournisseur créé', 'success');
+    } catch (error) { showToast(error.message, 'danger'); }
+  });
+
+  document.getElementById('receiptForm').addEventListener('submit', event => {
+    event.preventDefault();
+    try {
+      inventoryCreateReceipt({
+        number: document.getElementById('brNumber').value,
+        date: document.getElementById('brDate').value,
+        orderId: document.getElementById('brOrder').value,
+        received: document.getElementById('brReceived').value,
+        accepted: document.getElementById('brAccepted').value,
+        damaged: document.getElementById('brDamaged').value,
+        unitCost: document.getElementById('brUnitCost').value,
+        notes: document.getElementById('brNotes').value
+      });
+      resetReceiptForm();
+      saveState(); renderAll();
+      showToast('Réception enregistrée et stock mis à jour', 'success');
+    } catch (error) { showToast(error.message, 'danger'); }
+  });
+
+  ['icArticle', 'icDate', 'icCounted'].forEach(id => {
+    document.getElementById(id).addEventListener('input', updateInventoryCountPreview);
+    document.getElementById(id).addEventListener('change', updateInventoryCountPreview);
+  });
+  document.getElementById('imArticle').addEventListener('change', () => {
+    const product = commercialFind('products', document.getElementById('imArticle').value);
+    if (product) document.getElementById('imUnitCost').value = product.purchasePrice || 0;
+  });
+  document.getElementById('poArticle').addEventListener('change', () => {
+    const product = commercialFind('products', document.getElementById('poArticle').value);
+    if (!product) return;
+    document.getElementById('poUnitCost').value = product.purchasePrice || 0;
+    if (product.supplierId) document.getElementById('poSupplier').value = product.supplierId;
+  });
+  document.getElementById('brOrder').addEventListener('change', () => {
+    const order = state.inventory.purchaseOrders.find(row => row.id === document.getElementById('brOrder').value);
+    if (!order) return;
+    const remaining = inventoryQuantity(Math.max(0, order.quantity - (Number(order.receivedQuantity) || 0)));
+    document.getElementById('brReceived').value = remaining;
+    document.getElementById('brAccepted').value = remaining;
+    document.getElementById('brDamaged').value = 0;
+    document.getElementById('brUnitCost').value = order.unitCost || 0;
+  });
+  document.getElementById('inventoryHistoryArticle').addEventListener('change', renderInventory);
+  document.getElementById('rotationStart').addEventListener('change', renderInventory);
+  document.getElementById('rotationEnd').addEventListener('change', renderInventory);
+
+  document.getElementById('btnExportInventoryCsv').addEventListener('click', () => {
+    const lines = [['Date', 'Article', 'Type', 'Référence', 'Quantité entrée', 'Quantité sortie', 'Coût unitaire', 'Valeur', 'Stock après'].map(csvCell).join(';')];
+    inventoryStockRows().flatMap(row => row.entries).forEach(entry => lines.push([entry.date, inventoryMovementLabel(entry, entry.key), inventoryTypeLabel(entry.type), entry.reference || '', entry.quantityDelta > 0 ? entry.quantityDelta : 0, entry.quantityDelta < 0 ? Math.abs(entry.quantityDelta) : 0, entry.unitCost, entry.cost, entry.afterQuantity].map(csvCell).join(';')));
+    downloadText('historique_stocks.csv', '\uFEFF' + lines.join('\n'), 'text/csv;charset=utf-8');
+    showToast('Historique des stocks exporté', 'success');
+  });
+
   // Init default dates & render
   const todayStr = todayInputValue();
   document.getElementById('cDate').value = todayStr;
   document.getElementById('sDate').value = todayStr;
   setAccountingDefaults();
+  setInventoryDefaults();
   resetPlanningAssumptionsForm();
   resetProjForm();
   commercialResetCategoryForm();
