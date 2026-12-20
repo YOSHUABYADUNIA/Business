@@ -91,7 +91,41 @@
     height: 100vh;
     padding: 20px 14px;
     z-index: 20;
+    transition: width 0.18s ease, padding 0.18s ease;
   }
+
+  .sidebar.collapsed { width: 76px; padding: 20px 10px; }
+  .sidebar.collapsed .brand { justify-content: center; padding-left: 0; padding-right: 0; }
+  .sidebar.collapsed .brand-copy,
+  .sidebar.collapsed .sidebar-toggle-label,
+  .sidebar.collapsed .sidebar-footer,
+  .sidebar.collapsed .nav-section-label,
+  .sidebar.collapsed .nav-section-chevron,
+  .sidebar.collapsed .nav-btn-label { display: none; }
+  .sidebar.collapsed .sidebar-toggle,
+  .sidebar.collapsed .nav-section-toggle,
+  .sidebar.collapsed .nav-btn { justify-content: center; padding-left: 8px; padding-right: 8px; }
+  .sidebar.collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+  .sidebar.collapsed .nav-section-items { padding-left: 0; }
+
+  .sidebar-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 8px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: #cbd5e1;
+    font: inherit;
+    font-size: 0.78rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sidebar-toggle:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+  .sidebar-toggle svg { width: 16px; height: 16px; flex-shrink: 0; transition: transform 0.18s ease; }
 
   .brand {
     display: flex;
@@ -158,6 +192,29 @@
     font-weight: 600;
   }
   .nav-btn svg { width: 19px; height: 19px; flex-shrink: 0; }
+  .nav-btn-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .nav-section { border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 6px; margin-top: 6px; }
+  .nav-section-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    color: #94a3b8;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    cursor: pointer;
+    list-style: none;
+  }
+  .nav-section-toggle::-webkit-details-marker { display: none; }
+  .nav-section-toggle:hover { color: #fff; }
+  .nav-section-icon { font-size: 0.95rem; line-height: 1; }
+  .nav-section-label { flex: 1; }
+  .nav-section-chevron { transition: transform 0.18s ease; }
+  .nav-section[open] .nav-section-chevron { transform: rotate(180deg); }
+  .nav-section-items { display: flex; flex-direction: column; gap: 4px; padding: 2px 0 6px 8px; }
 
   .sidebar-footer {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
@@ -753,6 +810,7 @@
   }
   .mobile-nav button.active { color: #A7F3D0; background: rgba(15, 139, 117, 0.22); }
   .mobile-nav svg { width: 19px; height: 19px; }
+  .mobile-nav-icon { font-size: 18px; line-height: 1; }
 
   .toolbar-row {
     display: flex;
@@ -795,7 +853,7 @@
     transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease;
   }
   .btn-sm { min-height: 32px; }
-  .btn:focus-visible, .nav-btn:focus-visible, .subtab-btn:focus-visible, .mobile-nav button:focus-visible {
+  .btn:focus-visible, .nav-btn:focus-visible, .sidebar-toggle:focus-visible, .nav-section-toggle:focus-visible, .subtab-btn:focus-visible, .mobile-nav button:focus-visible {
     outline: 3px solid var(--primary);
     outline-offset: 2px;
   }
@@ -992,56 +1050,88 @@
 <body>
 <div class="app-shell">
   <!-- Desktop Sidebar -->
-  <aside class="sidebar" aria-label="Navigation principale">
+  <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
     <div class="brand">
       <div class="brand-logo" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 21h18"/><path d="M5 21V9l4-3 4 3v12"/><path d="M13 21V5l6 4v12"/>
         </svg>
       </div>
-      <div>
+      <div class="brand-copy">
         <div class="brand-name">Business</div>
         <div class="brand-sub">Opérations financières</div>
       </div>
     </div>
+    <button type="button" class="sidebar-toggle" id="btnSidebarToggle" aria-expanded="true" aria-controls="sidebar" aria-label="Réduire la navigation" title="Réduire la navigation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      <span class="sidebar-toggle-label">Réduire le menu</span>
+    </button>
 
-    <nav class="nav-list">
-      <button type="button" class="nav-btn active" data-view="dashboard">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-        Tableau de bord
+    <nav class="nav-list" id="navList" aria-label="Sections">
+      <button type="button" class="nav-btn active" data-view="dashboard" data-search-keywords="accueil dashboard tableau de bord" aria-label="Accueil" title="Accueil">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        <span class="nav-btn-label">Accueil</span>
       </button>
-      <button type="button" class="nav-btn" data-view="reports">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
-        Rapports et documents
-      </button>
-      <button type="button" class="nav-btn" data-view="portfolio">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
-        Portefeuille
-      </button>
-      <button type="button" class="nav-btn" data-view="marche">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        Marché et commerce
-      </button>
-      <button type="button" class="nav-btn" data-view="commercial">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-        Commercial
-      </button>
-      <button type="button" class="nav-btn" data-view="groupe">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Groupes, membres et projets
-      </button>
-      <button type="button" class="nav-btn" data-view="plan">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
-        Business Plan et budgets
-      </button>
-      <button type="button" class="nav-btn" data-view="resources">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-        Ressources et charges
-      </button>
-      <button type="button" class="nav-btn" data-view="caisse">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
-        Comptabilité et trésorerie
-      </button>
+      <details class="nav-section" open>
+        <summary class="nav-section-toggle" aria-label="Finances"><span class="nav-section-icon" aria-hidden="true">💰</span><span class="nav-section-label">Finances</span><span class="nav-section-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="nav-section-items">
+          <button type="button" class="nav-btn" data-view="caisse" data-subtab="treasury" data-search-keywords="trésorerie banques caisse liquidités" aria-label="Trésorerie" title="Trésorerie">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+            <span class="nav-btn-label">Trésorerie</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="caisse" data-subtab="general" data-nav-default="true" data-search-keywords="comptabilité ohada syscohada journal écritures" aria-label="Comptabilité" title="Comptabilité">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+            <span class="nav-btn-label">Comptabilité</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="caisse" data-subtab="inventory" data-search-keywords="stocks stock approvisionnements inventaire articles" aria-label="Stocks" title="Stocks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>
+            <span class="nav-btn-label">Stocks</span>
+          </button>
+        </div>
+      </details>
+      <details class="nav-section" open>
+        <summary class="nav-section-toggle" aria-label="Opérations"><span class="nav-section-icon" aria-hidden="true">🛒</span><span class="nav-section-label">Opérations</span><span class="nav-section-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="nav-section-items">
+          <button type="button" class="nav-btn" data-view="commercial" data-search-keywords="commercial ventes clients catalogue" aria-label="Commercial" title="Commercial">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+            <span class="nav-btn-label">Commercial</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="marche" data-search-keywords="marché commerce prix vendeurs" aria-label="Marché et commerce" title="Marché et commerce">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+            <span class="nav-btn-label">Marché et commerce</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="groupe" data-subtab="membres" data-nav-default="true" data-search-keywords="groupes membres contributions projets" aria-label="Groupes et projets" title="Groupes et projets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nav-btn-label">Groupes et projets</span>
+          </button>
+        </div>
+      </details>
+      <details class="nav-section" open>
+        <summary class="nav-section-toggle" aria-label="Ressources humaines"><span class="nav-section-icon" aria-hidden="true">👥</span><span class="nav-section-label">RH</span><span class="nav-section-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="nav-section-items">
+          <button type="button" class="nav-btn" data-view="resources" data-subtab="employees" data-nav-default="true" data-search-keywords="rh ressources humaines employés collaborateurs salaires charges" aria-label="RH" title="RH — Ressources et charges">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nav-btn-label">RH</span>
+          </button>
+        </div>
+      </details>
+      <details class="nav-section" open>
+        <summary class="nav-section-toggle" aria-label="Pilotage"><span class="nav-section-icon" aria-hidden="true">📈</span><span class="nav-section-label">Pilotage</span><span class="nav-section-chevron" aria-hidden="true">⌄</span></summary>
+        <div class="nav-section-items">
+          <button type="button" class="nav-btn" data-view="plan" data-search-keywords="business plan budgets prévisions financement" aria-label="Business Plan" title="Business Plan et budgets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+            <span class="nav-btn-label">Business Plan</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="portfolio" data-search-keywords="portefeuille projets budgets risques rentabilité" aria-label="Portefeuille" title="Portefeuille de projets">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/></svg>
+            <span class="nav-btn-label">Portefeuille</span>
+          </button>
+          <button type="button" class="nav-btn" data-view="reports" data-search-keywords="rapports documents pdf excel csv états financiers" aria-label="Rapports" title="Rapports et documents">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
+            <span class="nav-btn-label">Rapports</span>
+          </button>
+        </div>
+      </details>
     </nav>
 
     <div class="sidebar-footer">
@@ -1085,7 +1175,7 @@
       <nav class="breadcrumbs no-print" id="breadcrumbs" aria-label="Fil d’Ariane"></nav>
       <div class="ux-toolbar no-print">
         <div class="global-search">
-          <input type="search" id="globalSearch" placeholder="Rechercher un produit, membre, projet, opération ou article..." aria-label="Recherche globale" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="globalSearchResults">
+          <input type="search" id="globalSearch" placeholder="Rechercher une section ou une donnée… (Ctrl+K)" aria-label="Recherche globale de sections et de données" aria-keyshortcuts="Control+K Meta+K" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="globalSearchResults">
           <div id="globalSearchResults" class="search-results" role="listbox" hidden></div>
         </div>
         <div class="filter-bar" aria-label="Filtres globaux">
@@ -2726,42 +2816,17 @@
 
 <!-- Mobile Bottom Navigation -->
 <nav class="mobile-nav" aria-label="Navigation mobile">
-  <button type="button" class="active" data-view="dashboard">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-    Accueil
-  </button>
-  <button type="button" data-view="reports">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>
-    Rapports
-  </button>
-  <button type="button" data-view="portfolio">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>
-    Projets
-  </button>
-  <button type="button" data-view="marche">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg>
-    Marché
-  </button>
-  <button type="button" data-view="commercial">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-    Commercial
-  </button>
-  <button type="button" data-view="groupe">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-    Groupes
-  </button>
-  <button type="button" data-view="plan">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>
-    Budgets
-  </button>
-  <button type="button" data-view="resources">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>
-    Ressources
-  </button>
-  <button type="button" data-view="caisse">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg>
-    Trésorerie
-  </button>
+  <button type="button" class="active" data-view="dashboard" aria-label="Accueil"><span class="mobile-nav-icon" aria-hidden="true">🏠</span>Accueil</button>
+  <button type="button" data-view="caisse" data-subtab="treasury" aria-label="Trésorerie"><span class="mobile-nav-icon" aria-hidden="true">💰</span>Trésorerie</button>
+  <button type="button" data-view="caisse" data-subtab="general" aria-label="Comptabilité"><span class="mobile-nav-icon" aria-hidden="true">🧾</span>Comptabilité</button>
+  <button type="button" data-view="caisse" data-subtab="inventory" aria-label="Stocks"><span class="mobile-nav-icon" aria-hidden="true">📦</span>Stocks</button>
+  <button type="button" data-view="commercial" aria-label="Commercial"><span class="mobile-nav-icon" aria-hidden="true">🛒</span>Commercial</button>
+  <button type="button" data-view="resources" data-subtab="employees" aria-label="RH"><span class="mobile-nav-icon" aria-hidden="true">👥</span>RH</button>
+  <button type="button" data-view="plan" aria-label="Business Plan"><span class="mobile-nav-icon" aria-hidden="true">📈</span>Business Plan</button>
+  <button type="button" data-view="reports" aria-label="Rapports"><span class="mobile-nav-icon" aria-hidden="true">📄</span>Rapports</button>
+  <button type="button" data-view="portfolio" aria-label="Projets"><span class="mobile-nav-icon" aria-hidden="true">🗂️</span>Projets</button>
+  <button type="button" data-view="marche" aria-label="Marché"><span class="mobile-nav-icon" aria-hidden="true">🏬</span>Marché</button>
+  <button type="button" data-view="groupe" data-subtab="membres" aria-label="Groupes"><span class="mobile-nav-icon" aria-hidden="true">🤝</span>Groupes</button>
 </nav>
 
 <!-- Datalist -->
@@ -4387,12 +4452,48 @@
     el.innerHTML = `<button type="button" class="breadcrumb-link" data-goto="${currentView}">${esc(meta.title)}</button>${currentLabel ? `<span aria-hidden="true">/</span><span aria-current="page">${esc(currentLabel)}</span>` : ''}`;
   }
 
+  function updateNavigationActive() {
+    const buttons = Array.from(document.querySelectorAll('[data-view]'));
+    const viewButtons = buttons.filter(button => button.getAttribute('data-view') === currentView);
+    const exactButtons = viewButtons.filter(button => {
+      const subtab = button.getAttribute('data-subtab');
+      return subtab && subtab === currentSubtab;
+    });
+    const viewOnlyButtons = viewButtons.filter(button => !button.getAttribute('data-subtab'));
+    let activeButtons;
+    if (exactButtons.length) {
+      activeButtons = exactButtons;
+    } else if (viewOnlyButtons.length) {
+      activeButtons = viewOnlyButtons;
+    } else {
+      const defaultButton = viewButtons.find(button => button.classList.contains('nav-btn') && button.getAttribute('data-nav-default') === 'true')
+        || viewButtons.find(button => button.classList.contains('nav-btn'));
+      const defaultSubtab = defaultButton ? defaultButton.getAttribute('data-subtab') : '';
+      activeButtons = defaultButton
+        ? viewButtons.filter(button => button === defaultButton || (!button.classList.contains('nav-btn') && button.getAttribute('data-subtab') === defaultSubtab))
+        : viewButtons;
+    }
+    const activeSet = new Set(activeButtons);
+    let activeSection = null;
+    buttons.forEach(button => {
+      const active = activeSet.has(button);
+      button.classList.toggle('active', active);
+      if (active) {
+        button.setAttribute('aria-current', 'page');
+        if (!activeSection && button.classList.contains('nav-btn')) activeSection = button.closest('.nav-section');
+      } else {
+        button.removeAttribute('aria-current');
+      }
+    });
+    if (activeSection) activeSection.open = true;
+  }
+
   function switchView(viewId, subtab) {
     currentView = VIEW_META[viewId] ? viewId : 'dashboard';
     currentSubtab = subtab || DEFAULT_SUBTABS[currentView] || '';
     const meta = VIEW_META[currentView];
     document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + currentView));
-    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.getAttribute('data-view') === currentView));
+    updateNavigationActive();
     document.getElementById('topbarTitle').textContent = meta.title;
     document.getElementById('topbarSub').textContent = meta.sub;
     if (currentView === 'commercial' && currentSubtab) activateSubtab('commercial', currentSubtab);
@@ -4426,6 +4527,7 @@
       document.querySelectorAll('#view-caisse .subpanel').forEach(p => p.classList.toggle('active', p.id === 'ctab-' + tabName));
       if (currentView === 'caisse') currentSubtab = tabName;
     }
+    updateNavigationActive();
     renderBreadcrumbs();
   }
 
@@ -4606,6 +4708,23 @@
     document.getElementById('globalSearch').setAttribute('aria-expanded', 'false');
   }
 
+  function navigationSearchItems(matches) {
+    return Array.from(document.querySelectorAll('.nav-btn')).map(button => {
+      const labelNode = button.querySelector('.nav-btn-label');
+      const label = button.getAttribute('data-nav-label') || (labelNode ? labelNode.textContent.trim() : button.textContent.trim());
+      const section = button.closest('.nav-section');
+      const sectionLabel = section ? section.querySelector('.nav-section-label') : null;
+      const group = sectionLabel ? sectionLabel.textContent.trim() : 'Navigation';
+      return {
+        label,
+        meta: 'Section · ' + group,
+        view: button.getAttribute('data-view'),
+        subtab: button.getAttribute('data-subtab') || '',
+        keywords: button.getAttribute('data-search-keywords') || ''
+      };
+    }).filter(item => matches(item.label, item.meta, item.keywords, item.view, item.subtab));
+  }
+
   function renderGlobalSearch() {
     const input = document.getElementById('globalSearch');
     const query = input.value.trim().toLowerCase();
@@ -4616,6 +4735,7 @@
     const matches = (...values) => values.join(' ').toLowerCase().includes(query);
     const items = [];
     const add = (label, meta, view, subtab, groupId) => items.push({ label: String(label || ''), meta: String(meta || ''), view, subtab: subtab || '', groupId: groupId || '' });
+    navigationSearchItems(matches).forEach(item => add(item.label, item.meta, item.view, item.subtab));
     state.marche.forEach(m => {
       if (matches(m.name, m.unit, m.market, m.seller)) add(m.name, 'Marché · ' + (m.market || ''), 'marche');
     });
@@ -8037,6 +8157,17 @@
     btn.addEventListener('click', () => switchView(btn.getAttribute('data-view'), btn.getAttribute('data-subtab')));
   });
 
+  const sidebar = document.getElementById('sidebar');
+  const sidebarToggle = document.getElementById('btnSidebarToggle');
+  sidebarToggle.addEventListener('click', () => {
+    const collapsed = sidebar.classList.toggle('collapsed');
+    const label = collapsed ? 'Déplier la navigation' : 'Réduire la navigation';
+    sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+    sidebarToggle.setAttribute('aria-label', label);
+    sidebarToggle.title = label;
+    sidebarToggle.querySelector('.sidebar-toggle-label').textContent = collapsed ? 'Déplier le menu' : 'Réduire le menu';
+  });
+
   document.addEventListener('click', (e) => {
     const gotoBtn = e.target.closest('[data-goto]');
     if (gotoBtn) {
@@ -8283,6 +8414,14 @@
     });
   });
   document.addEventListener('keydown', event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      const input = document.getElementById('globalSearch');
+      input.focus();
+      input.select();
+      renderGlobalSearch();
+      return;
+    }
     if (event.key === 'Escape') {
       document.querySelectorAll('.modal-backdrop.open').forEach(closeModal);
     }
