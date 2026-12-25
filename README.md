@@ -24,7 +24,7 @@ Le bouton **Mode sombre / Mode clair** permet de changer de thème et mémorise 
 ## Navigation et expérience utilisateur
 
 - Navigation organisée en sections collapsibles : **Finances** (Trésorerie, Comptabilité, Stocks), **Opérations** (Commercial, Marché, Groupes et projets), **RH** et **Pilotage** (Business Plan, Portefeuille, Rapports), avec **Accueil** toujours accessible.
-- Sidebar rétractable sur desktop et rail de navigation mobile avec les mêmes raccourcis directs.
+- Sidebar rétractable sur desktop et navigation mobile simplifiée (**Accueil**, **Finances**, **Commercial**, **Projets**, **Menu**), avec tiroir latéral complet, fermeture au clavier et adaptation des grilles, formulaires, tableaux et modales aux petits écrans.
 - Recherche globale dans les sections et les données ; `Ctrl+K` ou `Cmd+K` place le curseur dans la barre de recherche pour ouvrir directement une section.
 - Recherche globale dans les produits, groupes, membres, projets, lignes du business plan, collaborateurs, charges, équipements, opérations et articles de stock.
 - Filtres par période, groupe actif, membre et projet, avec réinitialisation.

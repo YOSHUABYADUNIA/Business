@@ -39,8 +39,8 @@
     --info-soft: #EAF0F6;
     --premium: #D99A36;
     --premium-soft: #FFF4D6;
-    --radius: 14px;
-    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-sm: 12px;
     --shadow: 0 1px 3px rgba(16, 36, 58, 0.08), 0 1px 2px rgba(16, 36, 58, 0.04);
     --shadow-md: 0 8px 24px rgba(16, 36, 58, 0.14);
     --sidebar-w: 248px;
@@ -1031,6 +1031,154 @@
     .topbar-actions { width: 100%; justify-content: space-between; }
   }
 
+  .mobile-menu-button,
+  .sidebar-close,
+  .sidebar-backdrop { display: none; }
+
+  .sidebar { box-shadow: 8px 0 28px rgba(16, 36, 58, 0.08); }
+  .nav-btn { min-height: 44px; }
+  .nav-btn.active { box-shadow: 0 6px 16px rgba(15, 139, 117, 0.2); }
+  .topbar { backdrop-filter: blur(12px); }
+  .topbar-left > div { min-width: 0; }
+  .card, .kpi-card { border-radius: var(--radius); }
+  .kpi-value { overflow-wrap: anywhere; }
+  .table-wrap { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  tbody tr { transition: background-color 0.15s ease; }
+  .subtab-btn { min-height: 40px; }
+  .subtab-btn.active { box-shadow: 0 4px 12px rgba(15, 139, 117, 0.18); }
+  .btn, input[type="text"], input[type="number"], input[type="date"], select, textarea { min-height: 42px; }
+  .btn-sm { min-height: 36px; }
+
+  @media (max-width: 1080px) {
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .topbar { align-items: flex-start; }
+    .topbar-actions { justify-content: flex-end; }
+  }
+
+  @media (max-width: 820px) {
+    body.mobile-menu-open { overflow: hidden; }
+    .mobile-menu-button { display: inline-flex; }
+    .sidebar {
+      display: flex;
+      position: fixed;
+      inset: 0 auto 0 0;
+      width: min(86vw, 320px);
+      height: 100dvh;
+      padding: 20px 14px;
+      transform: translateX(-105%);
+      visibility: hidden;
+      transition: transform 0.22s ease, visibility 0s linear 0.22s;
+      z-index: 40;
+      box-shadow: 20px 0 50px rgba(16, 36, 58, 0.24);
+    }
+    .sidebar.mobile-open { transform: translateX(0); visibility: visible; transition: transform 0.22s ease, visibility 0s; }
+    .sidebar-toggle { display: none; }
+    .sidebar-close {
+      display: grid;
+      position: absolute;
+      top: 18px;
+      right: 12px;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      cursor: pointer;
+    }
+    .sidebar-close svg { width: 20px; height: 20px; }
+    .sidebar-backdrop.is-visible {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      padding: 0;
+      border: 0;
+      background: rgba(16, 36, 58, 0.52);
+      backdrop-filter: blur(3px);
+    }
+    .topbar { padding: 12px; gap: 10px; }
+    .topbar-left { align-items: flex-start; gap: 10px; width: 100%; }
+    .topbar-left > div { flex: 1; }
+    .page-title { font-size: 1.15rem; }
+    .page-subtitle { font-size: 0.78rem; }
+    .app-version { display: none; }
+    .topbar-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 8px; }
+    .topbar-actions .currency-select { grid-column: 1 / -1; width: 100% !important; }
+    .topbar-actions .btn, .topbar-actions .notifications-wrap, .topbar-actions #btnNotifications { width: 100%; }
+    .topbar-actions .btn { min-height: 40px; padding: 8px 10px; }
+    .notifications-panel { right: 0; width: min(360px, calc(100vw - 24px)); }
+    .content { padding: 16px 14px calc(100px + env(safe-area-inset-bottom)); }
+    .breadcrumbs { margin-bottom: 12px; }
+    .ux-toolbar { gap: 12px; }
+    .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .filter-bar .btn { width: 100%; }
+    .grid-2, .grid-3, .fx-rate-grid { grid-template-columns: 1fr; }
+    .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #prodAnnualInputs { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .card { padding: 16px; }
+    .card-header { align-items: flex-start; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: auto; }
+    .project-grid { grid-template-columns: 1fr; }
+    .fx-converter { align-items: stretch; }
+    .fx-converter > div { min-width: 0 !important; flex: 1 1 140px !important; }
+    .fx-converter > div:last-child { flex-basis: 100% !important; }
+    .fx-converter > button { width: 100%; }
+    #mFilterPlace { width: 100% !important; min-width: 0 !important; }
+    .management-row { align-items: flex-start; flex-wrap: wrap; }
+    .modal-backdrop { align-items: flex-end; padding: 10px; }
+    .modal { max-height: 92dvh; padding: 18px; border-radius: 18px 18px 12px 12px; }
+    .modal-footer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modal-footer .btn { width: 100%; }
+    .mobile-nav {
+      display: flex;
+      justify-content: space-around;
+      overflow-x: visible;
+      padding: 7px max(8px, env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -8px 24px rgba(16, 36, 58, 0.1);
+    }
+    .mobile-nav button {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 56px;
+      padding: 6px 2px;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      border-radius: 12px;
+    }
+    .mobile-nav button.active { color: var(--primary-text); background: var(--primary-soft); }
+    .mobile-nav svg { width: 22px; height: 22px; }
+    .toast-wrap { left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .toast { text-align: center; }
+  }
+
+  @media (max-width: 600px) {
+    .filter-bar { grid-template-columns: 1fr; }
+    .notifications-panel { right: 0; }
+    #prodAnnualInputs { grid-template-columns: 1fr !important; }
+    .quick-actions strong { width: 100%; }
+    .quick-actions .btn { flex: 1 1 auto; }
+  }
+
+  @media (max-width: 480px) {
+    .grid-4 { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 360px) {
+    .topbar-actions { grid-template-columns: 1fr; }
+    .topbar-actions .currency-select { grid-column: auto; }
+  }
+
+  @media (hover: none) {
+    .card:hover, .kpi-card:hover { transform: none; }
+  }
+
   /* Print */
   @media print {
     .sidebar, .topbar, .mobile-nav, .subtabs, .btn, form, .toast-wrap, .no-print { display: none !important; }
@@ -1051,6 +1199,9 @@
 <div class="app-shell">
   <!-- Desktop Sidebar -->
   <aside class="sidebar" id="sidebar" aria-label="Navigation principale">
+    <button type="button" class="sidebar-close" id="btnSidebarClose" aria-label="Fermer le menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
     <div class="brand">
       <div class="brand-logo" aria-hidden="true">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1139,11 +1290,16 @@
       <div class="sidebar-meta">Sauvegarde automatique locale</div>
     </div>
   </aside>
+  <button type="button" class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Fermer le menu" tabindex="-1"></button>
 
   <!-- Main Column -->
   <div class="main">
     <header class="topbar">
       <div class="topbar-left">
+        <button type="button" class="btn btn-secondary btn-sm mobile-menu-button js-mobile-menu" id="btnMobileMenu" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span>Menu</span>
+        </button>
         <div>
           <h1 class="page-title" id="topbarTitle">Tableau de bord</h1>
           <p class="page-subtitle" id="topbarSub">Synthèse financière, taux de change USD / CDF / BIF et indicateurs clés</p>
@@ -2816,17 +2972,26 @@
 
 <!-- Mobile Bottom Navigation -->
 <nav class="mobile-nav" aria-label="Navigation mobile">
-  <button type="button" class="active" data-view="dashboard" aria-label="Accueil"><span class="mobile-nav-icon" aria-hidden="true">🏠</span>Accueil</button>
-  <button type="button" data-view="caisse" data-subtab="treasury" aria-label="Trésorerie"><span class="mobile-nav-icon" aria-hidden="true">💰</span>Trésorerie</button>
-  <button type="button" data-view="caisse" data-subtab="general" aria-label="Comptabilité"><span class="mobile-nav-icon" aria-hidden="true">🧾</span>Comptabilité</button>
-  <button type="button" data-view="caisse" data-subtab="inventory" aria-label="Stocks"><span class="mobile-nav-icon" aria-hidden="true">📦</span>Stocks</button>
-  <button type="button" data-view="commercial" aria-label="Commercial"><span class="mobile-nav-icon" aria-hidden="true">🛒</span>Commercial</button>
-  <button type="button" data-view="resources" data-subtab="employees" aria-label="RH"><span class="mobile-nav-icon" aria-hidden="true">👥</span>RH</button>
-  <button type="button" data-view="plan" aria-label="Business Plan"><span class="mobile-nav-icon" aria-hidden="true">📈</span>Business Plan</button>
-  <button type="button" data-view="reports" aria-label="Rapports"><span class="mobile-nav-icon" aria-hidden="true">📄</span>Rapports</button>
-  <button type="button" data-view="portfolio" aria-label="Projets"><span class="mobile-nav-icon" aria-hidden="true">🗂️</span>Projets</button>
-  <button type="button" data-view="marche" aria-label="Marché"><span class="mobile-nav-icon" aria-hidden="true">🏬</span>Marché</button>
-  <button type="button" data-view="groupe" data-subtab="membres" aria-label="Groupes"><span class="mobile-nav-icon" aria-hidden="true">🤝</span>Groupes</button>
+  <button type="button" class="active" data-view="dashboard" aria-label="Accueil" aria-current="page">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+    <span>Accueil</span>
+  </button>
+  <button type="button" data-view="caisse" aria-label="Finances">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+    <span>Finances</span>
+  </button>
+  <button type="button" data-view="commercial" aria-label="Commercial">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>
+    <span>Commercial</span>
+  </button>
+  <button type="button" data-view="portfolio" aria-label="Projets">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2M2 13h20"/></svg>
+    <span>Projets</span>
+  </button>
+  <button type="button" class="js-mobile-menu" id="btnMobileMenuBottom" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    <span>Menu</span>
+  </button>
 </nav>
 
 <!-- Datalist -->
@@ -4454,35 +4619,23 @@
 
   function updateNavigationActive() {
     const buttons = Array.from(document.querySelectorAll('[data-view]'));
-    const viewButtons = buttons.filter(button => button.getAttribute('data-view') === currentView);
-    const exactButtons = viewButtons.filter(button => {
-      const subtab = button.getAttribute('data-subtab');
-      return subtab && subtab === currentSubtab;
-    });
-    const viewOnlyButtons = viewButtons.filter(button => !button.getAttribute('data-subtab'));
-    let activeButtons;
-    if (exactButtons.length) {
-      activeButtons = exactButtons;
-    } else if (viewOnlyButtons.length) {
-      activeButtons = viewOnlyButtons;
-    } else {
-      const defaultButton = viewButtons.find(button => button.classList.contains('nav-btn') && button.getAttribute('data-nav-default') === 'true')
-        || viewButtons.find(button => button.classList.contains('nav-btn'));
-      const defaultSubtab = defaultButton ? defaultButton.getAttribute('data-subtab') : '';
-      activeButtons = defaultButton
-        ? viewButtons.filter(button => button === defaultButton || (!button.classList.contains('nav-btn') && button.getAttribute('data-subtab') === defaultSubtab))
-        : viewButtons;
-    }
-    const activeSet = new Set(activeButtons);
+    const hasExactNavButton = buttons.some(button => button.classList.contains('nav-btn')
+      && button.getAttribute('data-view') === currentView
+      && button.getAttribute('data-subtab') === currentSubtab);
     let activeSection = null;
     buttons.forEach(button => {
-      const active = activeSet.has(button);
+      const view = button.getAttribute('data-view');
+      const subtab = button.getAttribute('data-subtab');
+      const isDefaultNavButton = button.classList.contains('nav-btn') && button.getAttribute('data-nav-default') === 'true';
+      const active = view === currentView && (!subtab || subtab === currentSubtab || (isDefaultNavButton && !hasExactNavButton));
       button.classList.toggle('active', active);
       if (active) {
         button.setAttribute('aria-current', 'page');
-        if (!activeSection && button.classList.contains('nav-btn')) activeSection = button.closest('.nav-section');
       } else {
         button.removeAttribute('aria-current');
+      }
+      if (!activeSection && button.classList.contains('nav-btn') && view === currentView) {
+        activeSection = button.closest('.nav-section');
       }
     });
     if (activeSection) activeSection.open = true;
@@ -8153,12 +8306,51 @@
   }
 
   /* ==================== EVENT BINDING ==================== */
-  document.querySelectorAll('[data-view]').forEach(btn => {
-    btn.addEventListener('click', () => switchView(btn.getAttribute('data-view'), btn.getAttribute('data-subtab')));
-  });
-
   const sidebar = document.getElementById('sidebar');
   const sidebarToggle = document.getElementById('btnSidebarToggle');
+  const sidebarClose = document.getElementById('btnSidebarClose');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+  const mobileMenuButtons = Array.from(document.querySelectorAll('.js-mobile-menu'));
+  const mobileMediaQuery = window.matchMedia('(max-width: 820px)');
+  let mobileMenuTrigger = null;
+
+  function expandSidebar() {
+    sidebar.classList.remove('collapsed');
+    sidebarToggle.setAttribute('aria-expanded', 'true');
+    sidebarToggle.setAttribute('aria-label', 'Réduire la navigation');
+    sidebarToggle.title = 'Réduire la navigation';
+    sidebarToggle.querySelector('.sidebar-toggle-label').textContent = 'Réduire le menu';
+  }
+
+  function setMobileMenuOpen(open) {
+    const shouldOpen = open && mobileMediaQuery.matches;
+    const trigger = mobileMenuTrigger;
+    const activeElement = document.activeElement;
+    if (shouldOpen && !sidebar.classList.contains('mobile-open')) {
+      mobileMenuTrigger = activeElement;
+      expandSidebar();
+    }
+    sidebar.classList.toggle('mobile-open', shouldOpen);
+    sidebarBackdrop.classList.toggle('is-visible', shouldOpen);
+    document.body.classList.toggle('mobile-menu-open', shouldOpen);
+    mobileMenuButtons.forEach(button => button.setAttribute('aria-expanded', String(shouldOpen)));
+    if (shouldOpen) {
+      sidebarClose.focus({ preventScroll: true });
+    } else {
+      if (trigger && mobileMediaQuery.matches && (activeElement === sidebarClose || !sidebar.contains(activeElement))) {
+        trigger.focus({ preventScroll: true });
+      }
+      mobileMenuTrigger = null;
+    }
+  }
+
+  document.querySelectorAll('[data-view]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      switchView(btn.getAttribute('data-view'), btn.getAttribute('data-subtab'));
+      if (btn.closest('.sidebar')) setMobileMenuOpen(false);
+    });
+  });
+
   sidebarToggle.addEventListener('click', () => {
     const collapsed = sidebar.classList.toggle('collapsed');
     const label = collapsed ? 'Déplier la navigation' : 'Réduire la navigation';
@@ -8167,6 +8359,19 @@
     sidebarToggle.title = label;
     sidebarToggle.querySelector('.sidebar-toggle-label').textContent = collapsed ? 'Déplier le menu' : 'Réduire le menu';
   });
+
+  mobileMenuButtons.forEach(button => button.addEventListener('click', () => setMobileMenuOpen(true)));
+  sidebarClose.addEventListener('click', () => setMobileMenuOpen(false));
+  sidebarBackdrop.addEventListener('click', () => setMobileMenuOpen(false));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && sidebar.classList.contains('mobile-open')) setMobileMenuOpen(false);
+  });
+  const handleMobileMediaChange = () => {
+    if (mobileMediaQuery.matches) expandSidebar();
+    else setMobileMenuOpen(false);
+  };
+  if (mobileMediaQuery.addEventListener) mobileMediaQuery.addEventListener('change', handleMobileMediaChange);
+  else mobileMediaQuery.addListener(handleMobileMediaChange);
 
   document.addEventListener('click', (e) => {
     const gotoBtn = e.target.closest('[data-goto]');
